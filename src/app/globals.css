@@ -61,7 +61,6 @@
   --accent-brand: #0e7490;
   --accent-brand-fg: #ffffff;
   /* 브랜드 그라데이션 — 워드마크/포인트 요소용 (teal → blue, 다크 모드와 동일 계열) */
-  --accent-gradient: linear-gradient(135deg, #0e7490, #2563eb);
   /* 무채색에 미세한 쿨 슬레이트(hue 255) 톤 — 카드는 배경보다 약간 밝게 띄움 */
   --background: oklch(0.985 0.004 255);
   --foreground: oklch(0.17 0.01 255);
@@ -101,7 +100,6 @@
   --accent-brand: #31CED2;
   --accent-brand-fg: #18181b;
   /* 브랜드 그라데이션 — 다크 (teal → blue) */
-  --accent-gradient: linear-gradient(135deg, #31CED2, #4f8cff);
   /* 무채색에 미세한 쿨 슬레이트 톤 — 카드/표면을 배경에서 살짝 띄움 */
   --background: oklch(0.16 0.006 255);
   --foreground: oklch(0.985 0.002 255);
@@ -168,82 +166,6 @@ html { scrollbar-gutter: stable; scroll-behavior: smooth; }
 }
 
 body{ margin: 0; }
-
-/* 홈의 별 소용돌이 — CSS 별무리는 WebGL 초기화 실패 시 남는다. */
-.particle-vortex {
-  --vortex-center-x: 68%;
-  background: transparent;
-}
-.particle-vortex::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 38% 65% at 80% 14%, rgb(66 54 180 / 26%), transparent 85%),
-    radial-gradient(ellipse 30% 50% at 88% 76%, rgb(170 36 134 / 20%), transparent 85%),
-    radial-gradient(ellipse 26% 36% at 53% 72%, rgb(23 108 178 / 15%), transparent 85%);
-  mix-blend-mode: screen;
-}
-.particle-vortex-canvas {
-  cursor: grab;
-  opacity: 0;
-  touch-action: pan-y;
-  transition: opacity 500ms ease;
-}
-.particle-vortex[data-dragging="true"] .particle-vortex-canvas {
-  cursor: grabbing;
-}
-.particle-vortex[data-canvas-ready="true"] .particle-vortex-canvas {
-  opacity: 1;
-}
-.particle-vortex-fallback {
-  background:
-    radial-gradient(
-      circle clamp(7px, 1vw, 10px) at var(--vortex-center-x) 46%,
-      rgb(242 255 255) 0 30%,
-      rgb(119 232 236) 62%,
-      rgb(136 169 255 / 88%) 84%,
-      transparent 100%
-    ),
-    radial-gradient(circle at 52% 43%, rgb(119 232 236 / 82%) 0 1px, transparent 2px),
-    radial-gradient(circle at 43% 39%, rgb(242 255 255 / 75%) 0 1px, transparent 2px),
-    radial-gradient(circle at 61% 52%, rgb(136 169 255 / 75%) 0 1.2px, transparent 2.3px),
-    radial-gradient(circle at 37% 55%, rgb(119 232 236 / 65%) 0 1px, transparent 2px),
-    radial-gradient(circle at 67% 35%, rgb(242 255 255 / 62%) 0 1px, transparent 2px),
-    radial-gradient(circle at 31% 45%, rgb(136 169 255 / 55%) 0 1px, transparent 2px),
-    radial-gradient(ellipse 8% 14% at var(--vortex-center-x) 46%, rgb(255 213 161 / 65%), transparent),
-    radial-gradient(ellipse 22% 36% at var(--vortex-center-x) 46%, rgb(87 102 224 / 28%), transparent),
-    radial-gradient(ellipse 17% 30% at 78% 35%, rgb(165 59 174 / 23%), transparent),
-    radial-gradient(ellipse 22% 28% at 56% 64%, rgb(55 117 230 / 22%), transparent);
-  opacity: 1;
-  transition: opacity 300ms ease;
-}
-.particle-vortex[data-canvas-ready="true"] .particle-vortex-fallback {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .particle-vortex-canvas {
-    cursor: default;
-    transition: none;
-  }
-  .particle-vortex-fallback {
-    transition: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .particle-vortex {
-    --vortex-center-x: 64%;
-  }
-}
-
-@media (max-width: 479px) {
-  .particle-vortex {
-    --vortex-center-x: 78%;
-  }
-}
 
 /* ===== 테마 토글 원형 리플 (View Transitions) ===== */
 /* 기본 크로스페이드 제거 → clip-path 리플만 보이도록 */

@@ -4,7 +4,7 @@ import { getAllPosts } from "@/lib/posts";
 import JsonLd from "./components/JsonLd";
 import { buildWebSiteJsonLd, buildPersonJsonLd } from "@/lib/jsonLd";
 import type { Metadata } from "next";
-import ParticleEditorialHero from "./components/home/ParticleEditorialHero";
+import EditorialHero from "./components/home/EditorialHero";
 import EditorialRecentPosts from "./components/home/EditorialRecentPosts";
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export default function Home() {
   return (
     <>
       <JsonLd data={[buildWebSiteJsonLd(), buildPersonJsonLd()]} />
-      <ParticleEditorialHero />
+      <EditorialHero />
       <EditorialRecentPosts posts={posts} />
       <GraphPreview data={buildGraphData()} />
     </>

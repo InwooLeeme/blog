@@ -1,12 +1,4 @@
 @layer components {
-    /* 브랜드 그라데이션 텍스트 — 워드마크/포인트 제목용 */
-    .text-gradient-brand {
-        background: var(--accent-gradient);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-    }
-
     /* 베이스 */
     .callout {
         @apply my-6 flex gap-3 rounded-xl border p-4 bg-muted/30 text-foreground;

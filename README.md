@@ -146,6 +146,13 @@ content/posts/atcoder_weekday_073.mdx
 → /blog/atcoder_weekday_073
 ```
 
+반복해서 쓰는 글은 초안 생성 스크립트를 쓰면 번호·날짜·시리즈·기본 태그가 채워진 `draft: true` 파일이 만들어집니다.
+
+| 명령 | 만드는 글 |
+|---|---|
+| `npm run new:saa` | AWS SAA 학습 기록 (`aws_saa_day_NNN.mdx`, 다음 회차 번호 자동) |
+| `npm run new:atcoder` | AtCoder 풀이 로그 |
+
 ### 2. Frontmatter 작성
 
 ```yaml

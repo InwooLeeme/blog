@@ -1,15 +1,16 @@
 import Link from "next/link";
-import PostPreview, { PostMetadata } from "../PostPreview";
 import type { PostItem } from "@/lib/posts";
+import { formatPostDate } from "@/lib/post-display";
 import Tr from "../Tr";
 import { getEditorialPosts } from "./editorial-posts";
-import { sectionHeadingClass } from "@/lib/ui-styles";
 
+/**
+ * 최근 글 — 큰 대표 카드 없이 날짜와 제목이 한 줄씩 이어지는 목록.
+ * 글의 위계는 제목 굵기로만 주고, 태그는 색 대신 작은 회색 글씨로 둔다.
+ */
 export default function EditorialRecentPosts({ posts }: { posts: PostItem[] }) {
   const recent = getEditorialPosts(posts);
-
-  const [featured, ...remaining] = recent;
-  if (!featured) return null;
+  if (recent.length === 0) return null;
 
   return (
     <section
@@ -17,57 +18,51 @@ export default function EditorialRecentPosts({ posts }: { posts: PostItem[] }) {
       aria-labelledby="recent-posts-title"
       className="scroll-mt-20 bg-background"
     >
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-        <header className="border-b pb-4">
-          <div>
-            <h2
-              id="recent-posts-title"
-              className={sectionHeadingClass}
-            >
-              <Tr id="landing.recent" />
-            </h2>
-          </div>
-        </header>
-
-        <div className="grid lg:grid-cols-[1.1fr_1fr] lg:gap-12">
-          <article className="border-b lg:border-b-0">
-            <Link
-              href={`/blog/${featured.slug}`}
-              className="group block py-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:py-10"
-            >
-              <div className="mb-5 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-accent-brand">
-                {featured.meta.tags?.slice(0, 3).map((tag) => <span key={tag}>{tag}</span>)}
-              </div>
-              <h3 className="text-2xl font-semibold leading-snug tracking-tight [word-break:keep-all] transition-colors group-hover:text-accent-brand group-focus-visible:text-accent-brand sm:text-3xl lg:text-4xl">
-                {featured.meta.title}
-              </h3>
-              {featured.meta.summary ? (
-                <p className="mt-5 text-base leading-8 text-muted-foreground">{featured.meta.summary}</p>
-              ) : null}
-              <div className="mt-6"><PostMetadata meta={featured.meta} /></div>
-            </Link>
-          </article>
-          {remaining.length > 0 ? (
-            <ol className="divide-y border-b lg:border-b-0">
-              {remaining.map(({ slug, meta }) => (
-                <li key={slug}>
-                  <Link href={`/blog/${slug}`} className="group flex py-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background">
-                    <PostPreview meta={meta} />
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          ) : null}
-        </div>
-
-        <div className="mt-10 flex justify-end">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="flex items-baseline justify-between gap-4 border-b pb-3">
+          <h2 id="recent-posts-title" className="text-base font-semibold">
+            <Tr id="landing.recent" />
+          </h2>
           <Link
             href="/blog"
-            className="group/more inline-flex min-h-10 items-center gap-3 border-b border-foreground/30 text-sm font-semibold transition-colors hover:border-accent-brand hover:text-accent-brand focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-brand focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+            className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Tr id="landing.morePosts" />
           </Link>
         </div>
+
+        <ol className="divide-y">
+          {recent.map(({ slug, meta }) => (
+            <li key={slug}>
+              <Link
+                href={`/blog/${slug}`}
+                className="group grid gap-1 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:grid-cols-[7.5rem_1fr] sm:gap-6"
+              >
+                <time
+                  dateTime={meta.date}
+                  className="pt-0.5 text-sm tabular-nums text-muted-foreground"
+                >
+                  {formatPostDate(meta.date)}
+                </time>
+                <div className="min-w-0">
+                  <h3 className="text-lg font-semibold leading-snug tracking-tight [word-break:keep-all] group-hover:underline group-hover:decoration-foreground/30 group-hover:underline-offset-4">
+                    {meta.title}
+                  </h3>
+                  {meta.summary ? (
+                    <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-muted-foreground">
+                      {meta.summary}
+                    </p>
+                  ) : null}
+                  {meta.tags?.length ? (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      {meta.tags.slice(0, 3).join(" · ")}
+                    </p>
+                  ) : null}
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

@@ -121,7 +121,7 @@ export default function MobileToc() {
                       "flex min-h-11 items-center rounded-md border-l-2 px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                       activeId === h.id
                         ? "border-accent-brand bg-accent-brand/10 font-semibold text-accent-brand"
-                        : "border-transparent text-foreground/80 hover:bg-muted hover:text-accent-brand",
+                        : "border-transparent text-foreground/80 hover:bg-muted hover:text-foreground",
                       h.level === 3 && "pl-6",
                       h.level === 4 && "pl-9",
                     )}

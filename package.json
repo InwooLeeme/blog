@@ -10,11 +10,11 @@
     "test": "node --test",
     "test:bundle": "node scripts/check-about-bundle.mjs && node scripts/check-header-bundle.mjs && node scripts/check-pathfinding-build.mjs",
     "new:atcoder": "node scripts/new-atcoder-post.mjs",
+    "new:saa": "node scripts/new-saa-post.mjs",
     "publish": "node scripts/publish-post.mjs"
   },
   "dependencies": {
     "@giscus/react": "^3.1.0",
-    "@radix-ui/react-avatar": "^1.1.11",
     "@radix-ui/react-dialog": "^1.1.14",
     "@radix-ui/react-scroll-area": "^1.2.9",
     "@radix-ui/react-slot": "^1.2.3",
@@ -46,7 +46,6 @@
     "remark-math": "^6.0.0",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
-    "simple-icons": "^16.23.0",
     "tailwind-merge": "^3.3.1",
     "three": "^0.186.0",
     "tocbot": "^4.36.4",

@@ -29,7 +29,7 @@ export default function Playground() {
       <nav aria-label="실험 선택" className="space-y-4">
         <Link href="/playground/pathfinding" className={experimentClass}>
           <div className="min-w-0">
-            <h2 className="flex items-center gap-3 text-xl font-semibold tracking-tight group-hover:text-accent-brand">
+            <h2 className="flex items-center gap-3 text-xl font-semibold tracking-tight group-hover:underline group-hover:underline-offset-4">
               경로 탐색
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">벽을 그린 지도에서 알고리즘별 탐색 과정과 최단 경로를 비교합니다.</p>
@@ -51,7 +51,7 @@ export default function Playground() {
 
         <Link href="/playground/effects" prefetch={false} className={experimentClass}>
           <div className="min-w-0">
-            <h2 className="flex items-center gap-3 text-xl font-semibold tracking-tight group-hover:text-accent-brand">
+            <h2 className="flex items-center gap-3 text-xl font-semibold tracking-tight group-hover:underline group-hover:underline-offset-4">
               그래픽 실험
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">별의 분포와 움직임, 색이 겹치는 효과를 화면에 그립니다.</p>

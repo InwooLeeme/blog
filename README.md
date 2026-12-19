@@ -11,11 +11,12 @@
 ### 콘텐츠
 - **MDX 글 작성** — `content/posts/*.mdx`
 - **알고리즘 노트** — `content/notes/**/*.mdx`, 폴더 트리 사이드바
-- **태그 시스템** — 사이드바, 태그별 페이지, 태그 카운트
+- **블로그 목록** — 아티클·풀이 로그·전체 탭, 제목·태그 검색, 태그 필터 (`/blog`, 기본은 아티클)
+- **태그 시스템** — 태그별 페이지(`/blog/tags/[tag]`), 블로그 목록과 같은 한 줄 목록
 - **글 검색** — Fuse.js 기반 클라이언트 검색 (`Cmd+K`)
-- **목차(TOC)** — tocbot 기반 sticky 사이드바
+- **목차(TOC)** — 1024px 이상은 tocbot 기반 sticky 사이드바, 그보다 좁으면 떠 있는 목차 버튼
 - **댓글** — Giscus
-- **관련 글 / 이전·다음 글** — 태그 겹침 점수 기반
+- **관련 글 / 이전·다음 글** — 관련 글은 태그 겹침 점수 기반, 이전·다음은 시리즈 회차 또는 날짜순
 
 ### 글쓰기 도구 (커스텀 MDX 컴포넌트)
 - `<Callout>` — info / warn / danger 변형
@@ -30,10 +31,10 @@
 ### 디자인 / 발견성
 - **동적 OG 이미지** — `next/og` 기반, 글마다 자동 생성 (Pretendard 폰트 번들)
 - **커버 이미지 fallback** — `cover` 미지정 시 OG 이미지 자동 재사용
-- **Latest hero** — 최근 글 4개 호버 확장 카드 레이아웃 (lg+)
+- **홈** — 짧은 소개와 최근 글 6개 목록
 - **다크 모드** — `next-themes` 시스템 설정 연동
 - **읽기 진행 바** — 글 페이지 상단 표시
-- **반응형 레이아웃** — 모바일은 수평 태그 스트립, 데스크톱은 사이드바
+- **반응형 레이아웃** — 모바일에서 목차·맨 위로 버튼은 아래로 읽는 동안 숨김
 
 ### SEO / 배포
 - `metadataBase` + OpenGraph / Twitter Card 메타데이터
@@ -74,7 +75,7 @@
 │   │   ├── blog/           # 블로그 인덱스, 글 페이지, 태그 페이지
 │   │   ├── notes/          # 노트 인덱스, 동적 라우트
 │   │   ├── about/          # GitHub 프로필 README fetch
-│   │   ├── components/     # 도메인 컴포넌트 (PostCard, TagSidebar 등)
+│   │   ├── components/     # 도메인 컴포넌트 (PostRow, SeriesNavigation 등)
 │   │   ├── opengraph-image.tsx           # 사이트 기본 OG
 │   │   └── blog/[slug]/opengraph-image.tsx  # 글별 동적 OG
 │   ├── components/ui/      # shadcn/ui 프리미티브
@@ -145,6 +146,13 @@ python3 -m venv /tmp/blog-font-tools
 content/posts/atcoder_weekday_073.mdx
 → /blog/atcoder_weekday_073
 ```
+
+반복해서 쓰는 글은 초안 생성 스크립트를 쓰면 번호·날짜·시리즈·기본 태그가 채워진 `draft: true` 파일이 만들어집니다.
+
+| 명령 | 만드는 글 |
+|---|---|
+| `npm run new:saa` | AWS SAA 학습 기록 (`aws_saa_day_NNN.mdx`, 다음 회차 번호 자동) |
+| `npm run new:atcoder` | AtCoder 풀이 로그 |
 
 ### 2. Frontmatter 작성
 

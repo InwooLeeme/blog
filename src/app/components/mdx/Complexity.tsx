@@ -27,14 +27,14 @@ export function Complexity({ time, space }: ComplexityProps) {
     <div className="not-prose my-4 flex flex-wrap gap-2">
       {time ? (
         <span className="inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1 text-sm">
-          <Clock className="h-3.5 w-3.5 text-accent-brand" />
+          <Clock className="h-3.5 w-3.5 text-muted-foreground" />
           <span className="text-muted-foreground">Time</span>
           <Formula value={time} />
         </span>
       ) : null}
       {space ? (
         <span className="inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1 text-sm">
-          <HardDrive className="h-3.5 w-3.5 text-accent-brand" />
+          <HardDrive className="h-3.5 w-3.5 text-muted-foreground" />
           <span className="text-muted-foreground">Space</span>
           <Formula value={space} />
         </span>

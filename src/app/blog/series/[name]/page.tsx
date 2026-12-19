@@ -41,7 +41,7 @@ export default async function SeriesDetailPage({
   return (
     <div className="w-full max-w-3xl mx-auto mt-6 px-4 md:px-6 lg:px-8">
       <header className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent-brand">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           <Tr id="series.label" />
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight md:text-4xl">
@@ -61,12 +61,12 @@ export default async function SeriesDetailPage({
                 {!isLast && (
                   <span
                     aria-hidden
-                    className="absolute left-1/2 top-3 bottom-0 w-px -translate-x-1/2 bg-accent-brand/40"
+                    className="absolute left-1/2 top-3 bottom-0 w-px -translate-x-1/2 bg-border"
                   />
                 )}
                 <span
                   aria-hidden
-                  className="absolute left-1/2 top-5 -translate-x-1/2 h-2 w-2 rounded-full bg-accent-brand"
+                  className="absolute left-1/2 top-5 -translate-x-1/2 h-2 w-2 rounded-full bg-foreground/40"
                 />
               </div>
 
@@ -78,7 +78,7 @@ export default async function SeriesDetailPage({
                   <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
                     {i + 1}.
                   </span>
-                  <h2 className="font-bold leading-snug line-clamp-2 group-hover:text-accent-brand">
+                  <h2 className="font-bold leading-snug line-clamp-2 group-hover:underline group-hover:underline-offset-4">
                     {p.meta.title}
                   </h2>
                 </div>

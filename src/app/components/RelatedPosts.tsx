@@ -21,7 +21,7 @@ export default function RelatedPosts({ posts }: IRelatedPostsProps) {
                             href={`/blog/${p.slug}`}
                             className={cn("group flex h-full flex-col gap-2 py-4 focus-visible:outline-2 focus-visible:outline-ring")}
                         >
-                            <h3 className="font-bold leading-snug line-clamp-2 group-hover:text-accent-brand">
+                            <h3 className="font-bold leading-snug line-clamp-2 group-hover:underline group-hover:underline-offset-4">
                                 {p.meta.title}
                             </h3>
                             <div className="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground">

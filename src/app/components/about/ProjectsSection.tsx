@@ -5,8 +5,7 @@ import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
 import * as m from "framer-motion/m";
 import { FolderGit2, ExternalLink, BookOpen } from "lucide-react";
-import { techChipStyle, TECH_COLOR_FALLBACK } from "@/lib/tech";
-import BrandIcon from "../icon/BrandIcon";
+import { TECH_COLOR_FALLBACK } from "@/lib/tech";
 import IconGithub from "../icon/IconGithub";
 import SpotlightCard, { CARD_ENTER_TRANSITION } from "./SpotlightCard";
 import { SectionHeading } from "./SectionHeading";
@@ -86,18 +85,7 @@ export default function ProjectsSection() {
                 ) : null}
 
                 {p.tech && p.tech.length > 0 ? (
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {p.tech.map((t) => (
-                      <span
-                        key={t}
-                        style={techChipStyle(t)}
-                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium"
-                      >
-                        <BrandIcon tech={t} className="shrink-0" />
-                        {t}
-                      </span>
-                    ))}
-                  </div>
+                  <p className="mt-4 text-xs text-muted-foreground">{p.tech.join(" · ")}</p>
                 ) : null}
 
                 {p.links && p.links.length > 0 ? (

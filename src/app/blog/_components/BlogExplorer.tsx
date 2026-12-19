@@ -2,13 +2,11 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import PostRow, { postRowFocus as focus } from '../../components/PostRow';
 import type { PostItem } from '@/lib/posts';
 import { useT } from '../../components/LocaleProvider';
-import { formatPostDate } from '@/lib/post-display';
-import { DEFAULT_KIND, filterPosts, getKindTags, getListSummary, getVisiblePostCount, POST_PAGE_SIZE, type KindFilter } from './filter-posts';
+import { DEFAULT_KIND, filterPosts, getKindTags, getVisiblePostCount, POST_PAGE_SIZE, type KindFilter } from './filter-posts';
 import { useBlogLocation } from './use-blog-location';
-
-const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background';
 
 export default function BlogExplorer({ posts }: { posts: PostItem[] }) {
   const t = useT();
@@ -88,24 +86,7 @@ export default function BlogExplorer({ posts }: { posts: PostItem[] }) {
         </div>
         <ol ref={list} id="blog-results" className="divide-y border-b">
           {results.slice(0, visibleCount).map(({slug,meta}) => <li key={slug}>
-            {meta.kind === 'solve-log' ? (
-            // 풀이 로그는 제목과 날짜만 보이는 한 줄로 촘촘하게 둔다.
-            <article className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-3">
-              <time dateTime={meta.date} className="shrink-0 whitespace-nowrap text-sm tabular-nums text-muted-foreground sm:w-32">{formatPostDate(meta.date)}</time>
-              <h2 className="min-w-0 flex-1 text-base font-medium leading-snug"><Link href={`/blog/${slug}`} className={`scroll-mt-28 inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline ${focus}`}>{meta.title}</Link></h2>
-              {meta.tags?.slice(0,1).map(item => <button type="button" key={item} onClick={() => selectPostTag(item)} aria-label={t('blog.filterTag', {tag: item})} aria-controls="blog-results" className={`min-h-11 rounded-sm px-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline ${focus}`}>{item}</button>)}
-            </article>
-            ) : (
-            <article className="py-6 sm:py-7">
-              <h2 className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl"><Link href={`/blog/${slug}`} className={`scroll-mt-28 rounded-sm underline-offset-4 hover:underline ${focus}`}>{meta.title}</Link></h2>
-              {getListSummary(meta.title, meta.summary) && <p className="mt-3 line-clamp-2 text-sm leading-7 text-foreground/75 sm:text-base">{meta.summary}</p>}
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
-                <time dateTime={meta.date}>{formatPostDate(meta.date)}</time>
-                {meta.readingTime && <span>{t('post.readingTime',{n:meta.readingTime})}</span>}
-                {meta.tags?.slice(0,3).map(item => <button type="button" key={item} onClick={() => selectPostTag(item)} aria-label={t('blog.filterTag', {tag: item})} aria-controls="blog-results" className={`min-h-11 rounded-sm px-1 underline-offset-4 hover:text-foreground hover:underline focus-visible:underline ${focus}`}>{item}</button>)}
-              </div>
-            </article>
-            )}
+            <PostRow slug={slug} meta={meta} renderTag={item => <button type="button" key={item} onClick={() => selectPostTag(item)} aria-label={t('blog.filterTag', {tag: item})} aria-controls="blog-results" className={`min-h-11 rounded-sm px-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline ${focus}`}>{item}</button>} />
           </li>)}
         </ol>
         {results.length > 0 && <div className="flex flex-col items-center gap-2 py-6">

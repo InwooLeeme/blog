@@ -96,7 +96,7 @@ export default function AboutPageContent() {
             <li key={s.id}>
               <a
                 href={`#${s.id}`}
-                className="text-foreground/80 transition hover:text-accent-brand"
+                className="text-foreground/80 transition hover:text-foreground hover:underline underline-offset-4"
               >
                 {s.label}
               </a>

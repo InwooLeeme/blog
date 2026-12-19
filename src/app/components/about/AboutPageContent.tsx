@@ -62,30 +62,6 @@ export default function AboutPageContent() {
         <AboutSummary />
       </Reveal>
 
-      {/* solved.ac 프로필 카드 — 클릭 시 프로필로 이동, 티어 변동 시 자동 갱신 */}
-      <Reveal>
-        <div className="mb-12 flex justify-center">
-          <a
-            href={siteConfig.solvedacUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={t("about.solvedacAria")}
-            className="block w-full max-w-lg transition-transform duration-300 hover:scale-[1.015]"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element -- 외부에서 동적으로 갱신되는 SVG 배지라 next/image 최적화 대상이 아님 */}
-            <img
-              src={siteConfig.solvedacCardUrl}
-              alt={`${siteConfig.author} solved.ac profile card`}
-              width={626}
-              height={422}
-              loading="lazy"
-              fetchPriority="low"
-              className="h-auto w-full"
-            />
-          </a>
-        </div>
-      </Reveal>
-
       {/* 목차 */}
       <nav id="about-toc" className="mb-12 rounded-lg border bg-muted/30 p-4">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -134,6 +110,31 @@ export default function AboutPageContent() {
             link: a.link,
           }))}
         />
+
+        {/* solved.ac 프로필 카드 — 클릭 시 프로필로 이동, 티어 변동 시 자동 갱신.
+            첫 화면에 두면 외부 이미지가 LCP가 되어 대회 이력 바로 앞으로 옮겼다. */}
+        <Reveal>
+          <div className="flex justify-center">
+            <a
+              href={siteConfig.solvedacUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t("about.solvedacAria")}
+              className="block w-full max-w-lg transition-transform duration-300 hover:scale-[1.015]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- 외부에서 동적으로 갱신되는 SVG 배지라 next/image 최적화 대상이 아님 */}
+              <img
+                src={siteConfig.solvedacCardUrl}
+                alt={`${siteConfig.author} solved.ac profile card`}
+                width={626}
+                height={422}
+                loading="lazy"
+                fetchPriority="low"
+                className="h-auto w-full"
+              />
+            </a>
+          </div>
+        </Reveal>
 
         {/* 4. 대회 참가 이력 */}
         <TimelineSection

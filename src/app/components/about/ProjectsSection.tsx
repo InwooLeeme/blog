@@ -2,12 +2,10 @@
 
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import { useReducedMotion } from "framer-motion";
-import * as m from "framer-motion/m";
 import { FolderGit2, ExternalLink, BookOpen } from "lucide-react";
 import { TECH_COLOR_FALLBACK } from "@/lib/tech";
 import IconGithub from "../icon/IconGithub";
-import SpotlightCard, { CARD_ENTER_TRANSITION } from "./SpotlightCard";
+import SpotlightCard from "./SpotlightCard";
 import { SectionHeading } from "./SectionHeading";
 import { useT } from "../LocaleProvider";
 import { useAboutData } from "./useAboutData";
@@ -15,7 +13,6 @@ import { useAboutData } from "./useAboutData";
 export default function ProjectsSection() {
   const t = useT();
   const { projects } = useAboutData();
-  const reducedMotion = useReducedMotion();
   return (
     <section id="projects" className="scroll-mt-24">
       <SectionHeading icon={<FolderGit2 className="h-5 w-5" />}>{t("about.projects")}</SectionHeading>
@@ -48,18 +45,10 @@ export default function ProjectsSection() {
 
               <div className="p-5">
                 <h3 className="text-lg font-bold tracking-tight">{p.name}</h3>
-                <m.span
+                <span
                   aria-hidden
-                  className="mb-2.5 mt-1.5 block h-0.5 w-11 origin-left rounded-full"
+                  className="mb-2.5 mt-1.5 block h-0.5 w-11 rounded-full"
                   style={{ backgroundColor: accent }}
-                  initial={reducedMotion ? false : { scaleX: 0 }}
-                  whileInView={reducedMotion ? undefined : { scaleX: 1 }}
-                  viewport={{ once: true, amount: 0.6 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: CARD_ENTER_TRANSITION.duration * 0.3,
-                    ease: "easeOut",
-                  }}
                 />
                 {p.meta ? (
                   <p className="text-xs font-medium tabular-nums text-muted-foreground">

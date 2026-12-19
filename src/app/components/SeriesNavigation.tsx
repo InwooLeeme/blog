@@ -9,13 +9,6 @@ import { useT } from "./LocaleProvider";
 const WINDOW_SIZE = 5;
 const WINDOW_THRESHOLD = 8;
 
-type NodeState = "read" | "current" | "upcoming";
-
-function getNodeState(i: number, currentIdx: number): NodeState {
-  if (i === currentIdx) return "current";
-  return i < currentIdx ? "read" : "upcoming";
-}
-
 /** 회차 하나(레일 노드 + 제목) */
 function EpisodeRow({
   episode,
@@ -29,8 +22,7 @@ function EpisodeRow({
   isLast: boolean;
 }) {
   const t = useT();
-  const state = getNodeState(index, currentIdx);
-  const isCurrent = state === "current";
+  const isCurrent = index === currentIdx;
 
   return (
     <li className={cn("flex", !isLast && "pb-1")}>
@@ -40,16 +32,14 @@ function EpisodeRow({
         className={cn(
           "flex min-w-0 flex-1 items-baseline gap-2 rounded-md min-h-11 px-2 py-2 text-sm transition focus-visible:outline-2 focus-visible:outline-ring",
           isCurrent
-            ? "bg-accent-brand/10 font-semibold text-accent-brand"
-            : state === "read"
-              ? "text-foreground/80 hover:bg-muted hover:text-foreground"
-              : "text-foreground/80 hover:bg-muted hover:text-foreground",
+            ? "bg-accent-brand/5 font-semibold text-accent-brand"
+            : "text-foreground/80 hover:bg-muted hover:text-foreground",
         )}
       >
-        <span className="tabular-nums opacity-60">{index + 1}.</span>
+        <span className={cn("tabular-nums", !isCurrent && "opacity-60")}>{index + 1}.</span>
         <span className="line-clamp-1">{episode.title}</span>
         {isCurrent && (
-          <span className="ml-auto shrink-0 rounded-full bg-accent-brand/15 px-1.5 py-0.5 text-xs font-medium">
+          <span className="ml-auto shrink-0 rounded-full border border-accent-brand/40 px-1.5 py-0.5 text-xs font-medium">
             {t("seriesNav.readingNow")}
           </span>
         )}

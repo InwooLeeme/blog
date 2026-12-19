@@ -36,9 +36,8 @@ export default function PostGraph({ data, compact = false }: { data: GraphData; 
   const repaint = useRef<() => void>(() => {});
   useEffect(() => { settings.current = { query, paused }; repaint.current(); syncMotion.current(); }, [query, paused]);
   useEffect(() => {
-    const sync = () => repaint.current();
-    sync();
-    const observer = new MutationObserver(sync);
+    // 처음 그리기는 아래 캔버스 effect가 맡고, 여기서는 테마(html class) 전환만 감지해 다시 그린다.
+    const observer = new MutationObserver(() => repaint.current());
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => observer.disconnect();
   }, []);
@@ -274,9 +273,9 @@ export default function PostGraph({ data, compact = false }: { data: GraphData; 
     </div>}
     <div className={`relative ${compact ? "h-[360px]" : "h-[55svh] min-h-[360px] md:h-[76vh] md:min-h-[480px]"}`}>
       <canvas ref={canvasRef} tabIndex={0} aria-label="글과 태그의 연결 지도. 방향키로 이동, 더하기와 빼기로 확대 및 축소, 0으로 전체 보기. 글 검색으로도 탐색할 수 있습니다." className="h-full w-full touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" />
-      <div className="pointer-events-none absolute left-5 top-5 text-xs"><p className="mt-2 text-muted-foreground">{data.nodes.length}개의 글 · {map.nodes.length-data.nodes.length}개의 태그</p><p className="mt-2 text-[10px] text-muted-foreground/80">한 손가락으로 스크롤 · 두 손가락으로 지도 이동</p></div>
+      <div className="pointer-events-none absolute left-5 top-5 text-xs"><p className="mt-2 text-muted-foreground">{data.nodes.length}개의 글 · {map.nodes.length-data.nodes.length}개의 태그</p><p className="mt-2 text-[10px] text-muted-foreground">한 손가락으로 스크롤 · 두 손가락으로 지도 이동</p></div>
       <div className="absolute bottom-4 right-4 flex gap-1"><button className={button} aria-label="애니메이션 일시정지" aria-pressed={paused} disabled={reducedMotion || !!query.trim()} title={query.trim() ? "검색 중에는 움직임이 자동으로 멈춥니다" : undefined} onClick={()=>setPaused(!paused)}>{reducedMotion ? "동작 줄이기 적용" : query.trim() ? "검색 중 정지" : paused ? "움직임 재생" : "일시정지"}</button><button className={button} aria-label="축소" onClick={()=>controls.current?.zoom(1/1.25)}>−</button><button className={button} aria-label="확대" onClick={()=>controls.current?.zoom(1.25)}>+</button><button className={button} onClick={()=>controls.current?.fit()}>전체 보기</button></div>
-      <p className="pointer-events-none absolute bottom-5 left-5 hidden text-[11px] text-muted-foreground/80 lg:block">군집 위에서 회전 정지 · 드래그하여 이동 · 빈 공간을 누르면 재개</p>
+      <p className="pointer-events-none absolute bottom-5 left-5 hidden text-[11px] text-muted-foreground lg:block">군집 위에서 회전 정지 · 드래그하여 이동 · 빈 공간을 누르면 재개</p>
       {!data.nodes.length && <p className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">발행된 글이 아직 없습니다</p>}
     </div>
     {compact && clusterTag !== null && <section aria-label="선택한 군집의 글" className="border-t border-border px-5 py-4">

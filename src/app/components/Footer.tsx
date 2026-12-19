@@ -43,7 +43,9 @@ export default function SiteFooter() {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 text-sm">
+            {/* 사이트 언어 전환을 따르도록 aria-label 대신 번역되는 숨김 제목을 쓴다 */}
+            <span id="footer-nav-label" className="sr-only"><Tr id="footer.explore" /></span>
+            <nav aria-labelledby="footer-nav-label" className="flex flex-wrap items-center gap-x-5 text-sm">
               {footerLinks.map((l) => (
                 <Link
                   key={l.href}
@@ -73,7 +75,7 @@ export default function SiteFooter() {
         </div>
 
         <p className="mt-6 text-xs text-muted-foreground">
-          © {year} {siteConfig.author}
+          © {year} {siteConfig.author} · Built with Next.js
         </p>
       </div>
     </footer>

@@ -153,7 +153,7 @@ content/posts/atcoder_weekday_073.mdx
 title: "Atcoder Weekday Contest 073"
 date: "2026-05-21"
 summary: "이번 콘테스트 풀이 정리"
-tags: [Atcoder, Algorithm]
+tags: [AtCoder]
 draft: false        # true면 발행 제외
 cover: ""           # 비우면 OG 이미지 자동 사용
 ---
@@ -164,10 +164,21 @@ cover: ""           # 비우면 OG 이미지 자동 사용
 | `title` | ✅ | 글 제목 |
 | `date` | ✅ | 발행일 (ISO 형식) |
 | `summary` |  | 카드/메타데이터에 사용 |
-| `tags` |  | 문자열 배열 |
+| `tags` |  | 문자열 배열. 아래 태그 규칙 참고 |
 | `kind` |  | `article`(기본값) 또는 `solve-log`. 시리즈 소속과 별개로 아티클/풀이 로그 분류 |
 | `draft` |  | `true` 시 빌드에서 제외 |
 | `cover` |  | 커스텀 커버 이미지 경로 |
+
+#### 태그 규칙
+
+| 종류 | 쓰는 태그 | 예 |
+|---|---|---|
+| 출처 | 문제를 가져온 곳. 풀이 로그에만 붙인다 | `AtCoder`, `BOJ`, `JUNGOL`, `LeetCode` |
+| 주제 | 글이 다루는 분야와 개념 | `알고리즘`, `CS`, `AWS`, `개발`, `그래프`, `DP` |
+
+- `PS`는 쓰지 않는다. 풀이 글은 `kind: "solve-log"`로 구분한다.
+- 약어는 영어(`BFS`, `DP`, `CI/CD`), 여러 단어로 된 개념은 한국어(`누적 합`, `다익스트라`, `자료 구조`)로 쓴다.
+- 새 태그를 만들기 전에 `/blog/tags`에 같은 뜻의 태그가 있는지 먼저 확인한다.
 
 ### 3. MDX 본문 + 컴포넌트 사용
 

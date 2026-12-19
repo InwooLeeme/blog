@@ -17,7 +17,7 @@ export default function SeriesIndexPage() {
   return (
     <div className="w-full max-w-6xl mx-auto mt-6 px-4 md:px-6 lg:px-8">
       <header className="mb-8 md:mb-12">
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent-brand">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Series
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight md:text-4xl">
@@ -35,7 +35,7 @@ export default function SeriesIndexPage() {
               href={`/blog/series/${encodeURIComponent(name)}`}
               className={cn(contentCardClass, contentCardInteractionClass, "group flex h-full flex-col gap-2 p-5")}
             >
-              <h2 className="font-display text-lg font-bold tracking-tight leading-snug group-hover:text-accent-brand">
+              <h2 className="font-display text-lg font-bold tracking-tight leading-snug group-hover:underline group-hover:underline-offset-4">
                 {name}
               </h2>
               <div className="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground">

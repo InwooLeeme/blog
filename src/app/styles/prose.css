@@ -16,12 +16,12 @@
 
 .prose-main ul > li::before {
     content: "";
-    @apply absolute left-1.5 h-1.5 w-1.5 rounded-full bg-accent-brand;
+    @apply absolute left-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground/60;
     top: 0.7em;
 }
 
 .prose-main ol > li::marker {
-    @apply font-semibold text-accent-brand;
+    @apply font-semibold text-muted-foreground;
     font-variant-numeric: tabular-nums;
 }
 

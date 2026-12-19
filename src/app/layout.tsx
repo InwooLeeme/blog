@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Space_Grotesk } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -19,13 +19,6 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   preload: false,
-});
-
-// 제목용 디스플레이 폰트
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["600", "700"], 
 });
 
 export const viewport: Viewport = {
@@ -69,7 +62,7 @@ export default function RootLayout({
       <html
         lang="ko"
         suppressHydrationWarning
-        className={`${geistMono.variable} ${spaceGrotesk.variable}`}
+        className={geistMono.variable}
       >
         <body className="antialiased w-full">
           <ThemeProvider

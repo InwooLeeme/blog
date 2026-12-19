@@ -26,11 +26,11 @@ export default function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t mt-16">
-      <div className="mx-auto max-w-6xl px-4 py-12">
-        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
-          {/* 브랜드 */}
-          <div className="space-y-3">
+    <footer className="mt-20 border-t">
+      {/* 헤더와 같은 컨테이너(max-w-6xl + 반응형 패딩)를 써서 왼쪽 시작선을 맞춘다 */}
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div className="min-w-0">
             <Link
               href="/"
               className="inline-flex min-h-11 items-center font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-ring"
@@ -40,7 +40,21 @@ export default function SiteFooter() {
             <p className="text-sm text-muted-foreground">
               <Tr id="site.description" />
             </p>
-            <div className="flex items-center gap-2 pt-1">
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 text-sm">
+              {footerLinks.map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  {l.messageId ? <Tr id={l.messageId} /> : l.label}
+                </Link>
+              ))}
+            </nav>
+            <div className="flex items-center gap-1">
               {socials.map((s) => (
                 <a
                   key={s.label}
@@ -49,34 +63,18 @@ export default function SiteFooter() {
                   {...(s.external
                     ? { target: "_blank", rel: "noreferrer" }
                     : {})}
-                  className="grid h-9 w-9 place-items-center rounded-md border text-muted-foreground transition hover:border-accent-brand hover:text-accent-brand"
+                  className="grid size-11 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   {s.icon}
                 </a>
               ))}
             </div>
           </div>
-
-          {/* 빠른 링크 */}
-          <nav className="flex flex-col gap-2.5 text-sm">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              <Tr id="footer.explore" />
-            </span>
-            {footerLinks.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="inline-flex min-h-11 items-center text-foreground/80 transition hover:text-accent-brand focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                {l.messageId ? <Tr id={l.messageId} /> : l.label}
-              </Link>
-            ))}
-          </nav>
         </div>
 
-        <div className="mt-10 border-t pt-6 text-center text-xs text-muted-foreground md:text-left">
-          © {year} {siteConfig.author} · Built with Next.js
-        </div>
+        <p className="mt-6 text-xs text-muted-foreground">
+          © {year} {siteConfig.author}
+        </p>
       </div>
     </footer>
   );

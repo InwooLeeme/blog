@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import type { PostKind } from '@/lib/posts';
+import { DEFAULT_KIND, parseKind, type KindFilter } from './filter-posts';
 
 const eventName = 'blog-location-change';
 function subscribe(notify: () => void) {
@@ -21,14 +21,13 @@ export function useBlogLocation() {
   const query = params.get('q') ?? '';
   const tag = params.get('tag') || null;
   const shown = params.get('shown');
-  const rawKind = params.get('kind');
-  const kind: PostKind | 'all' = rawKind === 'article' || rawKind === 'solve-log' ? rawKind : 'all';
+  const kind = parseKind(params.get('kind'));
 
-  function update(values: { q?: string; tag?: string | null; kind?: PostKind | 'all'; shown?: number }) {
+  function update(values: { q?: string; tag?: string | null; kind?: KindFilter; shown?: number }) {
     const url = new URL(window.location.href);
     if ('q' in values || 'tag' in values || 'kind' in values) url.searchParams.delete('shown');
     for (const [key, value] of Object.entries(values)) {
-      if (!value || (key === 'kind' && value === 'all')) url.searchParams.delete(key);
+      if (!value || (key === 'kind' && value === DEFAULT_KIND)) url.searchParams.delete(key);
       else url.searchParams.set(key, String(value));
     }
     // Replace while typing/filtering so Back returns to the previous page, not every keystroke.

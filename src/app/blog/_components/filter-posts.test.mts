@@ -39,3 +39,12 @@ test('더 보기 개수는 15개 단위로 복원하고 잘못된 값은 기본�
   for (const value of ['-15', '0', '16', 'Infinity', '30abc']) assert.equal(getVisiblePostCount(value, 45), 15);
   assert.equal(getVisiblePostCount(null, 0), 0);
 });
+
+test('종류 파라미터가 없거나 잘못되면 아티클을 기본으로 보여 준다', async () => {
+  const { parseKind, DEFAULT_KIND } = await import('./filter-posts.ts');
+  assert.equal(DEFAULT_KIND, 'article');
+  assert.equal(parseKind(null), 'article');
+  assert.equal(parseKind('unknown'), 'article');
+  assert.equal(parseKind('all'), 'all');
+  assert.equal(parseKind('solve-log'), 'solve-log');
+});

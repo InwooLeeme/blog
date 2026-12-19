@@ -69,18 +69,8 @@ function AdjacentLink({
   const t = useT();
   const isPrev = direction === "prev";
 
-  if (!post) {
-    return (
-      <div
-        className={cn(
-          "flex-1 rounded-lg border border-dashed p-3 text-xs text-muted-foreground/50",
-          !isPrev && "text-right",
-        )}
-      >
-        {isPrev ? t("seriesNav.first") : t("seriesNav.last")}
-      </div>
-    );
-  }
+  // 없는 방향은 자리만 차지하는 빈 상자를 그리지 않는다.
+  if (!post) return null;
 
   return (
     <Link
@@ -170,10 +160,12 @@ export default function SeriesNavigation({ nav }: { nav: SeriesNav }) {
         </button>
       )}
 
-      <div className="mt-5 flex flex-col sm:flex-row items-stretch gap-3 border-t pt-4">
-        <AdjacentLink post={prev} direction="prev" />
-        <AdjacentLink post={next} direction="next" />
-      </div>
+      {prev || next ? (
+        <div className="mt-5 flex flex-col items-stretch gap-3 border-t pt-4 sm:flex-row">
+          <AdjacentLink post={prev} direction="prev" />
+          <AdjacentLink post={next} direction="next" />
+        </div>
+      ) : null}
     </section>
   );
 }

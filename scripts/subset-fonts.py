@@ -15,7 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/assets/fonts/pretendard-source"
 OUTPUT = ROOT / "src/assets/fonts/pretendard-subsets"
 CSS = ROOT / "src/app/styles/pretendard.css"
-WEIGHTS = {"Regular": 400, "Medium": 500, "Bold": 700}
+# Medium(500)은 넣지 않는다: font-weight 500은 브라우저가 Regular(400)로 그린다.
+# 굵기 하나가 첫 로드 폰트 약 200KB(latin + hangul-common)를 차지해서 뺐다.
+WEIGHTS = {"Regular": 400, "Bold": 700}
 
 
 def is_common_hangul(codepoint):

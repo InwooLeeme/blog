@@ -21,9 +21,9 @@ export default function TechStackSection() {
       <p className="mb-4 text-xs text-muted-foreground">
         <span className="font-semibold text-foreground">{techLevelLabels.main}</span>
         {" · "}
-        <span>{techLevelLabels.used}</span>
+        <span className="text-foreground">{techLevelLabels.used}</span>
         {" · "}
-        <span className="opacity-70">{techLevelLabels.learning}</span>
+        <span>{techLevelLabels.learning}</span>
       </p>
       <dl className="divide-y border-y text-sm">
         {techStack.map((group) => (

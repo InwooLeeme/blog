@@ -113,8 +113,8 @@ export default async function PostPage({ params }: PageProps) {
           buildBreadcrumbJsonLd(slug, meta.title),
         ]}
       />
-      <div className="xl:flex xl:gap-8 xl:items-stretch">
-        <article id="post-article" className="mx-auto w-full min-w-0 max-w-[46rem] xl:flex-1">
+      <div className="lg:flex lg:gap-8 lg:items-stretch">
+        <article id="post-article" className="mx-auto w-full min-w-0 max-w-[46rem] lg:flex-1">
           <Link href="/blog" className="mt-6 inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"><Tr id="blog.pageTitle" /></Link>
           <PostHeader
             title={meta.title}

@@ -54,7 +54,7 @@ export default function EditorialRecentPosts({ posts }: { posts: PostItem[] }) {
                     </p>
                   ) : null}
                   {meta.tags?.length ? (
-                    <p className="mt-2 text-xs text-muted-foreground/80">
+                    <p className="mt-2 text-xs text-muted-foreground">
                       {meta.tags.slice(0, 3).join(" · ")}
                     </p>
                   ) : null}

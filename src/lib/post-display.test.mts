@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   getEpisodeLabel,
   getPostCoverFit,
+  getPostKind,
 } from "./post-display.ts";
 import type { PostMeta } from "./posts.ts";
 
@@ -43,4 +44,10 @@ test("getEpisodeLabel strips the series prefix", () => {
     series: "AtCoder Weekday Contest",
   });
   assert.equal(getEpisodeLabel({ ...shared, title: "AtCoder Weekday Contest 001" }), "001");
+});
+
+test("getPostKind: 종류가 없는 글은 아티클, 있으면 그대로", () => {
+  assert.equal(getPostKind({}), "article");
+  assert.equal(getPostKind({ kind: "solve-log" }), "solve-log");
+  assert.equal(getPostKind({ kind: "article" }), "article");
 });

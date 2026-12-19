@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "node --test",
+    "fonts:check": "node scripts/check-font-core.mjs",
     "test:bundle": "node scripts/check-about-bundle.mjs && node scripts/check-header-bundle.mjs && node scripts/check-pathfinding-build.mjs",
     "new:atcoder": "node scripts/new-atcoder-post.mjs",
     "new:saa": "node scripts/new-saa-post.mjs",

@@ -13,11 +13,11 @@ function makePost(index: number): PostItem {
   };
 }
 
-test("getEditorialPosts: 전달된 최신 순서를 보존하며 4개로 제한한다", () => {
-  const posts = [1, 2, 3, 4, 5].map(makePost);
+test("getEditorialPosts: 전달된 최신 순서를 보존하며 6개로 제한한다", () => {
+  const posts = [1, 2, 3, 4, 5, 6, 7].map(makePost);
   assert.deepEqual(
     getEditorialPosts(posts).map((post) => post.slug),
-    ["post-1", "post-2", "post-3", "post-4"],
+    ["post-1", "post-2", "post-3", "post-4", "post-5", "post-6"],
   );
 });
 

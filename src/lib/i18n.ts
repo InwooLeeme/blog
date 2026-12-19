@@ -46,8 +46,6 @@ const ko = {
 
   "site.description": "알고리즘과 개발 이야기",
   "landing.tagline": "알고리즘 · 개발 이야기",
-  "landing.heroLead": "풀어낸 문제와",
-  "landing.heroEnd": "이해한 원리를 기록합니다.",
   "landing.heroDescription": "알고리즘 풀이부터 CS와 개발까지. 시도한 방법과 그 이유를 남깁니다.",
   "landing.recent": "최근 글",
   "landing.morePosts": "블로그 글 더보기",
@@ -201,8 +199,6 @@ const en: Record<MessageId, string> = {
 
   "site.description": "Algorithms and dev stories",
   "landing.tagline": "Algorithms · Dev Stories",
-  "landing.heroLead": "Problems solved.",
-  "landing.heroEnd": "Principles understood.",
   "landing.heroDescription": "Notes on algorithms, computer science, and building software—the approaches I tried and why.",
   "landing.recent": "Latest Posts",
   "landing.morePosts": "View all posts",

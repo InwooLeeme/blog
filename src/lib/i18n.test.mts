@@ -6,7 +6,6 @@ const requiredKeys = [
   "nav.profile",
   "nav.notes",
   "nav.playground",
-  "nav.graph",
   "landing.blogCta",
   "landing.notesCta",
   "landing.scrollCue",

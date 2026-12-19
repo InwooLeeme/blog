@@ -62,7 +62,7 @@ export default function TocbotSidebar() {
   }, [pathname]);
 
   return (
-    <aside className="hidden xl:block w-60 shrink-0">
+    <aside className="hidden w-52 shrink-0 lg:block xl:w-60">
       <div className="sticky top-32">
         <div className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           {t("toc.title")}

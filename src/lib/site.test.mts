@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { messages } from "./i18n.ts";
-import { navLinks, resolveNavLabel } from "./site.ts";
+import { footerLinks, navLinks, resolveNavLabel } from "./site.ts";
 
 test("resolveNavLabel localizes the About navigation item", () => {
   const profile = navLinks.find((link) => link.href === "/about");
@@ -17,4 +17,9 @@ test("resolveNavLabel falls back to the static label", () => {
     resolveNavLabel({ href: "/custom", label: "Custom" }, () => "번역"),
     "Custom",
   );
+});
+
+test("header keeps only primary destinations; playground lives in the footer", () => {
+  assert.deepEqual(navLinks.map((link) => link.href), ["/blog", "/notes", "/about"]);
+  assert.ok(footerLinks.some((link) => link.href === "/playground"));
 });

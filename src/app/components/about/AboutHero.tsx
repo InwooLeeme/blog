@@ -11,13 +11,13 @@ export default function AboutHero() {
   return (
     <header className="mb-10 flex flex-col items-center py-12 text-center">
       <Image
-          src="/avatar.png"
-          alt={t("about.avatarAlt", { author: siteConfig.author })}
-          width={112}
-          height={112}
-          priority
-          className="h-28 w-28 rounded-full ring-1 ring-border"
-        />
+        src="/avatar.png"
+        alt={t("about.avatarAlt", { author: siteConfig.author })}
+        width={112}
+        height={112}
+        priority
+        className="h-28 w-28 rounded-full ring-1 ring-border"
+      />
       <h1 className="mt-5 text-3xl font-bold tracking-tight">{siteConfig.author}</h1>
       <p className="mt-2 text-lg font-medium text-foreground/80">
         {t("about.heroTitle")}

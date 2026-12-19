@@ -12,9 +12,13 @@ type Node = MapNode & { degree: number; x?: number; y?: number; depth?: number }
 type Edge = { source: Node; target: Node; kind: "tag" | "series" };
 type Controls = { zoom: (factor: number) => void; fit: () => void; focus: (id: string) => void };
 const ALL_NODES = { tags: true, series: true, orphans: true };
-const BG = "#1c1c1c";
+/** 캔버스는 CSS 변수를 직접 못 쓰므로 테마별 색을 여기서 고르고, 테마가 바뀌면 다시 그린다. */
+type Palette = { bg: string; post: string; tagAlgo: string; tagOther: string; edge: string; edgeActive: string; ring: string; label: string; labelFocus: string };
+const DARK: Palette = { bg: "#1c1c1c", post: "#b8b9b6", tagAlgo: "#d5dc76", tagOther: "#55ce83", edge: "#737773", edgeActive: "#90b39c", ring: "#e6eee8", label: "#b3bdb4", labelFocus: "#ffffff" };
+const LIGHT: Palette = { bg: "#fcfcfd", post: "#8b9099", tagAlgo: "#a16207", tagOther: "#0e7490", edge: "#9aa0a8", edgeActive: "#0e7490", ring: "#111827", label: "#4b5563", labelFocus: "#111827" };
+const currentPalette = (): Palette => typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? DARK : LIGHT;
 const radius = (n: Node) => n.kind === "tag" ? 3.5 + Math.min(5, Math.sqrt(n.degree)) : 2.3 + Math.min(2.5, n.degree * .25);
-const color = (n: MapNode) => n.kind === "post" ? "#b8b9b6" : n.tags[0]?.match(/알고리즘|PS|AtCoder|Jungol|BOJ|LeetCode|algorithm|백준/) ? "#d5dc76" : "#55ce83";
+const color = (n: MapNode, pal: Palette) => n.kind === "post" ? pal.post : n.tags[0]?.match(/알고리즘|PS|AtCoder|Jungol|BOJ|LeetCode|algorithm|백준/) ? pal.tagAlgo : pal.tagOther;
 
 export default function PostGraph({ data, compact = false }: { data: GraphData; compact?: boolean }) {
   const searchId = useId();
@@ -31,6 +35,13 @@ export default function PostGraph({ data, compact = false }: { data: GraphData; 
   const settings = useRef({ query, paused });
   const repaint = useRef<() => void>(() => {});
   useEffect(() => { settings.current = { query, paused }; repaint.current(); syncMotion.current(); }, [query, paused]);
+  useEffect(() => {
+    const sync = () => repaint.current();
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
   const matchingPosts = useMemo(() => filterMapPosts(map, ALL_NODES, query, clusterTag), [map, query, clusterTag]);
 
   useEffect(() => {
@@ -60,7 +71,7 @@ export default function PostGraph({ data, compact = false }: { data: GraphData; 
     const draw = () => {
       frame = 0;
       if (disposed || !visible || document.hidden) return;
-      ctx.fillStyle = BG; ctx.fillRect(0, 0, width, height);
+      const pal = currentPalette(); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, width, height);
       ctx.save(); ctx.translate(view.x, view.y); ctx.scale(view.scale, view.scale);
       const focus = hovered ?? focused;
       const activeCluster=selectedCluster ?? hoveredCluster;
@@ -70,7 +81,7 @@ export default function PostGraph({ data, compact = false }: { data: GraphData; 
       const matches = (n: Node) => matchesMapQuery(n, q);
       for (const e of edges) {
         const active = activeCluster ? belongs(e.source) || belongs(e.target) : !!focus && (e.source === focus || e.target === focus);
-        ctx.strokeStyle = active ? "#90b39c" : "#737773";
+        ctx.strokeStyle = active ? pal.edgeActive : pal.edge;
         ctx.globalAlpha = activeCluster || focus ? active ? .65 : .025 : q ? matches(e.source) || matches(e.target) ? .45 : .045 : spheres.positions.get(e.source.id)!.cluster === spheres.positions.get(e.target.id)!.cluster ? .28 : .035;
         ctx.lineWidth = (active ? 1.1 : .65) / Math.sqrt(view.scale);
         ctx.beginPath(); ctx.moveTo(e.source.x!, e.source.y!); ctx.lineTo(e.target.x!, e.target.y!); ctx.stroke();
@@ -78,16 +89,16 @@ export default function PostGraph({ data, compact = false }: { data: GraphData; 
       for (const n of [...nodes].sort((a,b)=>(a.depth??0)-(b.depth??0))) {
         const active = activeCluster ? belongs(n) : n === focus || !!near?.has(n.id);
         ctx.globalAlpha = ((activeCluster || focus) && !active) || !matches(n) ? .14 : n.kind === "tag" ? 1 : .67 + (n.depth ?? 0)*.33;
-        ctx.fillStyle = color(n);
+        ctx.fillStyle = color(n, pal);
         const r = Math.max(radius(n) * (1+(n.depth??0)*.35), (n.kind === "tag" ? 3 : 1.8) / view.scale);
         ctx.beginPath(); ctx.arc(n.x!, n.y!, r, 0, Math.PI * 2);
         if (n.kind === "tag") {
-          ctx.fillStyle = BG; ctx.fill();
-          ctx.strokeStyle = color(n); ctx.lineWidth = 1.6 / view.scale; ctx.stroke();
+          ctx.fillStyle = pal.bg; ctx.fill();
+          ctx.strokeStyle = color(n, pal); ctx.lineWidth = 1.6 / view.scale; ctx.stroke();
         } else { ctx.fill(); }
 
         if (n === focus || n === focused) {
-          ctx.strokeStyle = "#e6eee8"; ctx.lineWidth = 1 / view.scale;
+          ctx.strokeStyle = pal.ring; ctx.lineWidth = 1 / view.scale;
           ctx.beginPath(); ctx.arc(n.x!, n.y!, r + 4 / view.scale, 0, Math.PI*2); ctx.stroke();
         }
       }
@@ -104,9 +115,9 @@ export default function PostGraph({ data, compact = false }: { data: GraphData; 
         if (boxes.some(b => x < b.x+b.w && x+w > b.x && y-h/2 < b.y+b.h && y+h/2 > b.y)) continue;
         boxes.push({ x, y: y-h/2, w, h });
         if(n.kind === "tag") labelHits.push({node:n,x,y:y-h/2,w,h});
-        ctx.globalAlpha = activeCluster && !belongs(n) ? .25 : .92; ctx.fillStyle = BG; ctx.fillRect(x, y-h/2, w, h);
-        ctx.fillStyle = n === focus ? "#fff" : "#b3bdb4"; ctx.textBaseline = "middle"; ctx.fillText(title, x+4/view.scale, y);
-        if(n.kind === "tag") { ctx.strokeStyle=color(n);ctx.lineWidth=.7/view.scale;ctx.beginPath();ctx.moveTo(x+4/view.scale,y+7/view.scale);ctx.lineTo(x+w-4/view.scale,y+7/view.scale);ctx.stroke(); }
+        ctx.globalAlpha = activeCluster && !belongs(n) ? .25 : .92; ctx.fillStyle = pal.bg; ctx.fillRect(x, y-h/2, w, h);
+        ctx.fillStyle = n === focus ? pal.labelFocus : pal.label; ctx.textBaseline = "middle"; ctx.fillText(title, x+4/view.scale, y);
+        if(n.kind === "tag") { ctx.strokeStyle=color(n, pal);ctx.lineWidth=.7/view.scale;ctx.beginPath();ctx.moveTo(x+4/view.scale,y+7/view.scale);ctx.lineTo(x+w-4/view.scale,y+7/view.scale);ctx.stroke(); }
       }
       ctx.restore(); ctx.globalAlpha = 1;
     };
@@ -256,32 +267,32 @@ export default function PostGraph({ data, compact = false }: { data: GraphData; 
     };
   }, [map]);
 
-  const button = "min-h-11 min-w-11 rounded-md border border-white/15 bg-[#262626] px-3 py-2 text-xs text-zinc-200 hover:bg-[#343434] focus-visible:outline-2 focus-visible:outline-green-400";
-  return <section aria-label="지식 지도" className="relative overflow-hidden border border-white/10 bg-[#1c1c1c] text-zinc-200">
-    {!compact && <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
-      <p className="text-xs text-zinc-300">태그 이름을 눌러 연결된 글을 찾아보세요</p>
+  const button = "min-h-11 min-w-11 rounded-md border bg-background px-3 py-2 text-xs text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring";
+  return <section aria-label="지식 지도" className="relative overflow-hidden rounded-xl border bg-[#fcfcfd] text-foreground dark:bg-[#1c1c1c]">
+    {!compact && <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+      <p className="text-xs text-muted-foreground">태그 이름을 눌러 연결된 글을 찾아보세요</p>
     </div>}
     <div className={`relative ${compact ? "h-[360px]" : "h-[55svh] min-h-[360px] md:h-[76vh] md:min-h-[480px]"}`}>
-      <canvas ref={canvasRef} tabIndex={0} aria-label="글과 태그의 연결 지도. 방향키로 이동, 더하기와 빼기로 확대 및 축소, 0으로 전체 보기. 글 검색으로도 탐색할 수 있습니다." className="h-full w-full touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-400" />
-      <div className="pointer-events-none absolute left-5 top-5 text-xs"><p className="mt-2 text-zinc-400">{data.nodes.length}개의 글 · {map.nodes.length-data.nodes.length}개의 태그</p><p className="mt-2 text-[10px] text-zinc-500">한 손가락으로 스크롤 · 두 손가락으로 지도 이동</p></div>
+      <canvas ref={canvasRef} tabIndex={0} aria-label="글과 태그의 연결 지도. 방향키로 이동, 더하기와 빼기로 확대 및 축소, 0으로 전체 보기. 글 검색으로도 탐색할 수 있습니다." className="h-full w-full touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" />
+      <div className="pointer-events-none absolute left-5 top-5 text-xs"><p className="mt-2 text-muted-foreground">{data.nodes.length}개의 글 · {map.nodes.length-data.nodes.length}개의 태그</p><p className="mt-2 text-[10px] text-muted-foreground/80">한 손가락으로 스크롤 · 두 손가락으로 지도 이동</p></div>
       <div className="absolute bottom-4 right-4 flex gap-1"><button className={button} aria-label="애니메이션 일시정지" aria-pressed={paused} disabled={reducedMotion || !!query.trim()} title={query.trim() ? "검색 중에는 움직임이 자동으로 멈춥니다" : undefined} onClick={()=>setPaused(!paused)}>{reducedMotion ? "동작 줄이기 적용" : query.trim() ? "검색 중 정지" : paused ? "움직임 재생" : "일시정지"}</button><button className={button} aria-label="축소" onClick={()=>controls.current?.zoom(1/1.25)}>−</button><button className={button} aria-label="확대" onClick={()=>controls.current?.zoom(1.25)}>+</button><button className={button} onClick={()=>controls.current?.fit()}>전체 보기</button></div>
-      <p className="pointer-events-none absolute bottom-5 left-5 hidden text-[11px] text-zinc-500 lg:block">군집 위에서 회전 정지 · 드래그하여 이동 · 빈 공간을 누르면 재개</p>
-      {!data.nodes.length && <p className="absolute inset-0 grid place-items-center text-sm text-zinc-400">발행된 글이 아직 없습니다</p>}
+      <p className="pointer-events-none absolute bottom-5 left-5 hidden text-[11px] text-muted-foreground/80 lg:block">군집 위에서 회전 정지 · 드래그하여 이동 · 빈 공간을 누르면 재개</p>
+      {!data.nodes.length && <p className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">발행된 글이 아직 없습니다</p>}
     </div>
-    {compact && clusterTag !== null && <section aria-label="선택한 군집의 글" className="border-t border-white/10 px-5 py-4">
-      <div className="flex items-center justify-between gap-3"><h3 className="text-sm font-medium text-green-300">{clusterTag} <span className="ml-2 text-xs text-zinc-400">{clusterPosts.length}개의 글</span></h3><button className={button} onClick={()=>controls.current?.focus("")}>선택 해제</button></div>
-      <ul className="mt-3 grid max-h-52 gap-2 overflow-auto md:grid-cols-2">{clusterPosts.map(n=><li key={n.id}><Link href={`/blog/${n.id}`} className="block rounded-md px-2 py-2 text-sm text-zinc-300 hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-green-400">{n.title}</Link></li>)}</ul>
-      {!clusterPosts.length && <p className="mt-3 text-xs text-zinc-400">이 군집에 표시할 글이 없습니다.</p>}
+    {compact && clusterTag !== null && <section aria-label="선택한 군집의 글" className="border-t border-border px-5 py-4">
+      <div className="flex items-center justify-between gap-3"><h3 className="text-sm font-medium text-accent-brand">{clusterTag} <span className="ml-2 text-xs text-muted-foreground">{clusterPosts.length}개의 글</span></h3><button className={button} onClick={()=>controls.current?.focus("")}>선택 해제</button></div>
+      <ul className="mt-3 grid max-h-52 gap-2 overflow-auto md:grid-cols-2">{clusterPosts.map(n=><li key={n.id}><Link href={`/blog/${n.id}`} className="block rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">{n.title}</Link></li>)}</ul>
+      {!clusterPosts.length && <p className="mt-3 text-xs text-muted-foreground">이 군집에 표시할 글이 없습니다.</p>}
     </section>}
-    {compact && selected && <div aria-live="polite" className="flex items-center justify-between gap-4 border-t border-white/10 px-5 py-4"><div className="min-w-0"><p className="text-[10px] text-green-400">{selected.kind==='tag'?'TAG':'ARTICLE'}</p><p className="mt-1 truncate text-sm">{selected.title}</p></div>{selected.slug ? <Link className="shrink-0 text-xs text-green-300 hover:underline" href={`/blog/${selected.slug}`}>글 읽기 ↗</Link> : <Link className="shrink-0 text-xs text-green-300 hover:underline" href={`/blog/tags/${encodeURIComponent(selected.title)}`}>태그 글 보기 ↗</Link>}</div>}
-    {!compact && <section aria-label="지도 탐색" className="border-t border-white/10 p-5">
+    {compact && selected && <div aria-live="polite" className="flex items-center justify-between gap-4 border-t border-border px-5 py-4"><div className="min-w-0"><p className="text-[10px] text-accent-brand">{selected.kind==='tag'?'TAG':'ARTICLE'}</p><p className="mt-1 truncate text-sm">{selected.title}</p></div>{selected.slug ? <Link className="shrink-0 text-xs text-accent-brand hover:underline" href={`/blog/${selected.slug}`}>글 읽기 ↗</Link> : <Link className="shrink-0 text-xs text-accent-brand hover:underline" href={`/blog/tags/${encodeURIComponent(selected.title)}`}>태그 글 보기 ↗</Link>}</div>}
+    {!compact && <section aria-label="지도 탐색" className="border-t border-border p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {clusterTag && <button className={button} aria-label={`${clusterTag} 태그 선택 해제`} onClick={()=>controls.current?.focus("")}>{clusterTag} · 글 {clusterPosts.length}개 <span aria-hidden="true">×</span></button>}
       </div>
-      <div aria-label="태그 선택" className="mt-3 flex flex-wrap gap-x-4 gap-y-1">{map.nodes.filter(n=>n.kind==="tag").map(n=><button key={n.id} aria-pressed={clusterTag===n.title} className="min-h-11 rounded text-xs text-zinc-300 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-green-400" onClick={()=>controls.current?.focus(n.id)}>{n.title}</button>)}</div>
+      <div aria-label="태그 선택" className="mt-3 flex flex-wrap gap-x-4 gap-y-1">{map.nodes.filter(n=>n.kind==="tag").map(n=><button key={n.id} aria-pressed={clusterTag===n.title} className="min-h-11 rounded text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring" onClick={()=>controls.current?.focus(n.id)}>{n.title}</button>)}</div>
       <label className="mt-4 block text-sm" htmlFor={`${searchId}-search`}>제목 또는 태그 검색</label>
-      <input id={`${searchId}-search`} value={query} onChange={e=>setQuery(e.target.value)} type="search" placeholder="예: 네트워크, CS" className="mt-2 min-h-11 w-full rounded-md border border-white/20 bg-white/5 px-3 text-sm focus-visible:outline-2 focus-visible:outline-green-400" />
-      <p role="status" className="my-3 text-xs text-zinc-300">{matchingPosts.length}개의 글{query.trim() ? " · 검색 중에는 회전이 멈춥니다" : ""}</p>
+      <input id={`${searchId}-search`} value={query} onChange={e=>setQuery(e.target.value)} type="search" placeholder="예: 네트워크, CS" className="mt-2 min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring" />
+      <p role="status" className="my-3 text-xs text-muted-foreground">{matchingPosts.length}개의 글{query.trim() ? " · 검색 중에는 회전이 멈춥니다" : ""}</p>
 
     </section>}
 

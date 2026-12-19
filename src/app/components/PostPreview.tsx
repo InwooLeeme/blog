@@ -9,7 +9,7 @@ export default function PostPreview({ meta }: { meta: PostMeta }) {
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col">
       {tags.length > 0 ? (
-        <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-accent-brand">
+        <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {tags.map((tag) => <span key={tag}>{tag}</span>)}
         </div>
       ) : null}

@@ -4,7 +4,6 @@ import fs from "node:fs";
 import {
   getAllPosts,
   getAllTags,
-  getTagCounts,
   getPostItemsByTag,
   getPostItemsByKind,
   getPostBySlug,
@@ -57,17 +56,6 @@ test("getAllTags: dedupes and sorts tags", () => {
     makePost("b", { tags: ["a", "c"] }),
   ];
   assert.deepEqual(getAllTags(fixture), ["a", "b", "c"]);
-});
-
-test("getTagCounts: counts occurrences, ties broken alphabetically", () => {
-  const fixture = [
-    makePost("a", { tags: ["x", "y"] }),
-    makePost("b", { tags: ["x"] }),
-  ];
-  assert.deepEqual(getTagCounts(fixture), [
-    { tag: "x", count: 2 },
-    { tag: "y", count: 1 },
-  ]);
 });
 
 test("getPostItemsByTag: filters posts containing the tag", () => {

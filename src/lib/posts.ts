@@ -114,23 +114,6 @@ export function getAllTags(posts: PostItem[]): string[] {
   return Array.from(new Set(allTags)).sort((a, b) => a.localeCompare(b));
 }
 
-export type TagCount = { tag: string; count: number };
-
-export function getTagCounts(posts: PostItem[]): TagCount[] {
-  const map = new Map<string, number>();
-
-  for (const p of posts) {
-    for (const t of p.meta.tags ?? []) {
-      map.set(t, (map.get(t) ?? 0) + 1);
-    }
-  }
-
-  // 많이 쓰는 태그가 위로 오게 정렬 (동률이면 가나다)
-  return Array.from(map.entries())
-    .map(([tag, count]) => ({ tag, count }))
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
-}
-
 /**
 * 특정 태그를 가진 "포스트 아이템(슬러그 포함)" 목록을 필터링합니다.
 * - BlogIndexPage에서 slug/meta를 유지한 채로 필터링하기 위한 유틸

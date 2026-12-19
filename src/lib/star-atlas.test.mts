@@ -22,13 +22,13 @@ test("buildStarAtlas: 오래된 글이 왼쪽, 최신 글이 오른쪽에 놓인
     assert.ok(atlas.stars[i].x > atlas.stars[i - 1].x);
   }
   assert.equal(atlas.latest?.slug, "e");
-  assert.equal(atlas.firstDate, "2026-01-01");
-  assert.equal(atlas.lastDate, "2026-05-01");
+  assert.equal(atlas.epoch, "2026.01 — 2026.05");
 });
 
 test("buildStarAtlas: 시리즈마다 별자리를 만들고 발행 순서대로 잇는다", () => {
   const atlas = buildStarAtlas(posts);
   assert.deepEqual(atlas.constellations.map((c) => c.name), ["A", "B"]);
+  assert.deepEqual(atlas.constellations.map((c) => c.firstSlug), ["a", "c"]);
   const b = atlas.constellations[1];
   const byslug = new Map(atlas.stars.map((s) => [s.slug, s]));
   assert.deepEqual(b.points, [
@@ -64,6 +64,7 @@ test("buildStarAtlas: 글이 없으면 배경 별만 남는다", () => {
   const atlas = buildStarAtlas([]);
   assert.equal(atlas.stars.length, 0);
   assert.equal(atlas.latest, null);
+  assert.equal(atlas.epoch, null);
   assert.ok(atlas.background.length > 0);
 });
 

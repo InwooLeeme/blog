@@ -1,4 +1,5 @@
 import type { PostItem } from "./posts";
+import { getPostKind } from "./post-display.ts";
 
 /**
  * 홈 성도(星圖) 히어로의 좌표 계산.
@@ -28,6 +29,8 @@ export type AtlasStar = {
 
 export type AtlasConstellation = {
   name: string;
+  /** 별자리가 시작되는 첫 글 */
+  firstSlug: string;
   /** 첫 별 위에 붙는 이름표 위치 */
   labelX: number;
   labelY: number;
@@ -44,8 +47,8 @@ export type StarAtlas = {
   ticks: AtlasTick[];
   background: AtlasBackgroundStar[];
   latest: AtlasStar | null;
-  firstDate: string | null;
-  lastDate: string | null;
+  /** 첫 글과 마지막 글의 달 — 예: "2025.12 — 2026.12" */
+  epoch: string | null;
 };
 
 /** FNV-1a 32비트 해시에 murmur3 마무리 섞기를 더해 [0, 1)로. 끝 글자만 다른 키끼리도 값이 고르게 흩어진다. */
@@ -67,6 +70,11 @@ function round(value: number) {
   return Math.round(value * 10) / 10;
 }
 
+/** "2026-12-19" → "2026.12" */
+export function formatAtlasMonth(date: string) {
+  return date.slice(0, 7).replace("-", ".");
+}
+
 function dayNumber(date: string) {
   return Date.parse(`${date.slice(0, 10)}T00:00:00Z`) / 86_400_000;
 }
@@ -76,16 +84,10 @@ export function buildStarAtlas(posts: PostItem[]): StarAtlas {
     .slice()
     .sort((a, b) => a.meta.date.localeCompare(b.meta.date) || a.slug.localeCompare(b.slug));
 
-  const empty: StarAtlas = {
-    stars: [],
-    constellations: [],
-    ticks: [],
-    background: buildBackground(),
-    latest: null,
-    firstDate: null,
-    lastDate: null,
-  };
-  if (ordered.length === 0) return empty;
+  const background = buildBackground();
+  if (ordered.length === 0) {
+    return { stars: [], constellations: [], ticks: [], background, latest: null, epoch: null };
+  }
 
   // 시리즈 띠는 처음 시작된 순서대로 위에서 아래로 쌓는다. 시리즈가 없는 글은 띠 없이 하늘 전체에 흩어진다.
   const lanes: string[] = [];
@@ -95,7 +97,6 @@ export function buildStarAtlas(posts: PostItem[]): StarAtlas {
   }
 
   const plotWidth = ATLAS_WIDTH - PAD_X * 2;
-  const plotTop = PAD_TOP;
   const plotHeight = ATLAS_HEIGHT - PAD_TOP - PAD_BOTTOM;
   const laneHeight = plotHeight / Math.max(1, lanes.length);
 
@@ -114,15 +115,15 @@ export function buildStarAtlas(posts: PostItem[]): StarAtlas {
     const lane = series ? lanes.indexOf(series) : -1;
     const y =
       lane >= 0
-        ? plotTop + laneHeight * (lane + 0.5) + (hashUnit(`${post.slug}:y`) - 0.5) * laneHeight * 0.7
-        : plotTop + 12 + hashUnit(`${post.slug}:y`) * (plotHeight - 24);
+        ? PAD_TOP + laneHeight * (lane + 0.5) + (hashUnit(`${post.slug}:y`) - 0.5) * laneHeight * 0.7
+        : PAD_TOP + 12 + hashUnit(`${post.slug}:y`) * (plotHeight - 24);
 
     return {
       slug: post.slug,
       title: post.meta.title,
       date: post.meta.date,
       series,
-      bright: (post.meta.kind ?? "article") === "article",
+      bright: getPostKind(post.meta) === "article",
       x: round(Math.min(ATLAS_WIDTH - PAD_X / 2, Math.max(PAD_X / 2, x))),
       y: round(y),
     };
@@ -137,16 +138,20 @@ export function buildStarAtlas(posts: PostItem[]): StarAtlas {
     const top = Math.min(...covered.map((star) => star.y));
     return {
       name,
+      firstSlug: first.slug,
       labelX: first.x,
       labelY: round(Math.max(16, top - 14)),
       points: members.map((star) => [star.x, star.y]),
     };
   });
 
+  // 별은 날짜순이라 같은 달은 이어서 나온다. 달이 바뀐 첫 별마다 눈금을 두되, 앞 눈금과 너무 가까우면 건너뛴다.
   const ticks: AtlasTick[] = [];
+  let month = "";
   for (const star of stars) {
-    const label = star.date.slice(0, 7).replace("-", ".");
-    if (ticks.some((tick) => tick.label === label)) continue;
+    const label = formatAtlasMonth(star.date);
+    if (label === month) continue;
+    month = label;
     const prev = ticks[ticks.length - 1];
     if (prev && star.x - prev.x < TICK_MIN_GAP) continue;
     ticks.push({ x: star.x, label });
@@ -156,10 +161,9 @@ export function buildStarAtlas(posts: PostItem[]): StarAtlas {
     stars,
     constellations,
     ticks,
-    background: buildBackground(),
+    background,
     latest: stars[stars.length - 1],
-    firstDate: ordered[0].meta.date,
-    lastDate: ordered[ordered.length - 1].meta.date,
+    epoch: `${formatAtlasMonth(ordered[0].meta.date)} — ${formatAtlasMonth(ordered[ordered.length - 1].meta.date)}`,
   };
 }
 

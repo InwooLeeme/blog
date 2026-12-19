@@ -91,7 +91,7 @@ export function renderStarAtlasSvg(atlas: StarAtlas): string {
       .map((c) => {
         const nearEdge = c.labelX > ATLAS_WIDTH * 0.8;
         // 최신 글 표시(반지름 22)와 겹치지 않게 그 별에서 시작하는 이름표는 더 띄운다.
-        const gap = latest && c.labelX === latest.x ? 28 : 0;
+        const gap = latest && c.firstSlug === latest.slug ? 28 : 0;
         const x = nearEdge ? c.labelX - gap : c.labelX - 4;
         const y = c.labelY - (gap ? 12 : 0);
         return `<text x="${x}" y="${y}" text-anchor="${nearEdge ? "end" : "start"}">${escapeXml(c.name)}</text>`;

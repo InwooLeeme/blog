@@ -1,6 +1,15 @@
 import type { PostItem, PostKind } from '@/lib/posts';
 
-export function filterPosts(posts: PostItem[], query: string, tag: string | null, kind: PostKind | 'all') {
+export type KindFilter = PostKind | 'all';
+
+/** 블로그 목록은 아티클을 먼저 보여 준다. 풀이 로그와 전체는 ?kind= 로 고른다. */
+export const DEFAULT_KIND: KindFilter = 'article';
+
+export function parseKind(raw: string | null): KindFilter {
+  return raw === 'all' || raw === 'article' || raw === 'solve-log' ? raw : DEFAULT_KIND;
+}
+
+export function filterPosts(posts: PostItem[], query: string, tag: string | null, kind: KindFilter) {
   const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   return posts.filter(({ meta }) => {
     const text = [meta.title, ...(meta.tags ?? [])].join(' ').toLocaleLowerCase();
@@ -19,7 +28,7 @@ export function getListSummary(title: string, summary?: string): string | null {
   return description === heading || description === `${heading}풀이` ? null : summary;
 }
 
-export function getKindTags(posts: PostItem[], kind: PostKind | 'all') {
+export function getKindTags(posts: PostItem[], kind: KindFilter) {
   const counts = new Map<string, number>();
   for (const { meta } of posts) {
     if (kind !== 'all' && (meta.kind ?? 'article') !== kind) continue;

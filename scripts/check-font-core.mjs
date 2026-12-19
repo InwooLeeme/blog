@@ -16,6 +16,8 @@ const missing = [...usedHangul(root)].filter((cp) => !covers(core, cp)).sort((a,
 if (missing.length === 0) {
   console.log("모든 한글이 core 폰트 묶음에 있습니다.");
 } else {
-  console.log(`core 폰트 묶음에 없는 한글 ${missing.length}자: ${missing.map((cp) => String.fromCodePoint(cp)).join("")}`);
+  const message = `core 폰트 묶음에 없는 한글 ${missing.length}자: ${missing.map((cp) => String.fromCodePoint(cp)).join("")}`;
+  // GitHub Actions에서는 경고 주석으로 남겨 PR에서 보이게 한다. 실패시키지는 않는다.
+  console.log(process.env.GITHUB_ACTIONS ? `::warning title=core 폰트::${message}` : message);
   console.log("화면은 정상입니다. 쌓이면 scripts/subset-fonts.py로 다시 생성하세요.");
 }

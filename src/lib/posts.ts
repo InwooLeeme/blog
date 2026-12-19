@@ -3,6 +3,7 @@ import path from "path";
 import matter from "gray-matter";
 import rt from "reading-time"
 import { cache } from "react"
+import { getPostKind } from "./post-display.ts"
 
 export type CoverFit = "cover" | "contain"
 export type PostKind = "article" | "solve-log"
@@ -122,9 +123,9 @@ export function getPostItemsByTag(posts: PostItem[], tag: string): PostItem[] {
   return posts.filter((p) => p.meta.tags?.includes(tag) ?? false);
 }
 
-/** 시리즈 소속과 독립적인 콘텐츠 분류. 종류가 없는 기존 글은 아티클로 다룬다. */
+/** 종류별 글 목록. 종류가 없는 글의 기본값은 getPostKind가 정한다. */
 export function getPostItemsByKind(posts: PostItem[], kind: PostKind): PostItem[] {
-  return posts.filter((post) => (post.meta.kind ?? "article") === kind);
+  return posts.filter((post) => getPostKind(post.meta) === kind);
 }
 
 export type AdjacentPosts = {

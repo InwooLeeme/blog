@@ -43,8 +43,7 @@
 .atlas-tick text { fill: var(--atlas-muted); font-size: 12px; letter-spacing: 0.06em; opacity: 0.75; }
 .atlas-bg circle { fill: var(--atlas-dust); }
 
-.atlas-constellation,
-.atlas-legend.atlas-constellation polyline {
+.atlas-constellation {
   fill: none;
   stroke: var(--atlas-line);
   stroke-width: 1;
@@ -62,7 +61,6 @@
 .atlas-star__core--bright,
 .atlas-legend .atlas-star__core { opacity: 1; }
 .atlas-star__spike { stroke: var(--atlas-star); stroke-width: 0.8; opacity: 0.7; }
-.atlas-star { cursor: pointer; }
 .atlas-star:hover .atlas-star__hit { fill: var(--atlas-accent); fill-opacity: 0.22; }
 
 .atlas-label {
@@ -107,5 +105,4 @@
 @media (prefers-reduced-motion: reduce) {
   .atlas-twinkle,
   .atlas-latest__pulse { animation: none; }
-  .atlas-latest__pulse { opacity: 0; }
 }

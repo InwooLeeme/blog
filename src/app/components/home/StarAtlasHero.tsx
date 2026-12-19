@@ -39,22 +39,21 @@ export default function StarAtlasHero({ posts }: { posts: PostItem[] }) {
                 </Link>
               </div>
             </div>
-            {atlas.firstDate && atlas.lastDate ? (
-              <dl className="atlas-muted hidden shrink-0 text-right font-mono text-[11px] uppercase leading-5 tracking-[0.12em] sm:block">
-                <dt className="sr-only">Chart</dt>
-                <dd>Star atlas</dd>
-                <dt className="sr-only">Objects</dt>
-                <dd className="tabular-nums">{atlas.stars.length} objects</dd>
-                <dt className="sr-only">Epoch</dt>
-                <dd className="tabular-nums">
-                  {atlas.firstDate.slice(0, 7).replace("-", ".")} — {atlas.lastDate.slice(0, 7).replace("-", ".")}
-                </dd>
-              </dl>
+            {/* 장식용 관측 기록 — 같은 내용은 figcaption의 화면 읽기용 설명이 전한다 */}
+            {atlas.epoch ? (
+              <div
+                aria-hidden="true"
+                className="atlas-muted hidden shrink-0 text-right font-mono text-[11px] uppercase leading-5 tracking-[0.12em] tabular-nums sm:block"
+              >
+                <p>Star atlas</p>
+                <p>{atlas.stars.length} objects</p>
+                <p>{atlas.epoch}</p>
+              </div>
             ) : null}
           </div>
 
           {/* SVG는 문자열로 넣어 hydration에서 뺀다 — 자세한 이유는 renderStarAtlasSvg 참고 */}
-          <div className="atlas-frame" dangerouslySetInnerHTML={{ __html: renderStarAtlasSvg(atlas) }} />
+          <div dangerouslySetInnerHTML={{ __html: renderStarAtlasSvg(atlas) }} />
 
           <figcaption className="atlas-muted flex flex-wrap items-center gap-x-5 gap-y-1 px-5 pb-4 pt-2 font-mono text-[11px] sm:px-8 sm:pb-5">
             <span className="sr-only">
@@ -74,8 +73,8 @@ export default function StarAtlasHero({ posts }: { posts: PostItem[] }) {
               <Tr id="blog.solveLogs" />
             </span>
             <span aria-hidden="true" className="inline-flex items-center gap-2">
-              <svg width="18" height="14" viewBox="0 0 18 14" className="atlas-legend atlas-constellation">
-                <polyline points="1,10 8,4 17,8" />
+              <svg width="18" height="14" viewBox="0 0 18 14" className="atlas-legend">
+                <path className="atlas-constellation" d="M1 10L8 4L17 8" />
               </svg>
               <Tr id="landing.atlasSeries" />
             </span>

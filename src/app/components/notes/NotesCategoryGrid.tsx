@@ -18,9 +18,9 @@ export default function NotesCategoryGrid({ tree }: { tree: NotesTreeNode[] }) {
         if (count === 0) return null;
 
         return (
-          <details key={category.path} className={cn(contentCardClass, "group/category open:border-accent-brand/40")}>
+          <details key={category.path} className={cn(contentCardClass, "group/category open:border-foreground/20")}>
             <summary className={cn(contentCardInteractionClass, "flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-xl p-5 [&::-webkit-details-marker]:hidden sm:p-6")}>
-              <Folder className="h-5 w-5 shrink-0 text-accent-brand" aria-hidden />
+              <Folder className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
               <span className="min-w-0 flex-1 break-words font-semibold">
                 {category.name}
               </span>
@@ -63,7 +63,7 @@ function NoteLinks({ nodes }: { nodes: NotesTreeNode[] }) {
               href={noteHref(node.slug)}
               className="flex min-h-11 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors hover:bg-muted hover:text-accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
-              <FileCode2 className="h-4 w-4 shrink-0 text-accent-brand" aria-hidden />
+              <FileCode2 className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
               <span className="min-w-0 break-words">{node.name}</span>
             </Link>
           )}

@@ -16,7 +16,7 @@ export function Step({ title, children, number, isLast }: StepProps) {
           className="absolute left-4 top-8 -bottom-6 w-px -translate-x-1/2 bg-border"
         />
       ) : null}
-      <div className="absolute left-0 top-0 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-accent-brand text-sm font-bold text-accent-brand-fg shadow-sm">
+      <div className="absolute left-0 top-0 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-sm font-bold text-background">
         {number ?? "•"}
       </div>
       <h4 className="toc-ignore mb-2 text-base font-semibold leading-8">{title}</h4>

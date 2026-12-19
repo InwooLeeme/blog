@@ -27,7 +27,7 @@ export default function PostNavigation({ prev, next }: IPostNavigationProps) {
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         <Tr id="detail.older" />
                     </span>
-                    <span className="font-bold leading-snug line-clamp-2 group-hover:text-accent-brand">
+                    <span className="font-bold leading-snug line-clamp-2 group-hover:underline group-hover:underline-offset-4">
                         {prev.meta.title}
                     </span>
                 </Link>
@@ -42,7 +42,7 @@ export default function PostNavigation({ prev, next }: IPostNavigationProps) {
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         <Tr id="detail.newer" />
                     </span>
-                    <span className="font-bold leading-snug line-clamp-2 group-hover:text-accent-brand">
+                    <span className="font-bold leading-snug line-clamp-2 group-hover:underline group-hover:underline-offset-4">
                         {next.meta.title}
                     </span>
                 </Link>

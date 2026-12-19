@@ -28,7 +28,7 @@ export default function ScrollToTop({ threshold = 400 }: { threshold?: number })
         "fixed bottom-6 right-6 z-50 grid h-11 w-11 place-items-center rounded-full",
         "border bg-background/80 text-foreground shadow-lg backdrop-blur",
         "transition-all duration-300 ease-out",
-        "hover:border-accent-brand hover:bg-accent-brand hover:text-accent-brand-fg",
+        "hover:border-foreground/40 hover:bg-muted",
         visible
           ? "opacity-100 translate-y-0"
           : "pointer-events-none opacity-0 translate-y-4",

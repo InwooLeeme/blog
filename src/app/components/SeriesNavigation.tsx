@@ -77,25 +77,13 @@ function AdjacentLink({
       href={`/blog/${post.slug}`}
       className={cn(
         "min-w-0 flex-1 border-t py-3 text-sm transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
-        isPrev
-          ? "hover:border-accent-brand/50"
-          : "border-accent-brand/30 bg-accent-brand/5 text-right hover:border-accent-brand",
+        !isPrev && "text-right",
       )}
     >
-      <span
-        className={cn(
-          "flex items-center gap-1 text-xs",
-          isPrev ? "text-muted-foreground" : "justify-end text-accent-brand",
-        )}
-      >
+      <span className={cn("flex items-center gap-1 text-xs text-muted-foreground", !isPrev && "justify-end")}>
         {isPrev ? t("seriesNav.prev") : t("seriesNav.next")}
       </span>
-      <span
-        className={cn(
-          "mt-1 line-clamp-1 font-medium",
-          !isPrev && "text-accent-brand",
-        )}
-      >
+      <span className="mt-1 line-clamp-1 font-medium">
         {post.title}
       </span>
     </Link>
@@ -124,7 +112,7 @@ export default function SeriesNavigation({ nav }: { nav: SeriesNav }) {
       className="mt-8 border-t pt-6"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-xs font-semibold tracking-wider text-accent-brand">
+        <span className="text-xs font-semibold tracking-wider text-muted-foreground">
           {t("detail.seriesContinue")}
         </span>
         <span className="text-xs tabular-nums text-muted-foreground">

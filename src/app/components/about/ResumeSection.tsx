@@ -10,7 +10,7 @@ const RESUME_DOWNLOAD_NAME = "CV_InwooLee.pdf";
 const RESUME_UPDATED = "2026.11";
 
 const buttonClass =
-  "inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-sm text-muted-foreground transition hover:border-accent-brand hover:text-accent-brand";
+  "inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-sm text-muted-foreground transition hover:border-foreground/40 hover:text-foreground";
 
 export default function ResumeSection() {
   const t = useT();
@@ -29,7 +29,7 @@ export default function ResumeSection() {
           <a
             href={RESUME_PATH}
             download={RESUME_DOWNLOAD_NAME}
-            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-accent-brand px-3 text-sm font-medium text-accent-brand-fg transition hover:opacity-90"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-foreground px-3 text-sm font-medium text-background transition hover:opacity-90"
           >
             <Download className="h-4 w-4" aria-hidden />
             {t("about.resumeDownload")}

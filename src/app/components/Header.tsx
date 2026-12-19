@@ -51,7 +51,7 @@ function Wordmark({ title }: { title: string | undefined }) {
     >
       <span>
         {hasDevSuffix ? title?.slice(0, -4) : title}
-        {hasDevSuffix && <span className="text-accent-brand">.dev</span>}
+        {hasDevSuffix && <span className="text-muted-foreground">.dev</span>}
       </span>
     </Link>
   );

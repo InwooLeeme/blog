@@ -4,19 +4,12 @@ import * as React from "react";
 import { ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "./LocaleProvider";
-import { subscribeToScroll } from "./scroll-subscriber";
-import { isScrollTopVisible } from "./scroll-visibility";
+import { useFloatingVisible } from "./use-floating-visible";
 
-/** 스크롤이 일정 이상 내려가면 나타나는 "맨 위로" 버튼 */
+/** 일정 이상 내려간 뒤 위로 스크롤할 때 나타나는 "맨 위로" 버튼 */
 export default function ScrollToTop({ threshold = 400 }: { threshold?: number }) {
   const t = useT();
-  const [visible, setVisible] = React.useState(false);
-
-  React.useEffect(() => {
-    const onScroll = () => setVisible(isScrollTopVisible(window.scrollY, threshold));
-    onScroll();
-    return subscribeToScroll(onScroll);
-  }, [threshold]);
+  const visible = useFloatingVisible(threshold, false);
 
   const scrollToTop = React.useCallback(() => {
     const prefersReducedMotion = window.matchMedia(

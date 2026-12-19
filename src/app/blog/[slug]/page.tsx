@@ -157,7 +157,9 @@ export default async function PostPage({ params }: PageProps) {
               <PostTags tags={meta.tags} />
               <CopyLinkButton />
             </div>
-            {seriesNav ? <SeriesNavigation nav={seriesNav} /> : <PostNavigation prev={prev} next={next} />}
+            {seriesNav ? <SeriesNavigation nav={seriesNav} /> : null}
+            {/* 시리즈 안에서 이동할 회차가 없으면(시리즈 없음, 1회차뿐) 날짜순 이전·다음 글을 보여 준다 */}
+            {!seriesNav?.prev && !seriesNav?.next ? <PostNavigation prev={prev} next={next} /> : null}
             <RelatedPosts posts={related} />
             <Link href="/blog" className="my-8 inline-flex min-h-11 items-center text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"><Tr id="blog.pageTitle" /></Link>
           </footer>

@@ -55,7 +55,8 @@
     font-weight: 400;
     quotes: none;
 }
-.prose-main blockquote p { margin-block: 0.4em; }
+/* #post-body p의 큰 문단 간격이 인용문 안까지 들어오지 않게 같은 우선순위로 덮는다 */
+#post-body blockquote p { margin-block: 0.4em; }
 .prose-main blockquote p:first-of-type::before,
 .prose-main blockquote p:last-of-type::after {
     content: none;

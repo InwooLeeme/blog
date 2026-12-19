@@ -91,7 +91,7 @@ export default function BlogExplorer({ posts }: { posts: PostItem[] }) {
             {meta.kind === 'solve-log' ? (
             // 풀이 로그는 제목과 날짜만 보이는 한 줄로 촘촘하게 둔다.
             <article className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-3">
-              <time dateTime={meta.date} className="w-28 shrink-0 text-sm tabular-nums text-muted-foreground">{formatPostDate(meta.date)}</time>
+              <time dateTime={meta.date} className="shrink-0 whitespace-nowrap text-sm tabular-nums text-muted-foreground sm:w-32">{formatPostDate(meta.date)}</time>
               <h2 className="min-w-0 flex-1 text-base font-medium leading-snug"><Link href={`/blog/${slug}`} className={`scroll-mt-28 inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline ${focus}`}>{meta.title}</Link></h2>
               {meta.tags?.slice(0,1).map(item => <button type="button" key={item} onClick={() => selectPostTag(item)} aria-label={t('blog.filterTag', {tag: item})} aria-controls="blog-results" className={`min-h-11 rounded-sm px-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline ${focus}`}>{item}</button>)}
             </article>

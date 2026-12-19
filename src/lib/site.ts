@@ -29,19 +29,17 @@ export function resolveNavLabel(
   return link.messageId ? translate(link.messageId) : link.label;
 }
 
-/** 헤더 내비게이션 */
+/** 헤더 내비게이션 — 처음 온 사람이 고를 곳만 남긴다 */
 export const navLinks: NavLink[] = [
   { href: "/blog", label: "블로그", messageId: "footer.blog" },
   { href: "/notes", label: "Notes", messageId: "nav.notes" },
-  { href: "/playground", label: "Playground", messageId: "nav.playground" },
   { href: "/about", label: "About", messageId: "nav.profile" },
 ];
 
-/** 푸터 */
+/** 푸터 — 헤더 메뉴에 부가 페이지(플레이그라운드)를 더한다 */
 export const footerLinks: NavLink[] = [
-  { href: "/blog", label: "블로그", messageId: "footer.blog" },
-  { href: "/notes", label: "Notes", messageId: "nav.notes" },
-  { href: "/about", label: "About", messageId: "nav.profile" },
+  ...navLinks,
+  { href: "/playground", label: "Playground", messageId: "nav.playground" },
 ];
 
 

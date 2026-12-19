@@ -79,7 +79,7 @@ export default function MobileToc() {
           type="button"
           aria-label={t("toc.open")}
           className={cn(
-            "fixed bottom-20 right-6 z-40 inline-flex h-11 items-center gap-2 rounded-sm border bg-card/95 px-4 text-sm font-medium text-foreground shadow-sm backdrop-blur transition-[opacity,translate,color,border-color] duration-300 hover:border-accent-brand/40 hover:text-accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 xl:hidden",
+            "fixed bottom-20 right-6 z-40 inline-flex h-11 items-center gap-2 rounded-sm border bg-card/95 px-4 text-sm font-medium text-foreground shadow-sm backdrop-blur transition-[opacity,translate,color,border-color] duration-300 hover:border-accent-brand/40 hover:text-accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:hidden",
             // 숨겨도 키보드 포커스가 오면 다시 보이게 한다.
             visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0 focus-visible:pointer-events-auto focus-visible:translate-y-0 focus-visible:opacity-100",
           )}

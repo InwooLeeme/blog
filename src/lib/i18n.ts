@@ -43,6 +43,7 @@ const ko = {
   "blog.reset": "초기화",
   "blog.noResults": "조건에 맞는 글이 없습니다.",
   "blog.tryAgain": "검색어를 바꾸거나 필터를 초기화해 보세요.",
+  "blog.searchAllKinds": "전체 글에서 {n}개 보기",
 
   "site.description": "알고리즘과 개발 이야기",
   "landing.tagline": "알고리즘 · 개발 이야기",
@@ -189,6 +190,7 @@ const en: Record<MessageId, string> = {
   "blog.reset": "Reset",
   "blog.noResults": "No posts match your filters.",
   "blog.tryAgain": "Try another search or reset the filters.",
+  "blog.searchAllKinds": "Show {n} in all posts",
 
   "site.description": "Algorithms and dev stories",
   "landing.tagline": "Algorithms · Dev Stories",

@@ -57,7 +57,6 @@ export default function BlogExplorer({ posts }: { posts: PostItem[] }) {
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t('blog.pageTitle')} <span className="ml-2 text-lg font-normal tabular-nums text-muted-foreground">{posts.length}</span></h1>
         <nav aria-label={t('blog.explore')} className="flex gap-6 text-sm">
           <Link href="/blog/series" className={`inline-flex min-h-11 items-center underline-offset-4 hover:underline ${focus}`}>{t('series.title')}</Link>
-          <Link href="/graph" className={`inline-flex min-h-11 items-center underline-offset-4 hover:underline ${focus}`}>{t('nav.graph')}</Link>
         </nav>
       </header>
       <section aria-label={t('blog.filters')} className="space-y-5 py-6">

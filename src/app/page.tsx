@@ -1,10 +1,8 @@
-import GraphPreview from "./graph/_components/GraphPreview";
-import { buildGraphData } from "@/lib/graph";
 import { getAllPosts } from "@/lib/posts";
 import JsonLd from "./components/JsonLd";
 import { buildWebSiteJsonLd, buildPersonJsonLd } from "@/lib/jsonLd";
 import type { Metadata } from "next";
-import ParticleEditorialHero from "./components/home/ParticleEditorialHero";
+import StarAtlasHero from "./components/home/StarAtlasHero";
 import EditorialRecentPosts from "./components/home/EditorialRecentPosts";
 
 export const metadata: Metadata = {
@@ -17,9 +15,8 @@ export default function Home() {
   return (
     <>
       <JsonLd data={[buildWebSiteJsonLd(), buildPersonJsonLd()]} />
-      <ParticleEditorialHero />
+      <StarAtlasHero posts={posts} />
       <EditorialRecentPosts posts={posts} />
-      <GraphPreview data={buildGraphData()} />
     </>
   );
 }

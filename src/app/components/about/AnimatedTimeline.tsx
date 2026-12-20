@@ -82,7 +82,7 @@ export default function AnimatedTimeline({ items }: { items: TimelineItem[] }) {
             aria-hidden
             style={{ transitionDelay: visible ? `${i * ITEM_DELAY_MS}ms` : "0ms" }}
             className={cn(
-              "absolute -start-[29px] mt-1.5 h-2.5 w-2.5 rounded-full bg-accent-brand ring-4 ring-background",
+              "absolute -start-[29px] mt-1.5 h-2.5 w-2.5 rounded-full bg-foreground/40 ring-4 ring-background",
               "transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none",
               visible ? "scale-100" : "scale-0",
             )}

@@ -9,13 +9,6 @@ import { useT } from "./LocaleProvider";
 const WINDOW_SIZE = 5;
 const WINDOW_THRESHOLD = 8;
 
-type NodeState = "read" | "current" | "upcoming";
-
-function getNodeState(i: number, currentIdx: number): NodeState {
-  if (i === currentIdx) return "current";
-  return i < currentIdx ? "read" : "upcoming";
-}
-
 /** 회차 하나(레일 노드 + 제목) */
 function EpisodeRow({
   episode,
@@ -29,8 +22,7 @@ function EpisodeRow({
   isLast: boolean;
 }) {
   const t = useT();
-  const state = getNodeState(index, currentIdx);
-  const isCurrent = state === "current";
+  const isCurrent = index === currentIdx;
 
   return (
     <li className={cn("flex", !isLast && "pb-1")}>
@@ -40,16 +32,14 @@ function EpisodeRow({
         className={cn(
           "flex min-w-0 flex-1 items-baseline gap-2 rounded-md min-h-11 px-2 py-2 text-sm transition focus-visible:outline-2 focus-visible:outline-ring",
           isCurrent
-            ? "bg-accent-brand/10 font-semibold text-accent-brand"
-            : state === "read"
-              ? "text-foreground/80 hover:bg-muted hover:text-foreground"
-              : "text-foreground/80 hover:bg-muted hover:text-foreground",
+            ? "bg-accent-brand/5 font-semibold text-accent-brand"
+            : "text-foreground/80 hover:bg-muted hover:text-foreground",
         )}
       >
-        <span className="tabular-nums opacity-60">{index + 1}.</span>
+        <span className={cn("tabular-nums", !isCurrent && "text-muted-foreground")}>{index + 1}.</span>
         <span className="line-clamp-1">{episode.title}</span>
         {isCurrent && (
-          <span className="ml-auto shrink-0 rounded-full bg-accent-brand/15 px-1.5 py-0.5 text-xs font-medium">
+          <span className="ml-auto shrink-0 rounded-full border border-accent-brand/40 px-1.5 py-0.5 text-xs font-medium">
             {t("seriesNav.readingNow")}
           </span>
         )}
@@ -69,43 +59,21 @@ function AdjacentLink({
   const t = useT();
   const isPrev = direction === "prev";
 
-  if (!post) {
-    return (
-      <div
-        className={cn(
-          "flex-1 rounded-lg border border-dashed p-3 text-xs text-muted-foreground/50",
-          !isPrev && "text-right",
-        )}
-      >
-        {isPrev ? t("seriesNav.first") : t("seriesNav.last")}
-      </div>
-    );
-  }
+  // 없는 방향은 자리만 차지하는 빈 상자를 그리지 않는다.
+  if (!post) return null;
 
   return (
     <Link
       href={`/blog/${post.slug}`}
       className={cn(
         "min-w-0 flex-1 border-t py-3 text-sm transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
-        isPrev
-          ? "hover:border-accent-brand/50"
-          : "border-accent-brand/30 bg-accent-brand/5 text-right hover:border-accent-brand",
+        !isPrev && "text-right",
       )}
     >
-      <span
-        className={cn(
-          "flex items-center gap-1 text-xs",
-          isPrev ? "text-muted-foreground" : "justify-end text-accent-brand",
-        )}
-      >
+      <span className={cn("flex items-center gap-1 text-xs text-muted-foreground", !isPrev && "justify-end")}>
         {isPrev ? t("seriesNav.prev") : t("seriesNav.next")}
       </span>
-      <span
-        className={cn(
-          "mt-1 line-clamp-1 font-medium",
-          !isPrev && "text-accent-brand",
-        )}
-      >
+      <span className="mt-1 line-clamp-1 font-medium">
         {post.title}
       </span>
     </Link>
@@ -134,7 +102,7 @@ export default function SeriesNavigation({ nav }: { nav: SeriesNav }) {
       className="mt-8 border-t pt-6"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-xs font-semibold tracking-wider text-accent-brand">
+        <span className="text-xs font-semibold tracking-wider text-muted-foreground">
           {t("detail.seriesContinue")}
         </span>
         <span className="text-xs tabular-nums text-muted-foreground">
@@ -170,10 +138,12 @@ export default function SeriesNavigation({ nav }: { nav: SeriesNav }) {
         </button>
       )}
 
-      <div className="mt-5 flex flex-col sm:flex-row items-stretch gap-3 border-t pt-4">
-        <AdjacentLink post={prev} direction="prev" />
-        <AdjacentLink post={next} direction="next" />
-      </div>
+      {prev || next ? (
+        <div className="mt-5 flex flex-col items-stretch gap-3 border-t pt-4 sm:flex-row">
+          <AdjacentLink post={prev} direction="prev" />
+          <AdjacentLink post={next} direction="next" />
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -2,13 +2,11 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import type { PostItem, PostKind } from '@/lib/posts';
+import PostRow, { postRowFocus as focus } from '../../components/PostRow';
+import type { PostItem } from '@/lib/posts';
 import { useT } from '../../components/LocaleProvider';
-import { formatPostDate } from '@/lib/post-display';
-import { filterPosts, getKindTags, getListSummary, getVisiblePostCount, POST_PAGE_SIZE } from './filter-posts';
+import { DEFAULT_KIND, filterPosts, getKindTags, getVisiblePostCount, POST_PAGE_SIZE, type KindFilter } from './filter-posts';
 import { useBlogLocation } from './use-blog-location';
-
-const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background';
 
 export default function BlogExplorer({ posts }: { posts: PostItem[] }) {
   const t = useT();
@@ -43,9 +41,11 @@ export default function BlogExplorer({ posts }: { posts: PostItem[] }) {
       resultStatus.current?.scrollIntoView({block: 'start', behavior: 'instant'});
     }
   };
-  const active = Boolean(query || tag || kind !== 'all');
-  const reset = () => update({q: '', tag: null, kind: 'all'});
-  const changeKind = (next: PostKind | 'all') => {
+  const active = Boolean(query || tag || kind !== DEFAULT_KIND);
+  const reset = () => update({q: '', tag: null, kind: DEFAULT_KIND});
+  // 지금 종류에서 결과가 없으면, 전체 글에서는 몇 개가 나오는지 알려 준다.
+  const allKindCount = useMemo(() => results.length === 0 && kind !== 'all' ? filterPosts(posts, query, tag, 'all').length : 0, [posts, query, tag, kind, results.length]);
+  const changeKind = (next: KindFilter) => {
     const available = getKindTags(posts, next);
     update({kind: next, tag: available.some(item => item.tag === tag) ? tag : null});
   };
@@ -57,7 +57,6 @@ export default function BlogExplorer({ posts }: { posts: PostItem[] }) {
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t('blog.pageTitle')} <span className="ml-2 text-lg font-normal tabular-nums text-muted-foreground">{posts.length}</span></h1>
         <nav aria-label={t('blog.explore')} className="flex gap-6 text-sm">
           <Link href="/blog/series" className={`inline-flex min-h-11 items-center underline-offset-4 hover:underline ${focus}`}>{t('series.title')}</Link>
-          <Link href="/graph" className={`inline-flex min-h-11 items-center underline-offset-4 hover:underline ${focus}`}>{t('nav.graph')}</Link>
         </nav>
       </header>
       <section aria-label={t('blog.filters')} className="space-y-5 py-6">
@@ -68,7 +67,7 @@ export default function BlogExplorer({ posts }: { posts: PostItem[] }) {
         <fieldset>
           <legend className="sr-only">{t('blog.kind')}</legend>
           <div className="flex flex-wrap gap-1">
-            {(['all','article','solve-log'] as const).map(value => <button key={value} type="button" aria-pressed={kind === value} onClick={() => changeKind(value)} className={buttonClass(kind === value)}>{t(value === 'all' ? 'sidebar.all' : value === 'article' ? 'blog.articles' : 'blog.solveLogs')}</button>)}
+            {(['article','solve-log','all'] as const).map(value => <button key={value} type="button" aria-pressed={kind === value} onClick={() => changeKind(value)} className={buttonClass(kind === value)}>{t(value === 'all' ? 'sidebar.all' : value === 'article' ? 'blog.articles' : 'blog.solveLogs')}</button>)}
           </div>
         </fieldset>
         <fieldset>
@@ -87,22 +86,16 @@ export default function BlogExplorer({ posts }: { posts: PostItem[] }) {
         </div>
         <ol ref={list} id="blog-results" className="divide-y border-b">
           {results.slice(0, visibleCount).map(({slug,meta}) => <li key={slug}>
-            <article className="py-6 sm:py-7">
-              <h2 className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl"><Link href={`/blog/${slug}`} className={`scroll-mt-28 rounded-sm underline-offset-4 hover:underline ${focus}`}>{meta.title}</Link></h2>
-              {getListSummary(meta.title, meta.summary) && <p className="mt-3 line-clamp-2 text-sm leading-7 text-foreground/75 sm:text-base">{meta.summary}</p>}
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
-                <time dateTime={meta.date}>{formatPostDate(meta.date)}</time>
-                {meta.readingTime && <span>{t('post.readingTime',{n:meta.readingTime})}</span>}
-                {meta.tags?.slice(0,3).map(item => <button type="button" key={item} onClick={() => selectPostTag(item)} aria-label={t('blog.filterTag', {tag: item})} aria-controls="blog-results" className={`min-h-11 rounded-sm px-1 underline-offset-4 hover:text-foreground hover:underline focus-visible:underline ${focus}`}>{item}</button>)}
-              </div>
-            </article>
+            <PostRow slug={slug} meta={meta} renderTag={item => <button type="button" key={item} onClick={() => selectPostTag(item)} aria-label={t('blog.filterTag', {tag: item})} aria-controls="blog-results" className={`min-h-11 rounded-sm px-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline ${focus}`}>{item}</button>} />
           </li>)}
         </ol>
         {results.length > 0 && <div className="flex flex-col items-center gap-2 py-6">
           <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-muted-foreground">{t('blog.visibleCount', {shown: visibleCount, total: results.length})}</p>
           {visibleCount < results.length && <button type="button" onClick={showMore} aria-controls="blog-results" className={`min-h-11 rounded-sm px-5 text-sm underline underline-offset-4 ${focus}`}>{t('blog.showMore')}</button>}
         </div>}
-        {results.length === 0 && <div className="py-16 text-center"><p className="font-medium">{t('blog.noResults')}</p><p className="mt-2 text-sm text-muted-foreground">{t('blog.tryAgain')}</p></div>}
+        {results.length === 0 && <div className="py-16 text-center"><p className="font-medium">{t('blog.noResults')}</p><p className="mt-2 text-sm text-muted-foreground">{t('blog.tryAgain')}</p>
+          {allKindCount > 0 && <button type="button" onClick={() => changeKind('all')} className={`mt-4 min-h-11 rounded-sm px-3 text-sm underline underline-offset-4 ${focus}`}>{t('blog.searchAllKinds', {n: allKindCount})}</button>}
+        </div>}
       </section>
     </div>
   );

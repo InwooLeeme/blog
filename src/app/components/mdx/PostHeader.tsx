@@ -15,7 +15,7 @@ export default function PostHeader({title, date, readingTime, summary, series}: 
             {series ? (
                 <Link
                     href={`/blog/series/${encodeURIComponent(series)}`}
-                    className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-accent-brand/10 px-3 py-1 text-xs font-semibold text-accent-brand transition hover:bg-accent-brand/20"
+                    className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground transition hover:text-foreground"
                 >
                     <Tr id="series.label" /> · {series}
                 </Link>

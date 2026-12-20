@@ -2,12 +2,13 @@ import { ExternalLink, Tag as TagIcon } from "lucide-react";
 
 type Platform = "BOJ" | "AtCoder" | "Codeforces" | "LeetCode" | "Programmers";
 
-const PLATFORM_STYLES: Record<string, { bg: string; label: string }> = {
-  BOJ: { bg: "bg-[#0076c0]", label: "BOJ" },
-  AtCoder: { bg: "bg-zinc-700", label: "AtCoder" },
-  Codeforces: { bg: "bg-[#1e6dd3]", label: "Codeforces" },
-  LeetCode: { bg: "bg-[#ffa116]", label: "LeetCode" },
-  Programmers: { bg: "bg-[#3e4ee3]", label: "Programmers" },
+// 배경색 대비 4.5:1 이상인 글자색. LeetCode 주황은 흰 글자가 2.0:1이라 검정 글자를 쓴다.
+const PLATFORM_STYLES: Record<string, { badge: string; label: string }> = {
+  BOJ: { badge: "bg-[#0076c0] text-white", label: "BOJ" },
+  AtCoder: { badge: "bg-zinc-700 text-white", label: "AtCoder" },
+  Codeforces: { badge: "bg-[#1e6dd3] text-white", label: "Codeforces" },
+  LeetCode: { badge: "bg-[#ffa116] text-zinc-950", label: "LeetCode" },
+  Programmers: { badge: "bg-[#3e4ee3] text-white", label: "Programmers" },
 };
 
 interface ProblemMetaProps {
@@ -31,13 +32,13 @@ export function ProblemMeta({ platform, id, title, tags, link }: ProblemMetaProp
   const tagList = tags
     ? tags.split(",").map((t) => t.trim()).filter(Boolean)
     : [];
-  const style = PLATFORM_STYLES[platform] ?? { bg: "bg-zinc-600", label: platform };
+  const style = PLATFORM_STYLES[platform] ?? { badge: "bg-zinc-600 text-white", label: platform };
 
   return (
     <div className="not-prose my-6 rounded-lg border bg-card p-4">
       <div className="flex flex-wrap items-center gap-2">
         <span
-          className={`${style.bg} rounded px-2 py-1 text-xs font-bold uppercase tracking-wider text-white`}
+          className={`${style.badge} rounded px-2 py-1 text-xs font-bold uppercase tracking-wider`}
         >
           {style.label}
         </span>

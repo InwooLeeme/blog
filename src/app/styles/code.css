@@ -136,7 +136,7 @@ figure[data-rehype-pretty-code-figure] figcaption[data-rehype-pretty-code-title]
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 50%;
-    background: var(--accent-brand);
+    background: var(--muted-foreground);
 }
 /* PreWithCopy가 pre를 div로 감싸므로 figcaption의 직접 형제는 div */
 figure[data-rehype-pretty-code-figure] figcaption[data-rehype-pretty-code-title] + div {

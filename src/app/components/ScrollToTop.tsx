@@ -4,19 +4,12 @@ import * as React from "react";
 import { ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "./LocaleProvider";
-import { subscribeToScroll } from "./scroll-subscriber";
-import { isScrollTopVisible } from "./scroll-visibility";
+import { useFloatingVisible } from "./use-floating-visible";
 
-/** 스크롤이 일정 이상 내려가면 나타나는 "맨 위로" 버튼 */
+/** 일정 이상 내려간 뒤 위로 스크롤할 때 나타나는 "맨 위로" 버튼 */
 export default function ScrollToTop({ threshold = 400 }: { threshold?: number }) {
   const t = useT();
-  const [visible, setVisible] = React.useState(false);
-
-  React.useEffect(() => {
-    const onScroll = () => setVisible(isScrollTopVisible(window.scrollY, threshold));
-    onScroll();
-    return subscribeToScroll(onScroll);
-  }, [threshold]);
+  const visible = useFloatingVisible(threshold, false);
 
   const scrollToTop = React.useCallback(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -35,7 +28,7 @@ export default function ScrollToTop({ threshold = 400 }: { threshold?: number })
         "fixed bottom-6 right-6 z-50 grid h-11 w-11 place-items-center rounded-full",
         "border bg-background/80 text-foreground shadow-lg backdrop-blur",
         "transition-all duration-300 ease-out",
-        "hover:border-accent-brand hover:bg-accent-brand hover:text-accent-brand-fg",
+        "hover:border-foreground/40 hover:bg-muted",
         visible
           ? "opacity-100 translate-y-0"
           : "pointer-events-none opacity-0 translate-y-4",

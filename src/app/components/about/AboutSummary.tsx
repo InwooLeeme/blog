@@ -16,7 +16,7 @@ export default function AboutSummary() {
       <ul className="space-y-3">
         {aboutSummary.map((line) => (
           <li key={line} className="flex gap-3 text-sm leading-relaxed">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-brand" />
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
             <span>{line}</span>
           </li>
         ))}

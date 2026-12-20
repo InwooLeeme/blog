@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  getCardCoverSrc,
   getEpisodeLabel,
-  getFirstCardCoverIndex,
   getPostCoverFit,
+  getPostKind,
 } from "./post-display.ts";
 import type { PostMeta } from "./posts.ts";
 
@@ -38,22 +37,17 @@ test("getPostCoverFit: defaults ordinary covers to cover", () => {
   assert.equal(getPostCoverFit(makeMeta()), "cover");
 });
 
-test("existing card display helpers keep their current fallbacks", () => {
+test("getEpisodeLabel strips the series prefix", () => {
   const shared = makeMeta({
     cover: "/Atcoder_Thumbnail.png",
-    tags: ["PS"],
+    tags: ["AtCoder"],
     series: "AtCoder Weekday Contest",
   });
-  assert.equal(getCardCoverSrc(shared), null);
   assert.equal(getEpisodeLabel({ ...shared, title: "AtCoder Weekday Contest 001" }), "001");
 });
 
-test("getFirstCardCoverIndex skips placeholder-only cards", () => {
-  const metas = [
-    makeMeta({ cover: "/Atcoder_Thumbnail.png" }),
-    makeMeta({}),
-    makeMeta({ cover: "/photo.png" }),
-  ];
-  assert.equal(getFirstCardCoverIndex(metas), 2);
-  assert.equal(getFirstCardCoverIndex(metas.slice(0, 2)), -1);
+test("getPostKind: 종류가 없는 글은 아티클, 있으면 그대로", () => {
+  assert.equal(getPostKind({}), "article");
+  assert.equal(getPostKind({ kind: "solve-log" }), "solve-log");
+  assert.equal(getPostKind({ kind: "article" }), "article");
 });

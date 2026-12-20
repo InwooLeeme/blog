@@ -53,10 +53,10 @@ export default function NotesTreeSidebar({ tree }: Props) {
   const header = (
     <div className="mb-3 flex items-center justify-between gap-2 border-b pb-3">
       <div className="flex items-center gap-2 text-sm font-semibold">
-        <ListTree className="h-4 w-4 text-accent-brand" />
+        <ListTree className="h-4 w-4 text-muted-foreground" />
         <span>Notes</span>
       </div>
-      <span className="rounded-full bg-accent-brand/10 px-2 py-0.5 text-xs font-medium text-accent-brand dark:text-accent-brand tabular-nums">
+      <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
         {totalCount}
       </span>
     </div>
@@ -88,9 +88,9 @@ export default function NotesTreeSidebar({ tree }: Props) {
       <details className="lg:hidden mb-4 group">
         <summary className="cursor-pointer list-none rounded-lg border bg-card px-4 py-2.5 text-sm font-medium flex items-center gap-2 transition hover:bg-muted/50">
           <ChevronRight className="h-4 w-4 transition-transform group-open:rotate-90" />
-          <ListTree className="h-4 w-4 text-accent-brand" />
+          <ListTree className="h-4 w-4 text-muted-foreground" />
           <span>{t("notes.toc")}</span>
-          <span className="ml-auto rounded-full bg-accent-brand/10 px-2 py-0.5 text-xs font-medium text-accent-brand dark:text-accent-brand tabular-nums">
+          <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
             {totalCount}
           </span>
         </summary>
@@ -167,9 +167,9 @@ function FolderRow({
           )}
         />
         {open ? (
-          <FolderOpen className="h-4 w-4 shrink-0 text-accent-brand" />
+          <FolderOpen className="h-4 w-4 shrink-0 text-muted-foreground" />
         ) : (
-          <Folder className="h-4 w-4 shrink-0 text-accent-brand" />
+          <Folder className="h-4 w-4 shrink-0 text-muted-foreground" />
         )}
         <span className="truncate text-sm font-medium">{node.name}</span>
         <span className="ml-auto rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground tabular-nums group-hover:bg-background">

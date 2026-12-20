@@ -1,15 +1,20 @@
 /**
  * 포스트 메타를 화면 표시용으로 가공하는 헬퍼.
- * - 카드/리스트 컴포넌트들이 공유 (PostCard, LatestHero, RelatedPosts 등)
+ * - 글 목록·글 페이지·관련 글 컴포넌트가 공유
  * - fs를 import하지 않아 클라이언트/서버 어디서든 사용 가능
  */
-import type { CoverFit, PostMeta } from "./posts";
+import type { CoverFit, PostKind, PostMeta } from "./posts";
 
 const DATE_FORMATTER = new Intl.DateTimeFormat("ko-KR", {
   year: "numeric",
   month: "long",
   day: "numeric",
 });
+
+/** 시리즈 소속과 독립적인 콘텐츠 분류. 종류가 없는 기존 글은 아티클로 다룬다. */
+export function getPostKind(meta: Pick<PostMeta, "kind">): PostKind {
+  return meta.kind ?? "article";
+}
 
 /** ISO 날짜 문자열을 표기용으로 포맷 — 예: "2026년 6월 4일" */
 export function formatPostDate(date: string): string {
@@ -18,21 +23,6 @@ export function formatPostDate(date: string): string {
 
 /** 여러 글이 공유해 카드에서 반복되는 플레이스홀더 커버 (예: 시리즈 공용 로고) */
 const SHARED_PLACEHOLDER_COVERS = new Set(["/Atcoder_Thumbnail.png"]);
-
-/**
- * 카드 그리드용 커버 소스. 실제 커버 이미지가 있으면 그대로 쓰고,
- * 없거나(빈 문자열) 공유 플레이스홀더면 null을 반환한다.
- * 글 목록은 이때 이미지 영역 없이 제목과 요약을 표시한다.
- */
-export function getCardCoverSrc(meta: PostMeta): string | null {
-  if (meta.cover && !SHARED_PLACEHOLDER_COVERS.has(meta.cover)) return meta.cover;
-  return null;
-}
-
-/** 카드 묶음에서 실제 네트워크 이미지를 쓰는 첫 항목을 찾아 LCP 우선순위를 정한다. */
-export function getFirstCardCoverIndex(metas: PostMeta[]): number {
-  return metas.findIndex((meta) => getCardCoverSrc(meta) !== null);
-}
 
 /** 글 상세 커버의 맞춤 방식. 공용 로고 이미지는 기본적으로 잘리지 않게 표시한다. */
 export function getPostCoverFit(meta: PostMeta): CoverFit {

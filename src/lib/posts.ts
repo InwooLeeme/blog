@@ -3,6 +3,7 @@ import path from "path";
 import matter from "gray-matter";
 import rt from "reading-time"
 import { cache } from "react"
+import { getPostKind } from "./post-display.ts"
 
 export type CoverFit = "cover" | "contain"
 export type PostKind = "article" | "solve-log"
@@ -114,23 +115,6 @@ export function getAllTags(posts: PostItem[]): string[] {
   return Array.from(new Set(allTags)).sort((a, b) => a.localeCompare(b));
 }
 
-export type TagCount = { tag: string; count: number };
-
-export function getTagCounts(posts: PostItem[]): TagCount[] {
-  const map = new Map<string, number>();
-
-  for (const p of posts) {
-    for (const t of p.meta.tags ?? []) {
-      map.set(t, (map.get(t) ?? 0) + 1);
-    }
-  }
-
-  // 많이 쓰는 태그가 위로 오게 정렬 (동률이면 가나다)
-  return Array.from(map.entries())
-    .map(([tag, count]) => ({ tag, count }))
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
-}
-
 /**
 * 특정 태그를 가진 "포스트 아이템(슬러그 포함)" 목록을 필터링합니다.
 * - BlogIndexPage에서 slug/meta를 유지한 채로 필터링하기 위한 유틸
@@ -139,9 +123,9 @@ export function getPostItemsByTag(posts: PostItem[], tag: string): PostItem[] {
   return posts.filter((p) => p.meta.tags?.includes(tag) ?? false);
 }
 
-/** 시리즈 소속과 독립적인 콘텐츠 분류. 종류가 없는 기존 글은 아티클로 다룬다. */
+/** 종류별 글 목록. 종류가 없는 글의 기본값은 getPostKind가 정한다. */
 export function getPostItemsByKind(posts: PostItem[], kind: PostKind): PostItem[] {
-  return posts.filter((post) => (post.meta.kind ?? "article") === kind);
+  return posts.filter((post) => getPostKind(post.meta) === kind);
 }
 
 export type AdjacentPosts = {

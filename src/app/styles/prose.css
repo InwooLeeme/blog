@@ -16,17 +16,50 @@
 
 .prose-main ul > li::before {
     content: "";
-    @apply absolute left-1.5 h-1.5 w-1.5 rounded-full bg-accent-brand;
+    @apply absolute left-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground/60;
     top: 0.7em;
 }
 
 .prose-main ol > li::marker {
-    @apply font-semibold text-accent-brand;
+    @apply font-semibold text-muted-foreground;
     font-variant-numeric: tabular-nums;
 }
 
 .prose-main > p:first-of-type {
     font-size: 1.05em;
+}
+
+/* 본문 색 — typography 기본(zinc-700)은 굵은 글씨(거의 검정)와 대비 차이가 커서
+   문단 안 강조가 얼룩처럼 튄다. 본문을 전경색에 가깝게 올려 차이를 줄인다.
+   라이트·다크 모두 --foreground 기준이라 prose-invert 값도 함께 덮는다. */
+.prose-main {
+    --tw-prose-body: color-mix(in oklab, var(--foreground) 86%, var(--background));
+    --tw-prose-invert-body: color-mix(in oklab, var(--foreground) 86%, var(--background));
+    --tw-prose-bold: var(--foreground);
+    --tw-prose-invert-bold: var(--foreground);
+    --tw-prose-headings: var(--foreground);
+    --tw-prose-invert-headings: var(--foreground);
+}
+
+/* 인용문 — 한글 폰트에는 이탤릭이 없어 기울임이 억지로 합성되므로 끈다.
+   typography의 자동 따옴표와 굵기도 제거하고, 얇은 왼쪽 선만 남긴다.
+   (components 레이어에 두면 utilities 레이어인 typography에 져서 적용되지 않았다) */
+.prose-main blockquote {
+    margin-block: 1.75em;
+    padding: 0.1em 0 0.1em 1.1em;
+    border-left: 3px solid color-mix(in oklab, var(--foreground) 22%, var(--background));
+    background: none;
+    border-radius: 0;
+    color: color-mix(in oklab, var(--foreground) 78%, var(--background));
+    font-style: normal;
+    font-weight: 400;
+    quotes: none;
+}
+/* #post-body p의 큰 문단 간격이 인용문 안까지 들어오지 않게 같은 우선순위로 덮는다 */
+#post-body blockquote p { margin-block: 0.4em; }
+.prose-main blockquote p:first-of-type::before,
+.prose-main blockquote p:last-of-type::after {
+    content: none;
 }
 
 /* typography 플러그인 기본 백틱 장식 제거 (utilities 레이어를 이겨야 하므로 unlayered) */
@@ -82,17 +115,6 @@
 
     .prose-main pre {
         @apply rounded-xl border bg-muted/30 overflow-x-auto;
-    }
-
-    /* 블록 인용문 — 카드형 (좌측 accent 바 + 연한 배경 + 둥근 모서리) */
-    .prose-main blockquote {
-        @apply my-6 rounded-lg border-l-4 border-accent-brand bg-muted/40 px-5 py-3 text-foreground/80 not-italic;
-    }
-
-    /* prose 기본 자동 따옴표 제거 (카드 스타일에 불필요) */
-    .prose-main blockquote p:first-of-type::before,
-    .prose-main blockquote p:last-of-type::after {
-        content: none;
     }
 
     /* 구분선 */

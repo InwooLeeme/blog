@@ -1,0 +1,108 @@
+/* 홈 성도 히어로 — 라이트는 종이 성도, 다크는 밤하늘 */
+.star-atlas {
+  --atlas-sky: oklch(0.968 0.006 255);
+  --atlas-ink: oklch(0.2 0.02 262);
+  --atlas-muted: oklch(0.45 0.02 262);
+  --atlas-star: oklch(0.22 0.03 262);
+  --atlas-dust: oklch(0.35 0.02 262 / 0.35);
+  --atlas-line: oklch(0.4 0.03 262 / 0.38);
+  --atlas-grid: oklch(0.4 0.02 262 / 0.08);
+  --atlas-accent: var(--accent-brand);
+  --atlas-glow: 0.18;
+  background:
+    radial-gradient(120% 90% at 85% 100%, oklch(0.92 0.02 250 / 0.7), transparent 60%),
+    var(--atlas-sky);
+  color: var(--atlas-ink);
+}
+
+.dark .star-atlas {
+  --atlas-sky: oklch(0.12 0.018 266);
+  --atlas-ink: oklch(0.97 0.006 90);
+  --atlas-muted: oklch(0.72 0.015 262);
+  --atlas-star: oklch(0.97 0.012 90);
+  --atlas-dust: oklch(0.85 0.02 262 / 0.5);
+  --atlas-line: oklch(0.7 0.05 255 / 0.32);
+  --atlas-grid: oklch(1 0 0 / 0.05);
+  --atlas-glow: 0.55;
+  background:
+    radial-gradient(120% 90% at 85% 100%, oklch(0.22 0.05 262 / 0.75), transparent 60%),
+    var(--atlas-sky);
+}
+
+.star-atlas .atlas-muted { color: var(--atlas-muted); }
+
+/* 모바일은 높이를 고정하고 최근 쪽 하늘(오른쪽)만, 넓은 화면은 전체 비율대로 */
+.atlas-sky { display: block; width: 100%; height: 18rem; }
+@media (min-width: 40rem) {
+  .atlas-sky { height: auto; aspect-ratio: 1200 / 420; }
+}
+
+.atlas-sky text { font-family: var(--font-geist-mono), ui-monospace, monospace; }
+
+.atlas-grid { fill: none; stroke: var(--atlas-grid); stroke-width: 1; }
+.atlas-tick text { fill: var(--atlas-muted); font-size: 12px; letter-spacing: 0.06em; opacity: 0.75; }
+.atlas-bg circle { fill: var(--atlas-dust); }
+
+.atlas-constellation {
+  fill: none;
+  stroke: var(--atlas-line);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.atlas-constellation-name text {
+  fill: var(--atlas-muted);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.atlas-star__hit { fill: transparent; }
+.atlas-star__core { fill: var(--atlas-star); opacity: 0.72; }
+.atlas-star__core--bright,
+.atlas-legend .atlas-star__core { opacity: 1; }
+.atlas-star__spike { stroke: var(--atlas-star); stroke-width: 0.8; opacity: 0.7; }
+.atlas-star:hover .atlas-star__hit { fill: var(--atlas-accent); fill-opacity: 0.22; }
+
+.atlas-label {
+  fill: var(--atlas-ink);
+  font-size: 15px;
+  /* 투명도만 0이면 글자가 그려진 것으로 쳐서 제목의 한글·키릴 문자 폰트를 첫 로드에 받는다.
+     display:none이면 마우스를 올릴 때까지 폰트를 받지 않는다. */
+  display: none;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--atlas-sky);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.atlas-sky .atlas-label { font-family: var(--font-pretendard), ui-sans-serif, sans-serif; font-weight: 700; }
+.atlas-label__date { fill: var(--atlas-muted); font-size: 12px; font-weight: 400; }
+.atlas-star:hover .atlas-label { display: inline; }
+
+.atlas-latest circle,
+.atlas-latest path { fill: none; stroke: var(--atlas-accent); stroke-width: 1.2; }
+.atlas-latest__pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: atlas-pulse 3.2s ease-out 2s infinite;
+}
+.atlas-latest-link { color: var(--atlas-ink); }
+
+/* SVG 투명도 애니메이션은 매 프레임 다시 그려야 해서, 첫 화면을 그리는 동안에는 쉬고
+   2초 뒤부터 시작한다(지연은 별마다 style로 준다). */
+.atlas-twinkle { animation: atlas-twinkle 5s ease-in-out infinite; }
+
+@keyframes atlas-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+@keyframes atlas-pulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-twinkle,
+  .atlas-latest__pulse { animation: none; }
+}

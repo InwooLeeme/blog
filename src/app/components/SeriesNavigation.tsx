@@ -36,7 +36,7 @@ function EpisodeRow({
             : "text-foreground/80 hover:bg-muted hover:text-foreground",
         )}
       >
-        <span className={cn("tabular-nums", !isCurrent && "opacity-60")}>{index + 1}.</span>
+        <span className={cn("tabular-nums", !isCurrent && "text-muted-foreground")}>{index + 1}.</span>
         <span className="line-clamp-1">{episode.title}</span>
         {isCurrent && (
           <span className="ml-auto shrink-0 rounded-full border border-accent-brand/40 px-1.5 py-0.5 text-xs font-medium">

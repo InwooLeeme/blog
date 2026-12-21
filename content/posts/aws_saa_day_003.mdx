@@ -1,0 +1,246 @@
+---
+title: "AWS SAA Day 003: RDS, Aurora, ElastiCache"
+date: "2026-12-21"
+summary: "Udemy SAA 강의 섹션 9(RDS, Aurora, ElastiCache)를 들었다. 퀴즈에서 세 번이나 헷갈린 Multi-AZ와 Read Replica를 목적·복제 방식·엔드포인트로 구분하고, Aurora 구조와 기능, 암호화와 백업, ElastiCache로 세션을 옮기는 이유를 정리했다."
+tags: [AWS, SAA, RDS, Aurora, ElastiCache]
+series: "AWS SAA"
+kind: "article"
+draft: false
+---
+
+오늘은 Udemy의 「Ultimate AWS Certified Solutions Architect Associate 2027」 강의에서 섹션 9(AWS Fundamentals: RDS + Aurora + ElastiCache)를 들었다.
+
+강의 끝의 퀴즈는 24문항 중 6문항(5, 6, 8, 11, 16, 22번)을 틀렸다. 그중 3문항(5, 8, 11번)이 **Multi-AZ와 Read Replica를 구분하지 못해서** 틀린 문제였다. 틀린 개념으로 복습 퀴즈 10문항을 다시 풀었더니 9문항을 맞혔고, 남은 하나는 **Aurora Serverless와 Global Database**를 헷갈린 문제였다.
+
+섹션 9는 데이터베이스 서비스가 많아서, 각 기능이 **무엇을 해결하려고 있는지**를 기준으로 정리했다. 장애 대비인지, 읽기 확장인지, 비용 절감인지를 먼저 보면 보기에서 고를 답이 좁혀진다.
+
+## 1. 퀴즈에서 틀린 문제들
+
+| 번호 | 문제 상황 | 핵심 단서 | 정답 |
+| --- | --- | --- | --- |
+| 5 | SQL 연결 문자열을 바꾸지 않아도 되는 RDS 기능 | 연결 문자열 유지 | **Multi-AZ** |
+| 6 | 계속 다시 로그인해야 하는데 Sticky Session은 쓰기 싫음 | 재로그인, Sticky Session 불가 | 세션을 **ElastiCache**에 저장 |
+| 8 | 리전 재해에 대비해 다른 리전에 복제본을 쉽게 두기 | 다른 리전, 쉽게 | **Aurora Global Database** |
+| 11 | RDS PostgreSQL의 리전 재해 복구. 읽기·쓰기 가능, 고가용성 | 리전 장애, 쓰기, 고가용성 | 다른 리전에 **Read Replica** + 그 복제본에 **Multi-AZ** |
+| 16 | 암호화되지 않은 RDS의 Read Replica를 암호화할 수 있나 | 암호화되지 않은 원본 | **아니요** (강의 기준, 아래 참고) |
+| 22 | Aurora 백업을 장기 보관 | 장기, 감사 | **온디맨드 백업** (수동 스냅샷) |
+
+6번은 Day 002에서 정리한 Sticky Session과 이어지는 문제였다. 세션을 각 EC2에 두면 같은 사용자를 같은 EC2로 보내야 해서 Sticky Session이 필요하다. 세션을 EC2 밖의 공용 저장소인 ElastiCache에 두면 어느 EC2로 가도 로그인이 유지된다.
+
+8번과 11번은 둘 다 "다른 리전에 복제본"을 묻지만 답이 다르다. 8번은 DB 종류가 정해지지 않았고 "쉽게"가 단서라 Aurora Global Database다. 11번은 DB가 **RDS PostgreSQL로 정해져 있어서** RDS의 Read Replica로 풀어야 한다.
+
+## 2. RDS
+
+RDS(Relational Database Service)는 AWS가 운영해 주는 관계형 데이터베이스다. PostgreSQL, MySQL, MariaDB, Oracle, Microsoft SQL Server, IBM Db2, 그리고 AWS 자체 엔진인 Aurora를 고를 수 있다.
+
+EC2에 DB를 직접 설치하는 것과 비교하면 이런 차이가 있다.
+
+| 항목 | RDS |
+| --- | --- |
+| 운영 | 프로비저닝, OS 패치, 백업이 자동 |
+| 복구 | 시점 복원(Point in Time Restore) 가능 |
+| 확장 | 수직(인스턴스 크기), 수평(Read Replica) 모두 가능 |
+| 저장소 | EBS 기반 |
+| 제한 | 인스턴스에 SSH로 접속할 수 없음 (RDS Custom은 예외) |
+
+### Storage Auto Scaling
+
+최대 한도를 정해 두면 여유 공간이 부족할 때 스토리지를 자동으로 늘린다. 여유 공간이 할당 용량의 10% 이하이고, 그 상태가 5분 이상 이어지고, 직전 용량 변경의 스토리지 최적화가 끝났을 때 동작한다. 용량이 얼마나 늘지 예측하기 어려운 애플리케이션에 맞다.
+
+## 3. Multi-AZ vs Read Replica
+
+이번 섹션에서 가장 많이 틀린 부분이다. 둘 다 "DB를 하나 더 둔다"는 점이 같아서 섞였는데, 목적이 정반대다.
+
+| 구분 | Multi-AZ | Read Replica |
+| --- | --- | --- |
+| 목적 | 재해 복구, 고가용성 | 읽기 성능 확장 |
+| 복제 방식 | 동기(SYNC) | 비동기(ASYNC). 수정 직후에는 이전 데이터가 보일 수 있음 |
+| 평소 사용 | Standby는 읽기·쓰기 모두 불가 | 읽기 가능, 쓰기 불가 |
+| 엔드포인트 | DNS 이름 하나 유지 (앱 수정 불필요) | 복제본마다 따로 (읽기 쿼리의 연결 대상을 바꿔야 함) |
+| 범위 | 같은 리전의 다른 AZ | 같은 AZ, 다른 AZ, 다른 리전 |
+| 개수 | Standby 1개 | 최대 15개 |
+| 장애 시 | Standby로 자동 전환 | 직접 독립 DB로 승격 (승격하면 쓰기 가능, 원본과 복제는 끝남) |
+
+Read Replica에 Multi-AZ를 함께 걸 수도 있다. 11번 문제처럼 **리전 장애에 대비하면서 그 복제본도 고가용성**이어야 하면, 다른 리전에 Read Replica를 만들고 그 복제본에 Multi-AZ를 적용한다.
+
+몇 가지를 더 기억해 둔다.
+
+* Single-AZ에서 Multi-AZ로 바꿀 때는 DB를 멈출 필요가 없다. 설정을 수정(modify)하기만 하면 된다.
+* 같은 리전 안에서 Read Replica로 복제하는 트래픽은 AZ가 달라도 무료다. 다른 리전으로 복제하면 요금이 든다.
+* 분석·리포트 쿼리를 Read Replica에서 돌리면 운영 DB에 주는 영향이 적다.
+
+| 문제에 나오는 말 | 고를 답 |
+| --- | --- |
+| AZ 장애, 연결 문자열 유지 | Multi-AZ |
+| 읽기 부하 분산, 분석 쿼리 | Read Replica |
+| 리전 장애 + RDS로 정해짐 | 다른 리전 Read Replica |
+| 리전 장애 + 쉽게, 빠르게 | Aurora Global Database |
+
+## 4. RDS Custom
+
+RDS는 DB와 OS를 모두 AWS가 관리한다. RDS Custom은 **Oracle과 Microsoft SQL Server 전용**으로, 그 아래 OS와 DB 설정에 관리자 권한으로 접근할 수 있다. SSH나 SSM Session Manager로 인스턴스에 들어가 설정을 바꾸고 패치를 설치한다. 직접 손볼 때는 자동화 모드를 꺼 두고, 미리 스냅샷을 만들어 두는 것이 좋다.
+
+## 5. Amazon Aurora
+
+Aurora는 AWS가 클라우드에 맞춰 만든 DB 엔진이고, **MySQL과 PostgreSQL과 호환**된다. RDS보다 20% 정도 비싸지만 성능과 저장 방식이 그만큼 효율적이다.
+
+### 저장 구조와 고가용성
+
+| 항목 | 내용 |
+| --- | --- |
+| 저장 | 데이터 사본 6개를 AZ 3개에 나눠 저장 |
+| 쓰기 | 사본 6개 중 4개만 응답하면 됨 |
+| 읽기 | 사본 6개 중 3개만 응답하면 됨 |
+| 복구 | 손상된 데이터를 자동으로 복구 (self-healing) |
+| 쓰기 담당 | Master 하나만 쓰기를 처리. 장애 시 30초 안에 failover |
+| 읽기 복제본 | 최대 15개, 복제 지연은 보통 10ms 이내 |
+
+### 엔드포인트
+
+| 엔드포인트 | 연결 대상 |
+| --- | --- |
+| Writer Endpoint | 항상 Master. Master가 바뀌어도 주소는 그대로 |
+| Reader Endpoint | 모든 읽기 복제본. 연결(connection) 단위로 부하를 나눔 |
+| Custom Endpoint | 고른 복제본만. 예: 분석 쿼리는 큰 인스턴스 복제본에서만 |
+
+읽기 복제본에는 Auto Scaling을 걸 수 있다. 복제본들의 평균 CPU 사용률이나 평균 연결 수를 기준으로 수를 늘리고 줄이며, 새 복제본도 Reader Endpoint에 자동으로 들어가서 애플리케이션의 접속 주소를 바꿀 필요가 없다.
+
+### Aurora Serverless vs Global Database
+
+복습 퀴즈에서 틀린 문제다. 이름이 둘 다 "Aurora 무엇"이라 비슷하게 느껴졌지만 해결하는 문제가 다르다.
+
+| 구분 | Aurora Serverless | Aurora Global Database |
+| --- | --- | --- |
+| 목적 | 워크로드에 따라 용량을 자동 조정 | 리전 간 복제와 재해 복구 |
+| 핵심 | 용량 계획이 필요 없고 초 단위로 과금 | Primary 리전 1개(읽기·쓰기) + 보조 리전 최대 10개(읽기 전용), 보조 리전마다 읽기 복제본 최대 16개, 복제 지연 보통 1초 미만 |
+| 문제에 나오는 말 | 예측 불가, 간헐적, 가끔 사용 | 다른 리전, 재해 복구, 전 세계 읽기 지연 단축 |
+
+보조 리전 한도는 2025년 5월에 5개에서 10개로 늘었다. 시험 문제가 어느 숫자로 나올지는 알 수 없어서, 숫자보다 "리전이나 재해 복구가 나오면 Global Database"를 기억하기로 했다.
+
+### 그 밖의 기능
+
+| 기능 | 내용 | 문제에 나오는 말 |
+| --- | --- | --- |
+| Backtrack | 백업 없이 최대 72시간 전 시점으로 되돌림 (Aurora MySQL 전용) | 실수로 지운 데이터를 빨리 되돌리기 |
+| Cloning | 기존 클러스터로 새 클러스터를 빠르게 만듦. 처음에는 데이터를 공유하고 바뀐 부분만 따로 저장(copy-on-write) | 운영 데이터로 테스트를 빨리 하고 싶음 |
+| Machine Learning | SQL로 SageMaker(모든 ML 모델), Comprehend(감정 분석) 결과를 받음 | SQL에서 ML 예측 |
+| Babelfish | Aurora PostgreSQL이 SQL Server의 T-SQL 명령을 이해하게 함 | SQL Server 앱을 거의 그대로 옮기기 |
+
+Cloning은 백업이 아니다. 22번 문제처럼 장기 보관이 필요하면 수동 스냅샷을 쓴다.
+
+## 6. 백업
+
+| 구분 | 자동 백업 | 수동 스냅샷 (온디맨드 백업) |
+| --- | --- | --- |
+| 보존 기간 | RDS 0–35일, Aurora 1–35일 | 직접 지울 때까지 |
+| 끄기 | RDS는 0으로 설정하면 꺼짐, Aurora는 끌 수 없음 | 해당 없음 |
+| 복원 시점 | 보존 기간 안의 원하는 시점 (최근 5분 전까지) | 스냅샷을 만든 시점 |
+| 쓰는 경우 | 실수나 장애에서 복구 | 장기 보관, 감사 |
+
+복원하면 기존 DB를 덮어쓰지 않고 새 DB가 만들어진다.
+
+## 7. 보안
+
+| 항목 | 내용 |
+| --- | --- |
+| 저장 시 암호화 | KMS로 Master와 복제본을 암호화. **DB를 만들 때 정해야** 하고 나중에 켤 수 없음 |
+| 전송 중 암호화 | TLS |
+| 인증 | DB 계정 외에 IAM 인증 가능 |
+| 네트워크 | 보안 그룹으로 접근 제어 |
+| 감사 로그 | 오래 보관하려면 CloudWatch Logs로 보냄 |
+
+암호화되지 않은 DB를 암호화하려면 **스냅샷 생성 → 스냅샷을 암호화하여 복사 → 그 스냅샷으로 복원**한다. 강의 퀴즈 14번에서도 같은 절차를 물었다.
+
+16번은 기준이 둘로 갈린다. 강의는 "원본이 암호화되지 않았으면 Read Replica도 암호화할 수 없다"고 하지만, 현재 RDS 사용 설명서는 같은 리전이면 암호화된 Read Replica를 만들 수 있다고 안내한다. 시험에서는 강의 기준인 "아니요"를 고르고, 두 기준 모두에서 맞는 스냅샷 절차를 먼저 외워 두기로 했다.
+
+## 8. RDS Proxy
+
+RDS Proxy는 애플리케이션과 RDS 사이에 두는 관리형 데이터베이스 프록시다.
+
+* DB 연결을 모아 두고(Connection Pooling) 여러 애플리케이션이 나눠 쓴다. DB에 열리는 연결 수가 줄어 CPU·메모리 부담과 연결 시간 초과가 줄어든다.
+* 장애 조치(failover) 시간을 최대 66% 줄인다.
+* IAM 인증을 강제할 수 있고, DB 계정 정보는 Secrets Manager에 둔다.
+* 대부분 코드는 그대로 두고 접속 주소만 프록시로 바꾸면 된다.
+* VPC 안에서만 접속할 수 있고 퍼블릭으로 열 수 없다.
+
+| 문제에 나오는 말 | 고를 답 |
+| --- | --- |
+| Lambda가 DB 연결을 너무 많이 열어 DB가 버티지 못함 | RDS Proxy |
+| 장애 조치 시간 단축, IAM 인증 강제 | RDS Proxy |
+
+## 9. ElastiCache
+
+ElastiCache는 AWS가 운영해 주는 인메모리 캐시(Redis, Memcached)다. 자주 읽는 데이터를 메모리에 두어 DB보다 훨씬 빨리 꺼내 주고, 같은 조회가 DB까지 가지 않으니 DB 부담도 줄어든다. 대신 "캐시에 있으면 캐시에서, 없으면 DB에서 읽어 캐시에 저장"하는 코드를 애플리케이션에 직접 넣어야 한다.
+
+```txt
+앱 → ElastiCache에 있나?
+       ├ 있음 → 바로 응답
+       └ 없음 → RDS에서 읽기 → ElastiCache에 저장 → 응답
+```
+
+### 세션을 어디에 두는가
+
+강의 퀴즈 6번에서 틀린 내용이다. Day 002의 Sticky Session과 함께 보면 구분이 쉽다.
+
+| 세션 위치 | Sticky Session | 부하 분산 | EC2가 꺼지면 | 코드 수정 |
+| --- | --- | --- | --- | --- |
+| 각 EC2 메모리 | 필요 | 고르지 않을 수 있음 | 로그인이 풀림 | 필요 없음 |
+| ElastiCache | 필요 없음 | 고르게 나뉨 | 로그인 유지 | 필요 |
+
+세션을 ElastiCache에 두면 EC2가 상태를 들고 있지 않게(stateless) 되어, ASG가 EC2를 늘리거나 줄여도 로그인이 풀리지 않는다.
+
+### Redis vs Memcached
+
+| 구분 | Redis | Memcached |
+| --- | --- | --- |
+| 고가용성 | Multi-AZ, 자동 장애 조치, 읽기 복제본 | 없음 (복제 없음) |
+| 영구 저장 | AOF로 가능 | 불가 |
+| 백업·복원 | 가능 | 서버리스 Memcached만 가능 |
+| 구조 | 정렬된 집합(Sorted Set)으로 순위표 구현 | 여러 노드에 나눠 저장(샤딩), 멀티 스레드 |
+| 인증 | IAM 인증, Redis AUTH | SASL 기반 인증 |
+
+### 캐싱 패턴
+
+| 패턴 | 동작 | 장단점 |
+| --- | --- | --- |
+| Lazy Loading | 읽을 때 캐시에 없으면 DB에서 읽어 저장 | 읽은 데이터만 캐시에 남음. 대신 캐시 데이터가 오래될 수 있음 |
+| Write Through | DB에 쓸 때 캐시도 함께 갱신 | 캐시가 항상 최신. 대신 쓰기마다 캐시 작업이 늘어남 |
+| Session Store | 세션을 캐시에 두고 TTL로 만료 | 세션 유효기간을 자동으로 관리 |
+
+## 10. 알아 둘 포트
+
+시험에서 포트 번호 자체를 묻지는 않는다. 보안 그룹 문제에서 웹 포트와 DB 포트를 구분할 수 있으면 된다.
+
+| 구분 | 포트 |
+| --- | --- |
+| FTP | 21 |
+| SSH, SFTP | 22 |
+| HTTP | 80 |
+| HTTPS | 443 |
+| PostgreSQL | 5432 |
+| MySQL, MariaDB | 3306 |
+| Oracle | 1521 |
+| SQL Server | 1433 |
+| Aurora | PostgreSQL 호환이면 5432, MySQL 호환이면 3306 |
+
+## 시험 포인트
+
+| 문제에 나오는 말 | 고를 답 |
+| --- | --- |
+| AZ 장애 대비, 연결 문자열 유지 | Multi-AZ |
+| 읽기 부하 분산, 분석 쿼리 | Read Replica |
+| 리전 장애 + DB가 RDS로 정해짐 | 다른 리전 Read Replica (+ 고가용성이면 Multi-AZ) |
+| 리전 장애 + 쉽게, 빠르게, 전 세계 읽기 | Aurora Global Database |
+| 사용량 예측 불가, 간헐적 사용 | Aurora Serverless |
+| 운영 데이터로 빠르게 테스트 | Aurora Cloning |
+| 장기 보관, 감사용 백업 | 수동 스냅샷 (온디맨드 백업) |
+| 암호화되지 않은 DB 암호화 | 스냅샷 → 암호화하여 복사 → 복원 |
+| OS에 접근해야 하는 Oracle·SQL Server | RDS Custom |
+| Lambda의 DB 연결 폭주, failover 단축 | RDS Proxy |
+| 재로그인 문제, Sticky Session 없이 | 세션을 ElastiCache에 저장 |
+| 고가용성, 백업, 순위표가 필요한 캐시 | Redis |
+| 단순 캐시, 여러 노드로 분산 | Memcached |
+
+## 다음에 볼 것
+
+내일은 섹션 9 정리를 보지 않고 Multi-AZ와 Read Replica의 차이, Aurora Serverless와 Global Database의 차이를 말해 본 뒤, 섹션 10(Route 53)을 들을 차례다. 아직 퀴즈로 풀어 보지 않은 Storage Auto Scaling과 캐싱 패턴도 함께 확인한다.

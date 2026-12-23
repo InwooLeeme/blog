@@ -56,6 +56,18 @@ code[data-theme] span {
     background-color: var(--shiki-dark-bg);
 }
 
+/* 본문 속 코드 — shiki 배경은 페이지 배경과 거의 같은 색이라 상자가 보이지 않는다 */
+.prose.prose-main :not(pre) > code {
+    padding: 0.12em 0.35em;
+    border-radius: 0.3em;
+    background-color: color-mix(in oklab, var(--foreground) 8%, var(--background));
+    font-size: 0.88em;
+    font-weight: 500;
+}
+.prose.prose-main :not(pre) > code span {
+    background-color: transparent;
+}
+
 /* 라인 넘버 */
 code[data-line-numbers] {
     counter-reset: line;

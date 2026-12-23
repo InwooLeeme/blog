@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import "katex/dist/katex.min.css";
 import { mdxOptions } from "@/lib/mdx";
+import { getRelatedNotes } from "@/lib/related";
 import {
   getAdjacentPosts,
   getPostBySlug,
@@ -26,6 +27,7 @@ import CopyLinkButton from "@/app/components/CopyLinkButton";
 import Comments from "../../components/Comments";
 import PostNavigation from "@/app/components/PostNavigation";
 import SeriesNavigation from "@/app/components/SeriesNavigation";
+import RelatedNotes from "@/app/components/RelatedNotes";
 import RelatedPosts from "@/app/components/RelatedPosts";
 import { Rank } from "@/app/components/mdx/Rank";
 import { ProblemMeta } from "@/app/components/mdx/ProblemMeta";
@@ -101,6 +103,7 @@ export default async function PostPage({ params }: PageProps) {
   const { meta, content } = post;
   const { prev, next } = getAdjacentPosts(slug);
   const related = getRelatedPosts(slug, 3);
+  const relatedNotes = getRelatedNotes(slug, 4);
   const seriesNav = getSeriesNavigation(slug);
   const coverFit = getPostCoverFit(meta);
   const displayContent = stripRedundantLeadHeading(content, meta);
@@ -160,6 +163,7 @@ export default async function PostPage({ params }: PageProps) {
             {seriesNav ? <SeriesNavigation nav={seriesNav} /> : null}
             {/* 시리즈 안에서 이동할 회차가 없으면(시리즈 없음, 1회차뿐) 날짜순 이전·다음 글을 보여 준다 */}
             {!seriesNav?.prev && !seriesNav?.next ? <PostNavigation prev={prev} next={next} /> : null}
+            <RelatedNotes notes={relatedNotes} />
             <RelatedPosts posts={related} />
             <Link href="/blog" className="my-8 inline-flex min-h-11 items-center text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"><Tr id="blog.pageTitle" /></Link>
           </footer>

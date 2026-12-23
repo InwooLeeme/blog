@@ -9,6 +9,8 @@ import { Callout } from "@/app/components/mdx/Callout/index";
 import MdxImage from "@/app/components/mdx/MdxImage";
 import { Rank } from "@/app/components/mdx/Rank";
 import JsonLd from "@/app/components/JsonLd";
+import NoteUsages from "@/app/components/notes/NoteUsages";
+import { getNoteUsages } from "@/lib/related";
 import { buildNoteArticleJsonLd, buildNoteBreadcrumbJsonLd } from "@/lib/jsonLd";
 
 interface PageProps {
@@ -59,6 +61,7 @@ export default async function NotePage({ params }: PageProps) {
 
   const title = note.meta.title ?? slug[slug.length - 1];
   const breadcrumb = slug.slice(0, -1);
+  const { usages, total } = await getNoteUsages(slug);
 
   return (
     <article id="note-article" className="mx-auto w-full min-w-0 max-w-[46rem]">
@@ -86,6 +89,7 @@ export default async function NotePage({ params }: PageProps) {
           components={components}
         />
       </div>
+      <NoteUsages usages={usages} total={total} />
     </article>
   );
 }

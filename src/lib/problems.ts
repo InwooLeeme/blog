@@ -6,14 +6,14 @@ export type Problem = {
   anchor: string;
 };
 
-const TAG_ALIASES: Record<string, string> = {
-  unionfind: "union_find",
-  bruteforce: "brute_force",
-};
+const TAG_ALIASES = new Map([
+  ["unionfind", "union_find"],
+  ["bruteforce", "brute_force"],
+]);
 
 export function normalizeProblemTag(tag: string): string {
   const trimmed = tag.trim();
-  return TAG_ALIASES[trimmed] ?? trimmed;
+  return TAG_ALIASES.get(trimmed) ?? trimmed;
 }
 
 export function problemAnchor(title: string): string {
@@ -67,4 +67,18 @@ export function extractProblems(mdx: string): Problem[] {
       },
     ];
   });
+}
+
+const BODY_TAG_LINE = /^[ \t]*[-*+][ \t]+(\*\*)?tags?\1[ \t]*:(.*)$/i;
+
+/** 본문에 `- **tag** : a, b` 꼴의 목록으로 적은 알고리즘 태그. line은 1부터 센다. */
+export function extractBodyTags(mdx: string): { tags: string[]; line: number }[] {
+  return stripFencedCode(mdx)
+    .split("\n")
+    .flatMap((text, index) => {
+      const match = BODY_TAG_LINE.exec(text);
+      if (!match) return [];
+      const tags = match[2].split(",").map(normalizeProblemTag).filter(Boolean);
+      return [{ tags, line: index + 1 }];
+    });
 }

@@ -64,12 +64,15 @@ export default function BlogExplorer({ posts }: { posts: PostItem[] }) {
           <label htmlFor="blog-search" className="mb-2 block text-sm font-medium">{t('blog.searchLabel')}</label>
           <input id="blog-search" type="search" value={query} onChange={e => update({q: e.target.value})} placeholder={t('blog.searchPlaceholder')} aria-controls="blog-results" className={`min-h-12 w-full rounded-sm border border-border bg-background px-4 text-base placeholder:text-muted-foreground ${focus}`} />
         </div>
-        <fieldset>
-          <legend className="sr-only">{t('blog.kind')}</legend>
-          <div className="flex flex-wrap gap-1">
-            {(['article','solve-log','all'] as const).map(value => <button key={value} type="button" aria-pressed={kind === value} onClick={() => changeKind(value)} className={buttonClass(kind === value)}>{t(value === 'all' ? 'sidebar.all' : value === 'article' ? 'blog.articles' : 'blog.solveLogs')}</button>)}
-          </div>
-        </fieldset>
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <fieldset>
+            <legend className="sr-only">{t('blog.kind')}</legend>
+            <div className="flex flex-wrap gap-1">
+              {(['article','solve-log','all'] as const).map(value => <button key={value} type="button" aria-pressed={kind === value} onClick={() => changeKind(value)} className={buttonClass(kind === value)}>{t(value === 'all' ? 'sidebar.all' : value === 'article' ? 'blog.articles' : 'blog.solveLogs')}</button>)}
+            </div>
+          </fieldset>
+          <Link href="/problems" className={`inline-flex min-h-11 items-center gap-1 rounded-sm px-3 text-sm underline underline-offset-4 ${focus}`}>{t('problems.title')} <span aria-hidden>→</span></Link>
+        </div>
         <fieldset>
           <legend className="mb-1 text-sm font-medium">{t('blog.tags')}</legend>
           <div className="flex flex-wrap gap-1">

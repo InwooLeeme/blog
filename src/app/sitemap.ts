@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/blog",
     "/blog/series",
+    "/problems",
     "/about",
     "/notes",
     "/playground",

@@ -19,9 +19,10 @@ test("resolveNavLabel falls back to the static label", () => {
   );
 });
 
-test("header keeps only primary destinations; playground lives in the footer", () => {
+test("header keeps only primary destinations; problem index and playground live in the footer", () => {
   assert.deepEqual(navLinks.map((link) => link.href), ["/blog", "/notes", "/about"]);
   assert.ok(footerLinks.some((link) => link.href === "/playground"));
+  assert.ok(footerLinks.some((link) => link.href === "/problems"));
 });
 
 test("giscus category name and categoryId point to the same category", () => {

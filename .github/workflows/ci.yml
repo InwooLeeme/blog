@@ -51,9 +51,21 @@ jobs:
         run: npm run fonts:check
 
   lighthouse:
-    name: Lighthouse budget
+    name: Lighthouse budget (${{ matrix.page }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
+    # 검사할 페이지의 기준은 lighthouserc.json. 여기 목록이 어긋나면 scripts/lighthouse-matrix.test.mjs가 실패한다.
+    # 빌드 결과를 공유하면 앞에 직렬 작업이 하나 늘어 더 느려지므로 작업마다 빌드한다.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { page: home, path: / }
+          - { page: blog, path: /blog }
+          - { page: post, path: /blog/aws_saa_day_001 }
+          - { page: about, path: /about }
+          - { page: notes, path: /notes }
 
     steps:
       - name: Check out repository
@@ -75,13 +87,13 @@ jobs:
 
       # 예산은 lighthouserc.json. 크기(폰트·CSS·JS)와 LCP·CLS·접근성·SEO는 넘으면 실패, 점수·TBT는 경고.
       - name: Run Lighthouse CI
-        run: npm run lighthouse
+        run: npm run lighthouse -- --collect.url=http://localhost:3100${{ matrix.path }}
 
       - name: Upload Lighthouse reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: lighthouse-reports
+          name: lighthouse-reports-${{ matrix.page }}
           path: .lighthouseci/
           include-hidden-files: true
           retention-days: 14

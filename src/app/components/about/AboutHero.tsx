@@ -19,6 +19,7 @@ export default function AboutHero() {
         className="h-28 w-28 rounded-full ring-1 ring-border"
       />
       <h1 className="mt-5 text-3xl font-bold tracking-tight">{siteConfig.author}</h1>
+      <p className="mt-2 font-semibold text-accent-brand">{t("about.targetRole")}</p>
       <p className="mt-2 text-lg font-medium text-foreground/80">
         {t("about.heroTitle")}
       </p>

@@ -83,7 +83,7 @@ auto solve = [](){
 
 업솔빙 예정;;
 
-<ProblemMeta platform="AtCoder" link="https://atcoder.jp/contests/awc0056/tasks/awc0056_e" title = "E - Delivery Driver's Route" tags="dijkstra, bitfield_dp" />
+<ProblemMeta platform="AtCoder" link="https://atcoder.jp/contests/awc0056/tasks/awc0056_e" title = "E - Delivery Driver's Route" tags="dijkstra, bitfield_dp, tsp" />
 
 $K ≤ 15$라서 들러야 하는 지점은 출발지 $S$까지 합쳐 최대 16개뿐이고, 나머지 노드는 그냥 지나가는 길이다. 배송지도 지나가기만 하면 자동으로 완료되니 별도 처리가 필요 없다. 그래서 이 16개 지점 사이의 최단거리만 다익스트라로 미리 구해두고, 그 위에서 외판원 문제처럼 비트마스크 DP로 "모든 배송지를 들르고 S로 복귀하는 최소 비용"을 구하면 된다.
 

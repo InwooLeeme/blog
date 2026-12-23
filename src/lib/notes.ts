@@ -6,6 +6,7 @@ import { cache } from "react";
 export type NoteMeta = {
   title?: string;
   description?: string;
+  topics?: string[];
 };
 
 export type NoteItem = {
@@ -26,6 +27,14 @@ export type NotesTreeNode =
       name: string;
       slug: string[];
     };
+
+/** topics를 잘못 적으면 엉뚱한 페이지의 빌드 오류가 되므로 읽을 때 노트 이름과 함께 알린다. */
+export function assertNoteTopics(data: { topics?: unknown }, file: string): void {
+  const { topics } = data;
+  if (topics === undefined) return;
+  if (Array.isArray(topics) && topics.every((topic) => typeof topic === "string")) return;
+  throw new Error(`${file}: topics는 문자열 배열이어야 합니다. 예: topics: ["dijkstra"]`);
+}
 
 const NOTES_DIR = path.join(process.cwd(), "content", "notes");
 
@@ -65,6 +74,7 @@ export const getNoteBySlug = cache((slug: string[]): NoteItem | null => {
   if (!fs.existsSync(filePath)) return null;
   const file = fs.readFileSync(filePath, "utf8");
   const { content, data } = matter(file);
+  assertNoteTopics(data, filePath);
   return { slug, meta: data as NoteMeta, content };
 });
 

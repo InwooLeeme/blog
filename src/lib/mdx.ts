@@ -7,7 +7,7 @@ import rehypePrettyCode, { type Options as PrettyCodeOptions } from "rehype-pret
 import rehypeKatex from "rehype-katex";
 import { transformerNotationDiff } from "@shikijs/transformers";
 import { bundledThemes } from "shiki/themes";
-import { withAccessibleTokens } from "./accessible-color";
+import { withAccessibleTokens } from "./accessible-color.ts";
 
 type MdxOptions = NonNullable<MDXRemoteProps["options"]>["mdxOptions"];
 type Transformer = NonNullable<PrettyCodeOptions["transformers"]>[number];

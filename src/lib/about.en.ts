@@ -98,7 +98,7 @@ export const contestWorks: ContestWork[] = [
 export const projects: Project[] = [
   {
     name: "MCP Assistant",
-    meta: "2025–2026 · Capstone → personal upgrade",
+    meta: "2025–2026 · 4-person capstone → personal upgrade",
     highlights: [
       "MCP-based PC control agent — an LLM interprets natural-language commands and actually operates the OS",
       "Separates decision-making (Agent) from execution (MCP servers) — the servers are reusable from other clients",
@@ -175,7 +175,7 @@ export const projects: Project[] = [
   },
   {
     name: "NASDAQ Stock Data Visualization",
-    meta: "2024–2026 · Team project",
+    meta: "2024–2026 · 4-person team project → solo improvements",
     highlights: [
       "Web service visualizing 11,125 NASDAQ daily candles — started as a database course project; owned the React frontend",
       "Chose gzip compression over truncating data — kept the core feature while cutting API responses from 1.99MB to 263KB and response time from ~2s to 0.15–0.49s",
@@ -276,6 +276,11 @@ export const workingStyles: WorkingStyle[] = [
 ];
 
 export const certifications: Certification[] = [
+  {
+    date: "2026.12",
+    name: "SQLD (SQL Developer)",
+    issuer: "Korea Data Agency",
+  },
   {
     date: "2026.03.06",
     name: "ADsP (Advanced Data Analytics Semi-Professional)",

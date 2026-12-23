@@ -48,8 +48,8 @@ test("getFeaturedPosts: 지정한 순서대로 고르고 없는 글은 건너뛴
 
 test("설정한 대표 글은 모두 발행돼 있다", () => {
   assert.deepEqual(siteConfig.featuredSlugs, [
-    "nasdaq_pattern_chart",
     "mcp_assistant",
+    "nasdaq_pattern_chart",
     "lighthouse_mobile_performance",
   ]);
   assert.equal(getFeaturedPosts(getAllPosts(), siteConfig.featuredSlugs).length, siteConfig.featuredSlugs.length);

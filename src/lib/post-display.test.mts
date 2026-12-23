@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import test from "node:test";
 import {
   getEpisodeLabel,
@@ -50,4 +51,15 @@ test("getPostKind: 종류가 없는 글은 아티클, 있으면 그대로", () =
   assert.equal(getPostKind({}), "article");
   assert.equal(getPostKind({ kind: "solve-log" }), "solve-log");
   assert.equal(getPostKind({ kind: "article" }), "article");
+});
+
+test("formatPostDate: UTC보다 느린 시간대에서도 날짜가 밀리지 않는다", () => {
+  // 포맷터는 모듈 로드 시점에 만들어지므로, TZ를 바꾼 별도 프로세스에서 불러온다.
+  const script = `
+    process.env.TZ = "America/Los_Angeles";
+    const { formatPostDate } = await import(${JSON.stringify(new URL("./post-display.ts", import.meta.url).href)});
+    console.log(JSON.stringify([new Intl.DateTimeFormat().resolvedOptions().timeZone, formatPostDate("2026-12-22")]));
+  `;
+  const output = execFileSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" });
+  assert.deepEqual(JSON.parse(output), ["America/Los_Angeles", "2026년 12월 22일"]);
 });

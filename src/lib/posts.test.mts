@@ -12,6 +12,7 @@ import {
   getSeriesNavigation,
   getAdjacentPosts,
   getRelatedPosts,
+  getPostTopics,
   groupPostsBySeries,
   type PostItem,
   type PostMeta,
@@ -161,20 +162,40 @@ test("getRelatedPosts: unknown slug returns empty array", () => {
   assert.deepEqual(getRelatedPosts("__does-not-exist__"), []);
 });
 
-test("getRelatedPosts: tag-overlap posts rank before non-overlap posts", () => {
-  const target = posts.find((p) => (p.meta.tags?.length ?? 0) > 0);
-  assert.ok(target);
-  const targetTags = new Set(target!.meta.tags);
-  const related = getRelatedPosts(target!.slug, posts.length);
+test("getPostTopics: frontmatter 태그와 ProblemMeta 태그를 같은 말끼리 합친다", () => {
+  const post = (slug: string) => getPostTopics(getPostBySlug(slug)!);
+  assert.deepEqual([...post("dijkstra")].sort(), ["dijkstra", "graph"]);
+  assert.ok(post("fenwick_tree").has("fenwick"));
+  assert.ok(post("jungol_20261027").has("prefix_sum"));
+  assert.ok(post("leetcode_day_002").has("union_find"));
+  assert.ok(!post("atcoder_weekday_001").has("atcoder"));
+  assert.ok(!post("atcoder_weekday_001").has("implementation"));
+});
 
-  const firstNonOverlapIdx = related.findIndex(
-    (p) => !p.meta.tags?.some((t) => targetTags.has(t)),
-  );
-  if (firstNonOverlapIdx !== -1) {
-    const overlapCount = related.filter((p) =>
-      p.meta.tags?.some((t) => targetTags.has(t)),
-    ).length;
-    assert.ok(firstNonOverlapIdx >= overlapCount);
+test("getRelatedPosts: 모든 글에서 결정적이고 자기 자신 없이 주제가 겹치는 발행 글만 고른다", () => {
+  for (const { slug } of posts) {
+    const topics = getPostTopics(getPostBySlug(slug)!);
+    const related = getRelatedPosts(slug);
+    assert.ok(related.length <= 3, slug);
+    assert.deepEqual(related.map((p) => p.slug), getRelatedPosts(slug).map((p) => p.slug), slug);
+    for (const p of related) {
+      assert.notEqual(p.slug, slug);
+      assert.ok(!p.meta.draft, p.slug);
+      assert.ok([...getPostTopics(p)].some((t) => topics.has(t)), `${slug} -> ${p.slug}`);
+    }
+  }
+});
+
+test("getRelatedPosts: AtCoder 글에 같은 시리즈의 최신 글만 되풀이하지 않는다", () => {
+  const series = getSeriesNavigation("atcoder_weekday_074")!.series;
+  const related = getRelatedPosts("atcoder_weekday_074");
+  assert.equal(related.length, 3);
+  assert.ok(related.every((p) => p.meta.series !== series));
+});
+
+test("getRelatedPosts: 플랫폼 이름이나 시리즈 소속만 겹치면 관련 글이 없다", () => {
+  for (const slug of ["boj_20251130", "atcoder_weekday_005", "aws_saa_day_001", "aws_saa_day_004"]) {
+    assert.deepEqual(getRelatedPosts(slug), [], slug);
   }
 });
 

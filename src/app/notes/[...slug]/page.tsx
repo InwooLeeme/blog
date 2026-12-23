@@ -9,6 +9,8 @@ import { Callout } from "@/app/components/mdx/Callout/index";
 import MdxImage from "@/app/components/mdx/MdxImage";
 import { Rank } from "@/app/components/mdx/Rank";
 import JsonLd from "@/app/components/JsonLd";
+import NoteUsages from "@/app/components/notes/NoteUsages";
+import { getNoteUsages } from "@/lib/related";
 import { buildNoteArticleJsonLd, buildNoteBreadcrumbJsonLd } from "@/lib/jsonLd";
 
 interface PageProps {
@@ -86,6 +88,7 @@ export default async function NotePage({ params }: PageProps) {
           components={components}
         />
       </div>
+      <NoteUsages usages={getNoteUsages(slug)} />
     </article>
   );
 }

@@ -6,6 +6,7 @@ import { cache } from "react";
 export type NoteMeta = {
   title?: string;
   description?: string;
+  topics?: string[];
 };
 
 export type NoteItem = {

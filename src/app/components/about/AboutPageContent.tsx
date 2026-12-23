@@ -43,14 +43,14 @@ export default function AboutPageContent() {
   const { education, awards, competitions, contestWorks, certifications } = useAboutData();
 
   const sections = [
+    { id: "projects", label: t("about.projects") },
     { id: "tech-stack", label: t("about.techStack") },
-    { id: "education", label: t("about.education") },
+    { id: "contest-works", label: t("about.contestWorks") },
     { id: "awards", label: t("about.awards") },
     { id: "competitions", label: t("about.competitions") },
-    { id: "contest-works", label: t("about.contestWorks") },
-    { id: "projects", label: t("about.projects") },
-    { id: "working-style", label: t("about.workingStyle") },
+    { id: "education", label: t("about.education") },
     { id: "certifications", label: t("about.certifications") },
+    { id: "working-style", label: t("about.workingStyle") },
     { id: "resume", label: t("about.resume") },
   ];
 
@@ -82,23 +82,26 @@ export default function AboutPageContent() {
       </nav>
 
       <div className="space-y-14">
-        {/* 1. 기술 스택 — 자체 스크롤 등장 애니메이션을 가짐 */}
+        {/* 1. 프로젝트 */}
+        <ProjectsSection />
+
+        {/* 2. 기술 스택 — 자체 스크롤 등장 애니메이션을 가짐 */}
         <TechStackSection />
 
-        {/* 2. 학력·활동 */}
+        {/* 3. 알고리즘 대회 출제 및 운영 */}
         <TimelineSection
-          id="education"
-          label={t("about.education")}
-          icon={<GraduationCap className="h-5 w-5" />}
-          items={education.map((e) => ({
-            date: e.date,
-            title: e.title,
-            detail: e.detail,
-            link: e.link,
+          id="contest-works"
+          label={t("about.contestWorks")}
+          icon={<PenTool className="h-5 w-5" />}
+          items={contestWorks.map((c) => ({
+            date: c.date,
+            title: c.title,
+            detail: c.detail,
+            link: c.link,
           }))}
         />
 
-        {/* 3. 수상 이력 */}
+        {/* 4. 수상 이력 */}
         <TimelineSection
           id="awards"
           label={t("about.awards")}
@@ -136,7 +139,7 @@ export default function AboutPageContent() {
           </div>
         </Reveal>
 
-        {/* 4. 대회 참가 이력 */}
+        {/* 5. 대회 참가 이력 */}
         <TimelineSection
           id="competitions"
           label={t("about.competitions")}
@@ -149,28 +152,20 @@ export default function AboutPageContent() {
           }))}
         />
 
-        {/* 5. 알고리즘 대회 출제 및 운영 */}
+        {/* 6. 학력·활동 */}
         <TimelineSection
-          id="contest-works"
-          label={t("about.contestWorks")}
-          icon={<PenTool className="h-5 w-5" />}
-          items={contestWorks.map((c) => ({
-            date: c.date,
-            title: c.title,
-            detail: c.detail,
-            link: c.link,
+          id="education"
+          label={t("about.education")}
+          icon={<GraduationCap className="h-5 w-5" />}
+          items={education.map((e) => ({
+            date: e.date,
+            title: e.title,
+            detail: e.detail,
+            link: e.link,
           }))}
         />
 
-        {/* 6. 프로젝트 */}
-        <ProjectsSection />
-
-        {/* 7. 작업 방식 */}
-        <Reveal>
-          <WorkingStyleSection />
-        </Reveal>
-
-        {/* 8. 자격증 */}
+        {/* 7. 자격증 */}
         <TimelineSection
           id="certifications"
           label={t("about.certifications")}
@@ -182,6 +177,11 @@ export default function AboutPageContent() {
             link: c.link,
           }))}
         />
+
+        {/* 8. 작업 방식 */}
+        <Reveal>
+          <WorkingStyleSection />
+        </Reveal>
 
         {/* 9. 이력서 PDF */}
         <Reveal>

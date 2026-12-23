@@ -3,7 +3,9 @@ import path from "path";
 import matter from "gray-matter";
 import { cache } from "react"
 import { getPostKind } from "./post-display.ts"
+import { extractBodyTags, extractProblems } from "./problems.ts"
 import { estimateReadingMinutes } from "./reading-time.ts"
+import { toTopics } from "./topics.ts"
 
 export type CoverFit = "cover" | "contain"
 export type PostKind = "article" | "solve-log"
@@ -204,40 +206,74 @@ export function getAdjacentPosts(slug: string): AdjacentPosts {
   return { prev, next };
 }
 
+const topicCache = new WeakMap<PostItem, Set<string>>();
+
+/** 글의 주제: frontmatter, ProblemMeta 카드, 본문 태그 줄의 태그를 합쳐 정규화한다. */
+export function getPostTopics(post: PostItem): Set<string> {
+  let topics = topicCache.get(post);
+  if (!topics) {
+    topics = toTopics([
+      ...(post.meta.tags ?? []),
+      ...extractProblems(post.content ?? "").flatMap((problem) => problem.tags),
+      ...extractBodyTags(post.content ?? "").flatMap((line) => line.tags),
+    ]);
+    topicCache.set(post, topics);
+  }
+  return topics;
+}
+
+/** 드문 주제일수록 큰 점수(IDF)를 준다. 아무 글에도 없는 주제는 0점. */
+export function getTopicWeight(topic: string, posts = getAllPosts()): number {
+  const count = posts.filter((p) => getPostTopics(p).has(topic)).length;
+  return count ? Math.log(posts.length / count) : 0;
+}
+
 /**
-* 태그 겹침 기반으로 관련 글을 추천합니다.
-* - 점수: 공통 태그 수. 동률이면 최신순.
-* - 공통 태그가 0인 경우는 후보에서 제외(태그가 전혀 없는 글은 자기 자신 외에는 추천하지 않음).
-* - 한 개도 없으면 최신 글로 fallback.
+* 겹치는 주제의 희소도 합으로 관련 글을 고른다. 동률이면 최신순, 그다음 slug순.
+* - 여러 문제를 모은 글이 어디에나 끼지 않게 후보의 주제 수(제곱근)로 나눈다.
+* - 같은 시리즈 글은 시리즈 내비게이션이 이미 보여 주므로 다른 글 뒤에 남는 자리만 채운다.
+*   이때 시리즈 전 회차가 공유하는 주제는 소속 말고는 알려 주는 것이 없어 세지 않는다.
+* - 관련 있는 글이 없으면 빈 배열을 반환한다.
 */
 export function getRelatedPosts(slug: string, limit = 3): PostItem[] {
-  const posts = getAllPosts();
+  return rankRelatedPosts(getAllPosts(), slug, limit);
+}
+
+export function rankRelatedPosts(posts: PostItem[], slug: string, limit = 3): PostItem[] {
   const current = posts.find((p) => p.slug === slug);
   if (!current) return [];
 
-  const currentTags = new Set(current.meta.tags ?? []);
+  const { series } = current.meta;
+  const siblings = series ? posts.filter((p) => p.meta.series === series) : [];
+  const topics = [...getPostTopics(current)].map((topic) => ({
+    topic,
+    weight: getTopicWeight(topic, posts),
+    seriesWide: siblings.every((p) => getPostTopics(p).has(topic)),
+  }));
 
-  const scored = posts
+  return posts
     .filter((p) => p.slug !== slug)
     .map((p) => {
-      const overlap = (p.meta.tags ?? []).reduce(
-        (acc, t) => acc + (currentTags.has(t) ? 1 : 0),
+      const sibling = !!series && p.meta.series === series;
+      const candidate = getPostTopics(p);
+      const shared = topics.reduce(
+        (sum, { topic, weight, seriesWide }) =>
+          (sibling && seriesWide) || !candidate.has(topic) ? sum : sum + weight,
         0,
       );
-      return { post: p, score: overlap };
+      const score = shared && shared / Math.sqrt(candidate.size);
+      return { post: p, sibling, score };
     })
     .filter((x) => x.score > 0)
-    .sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score;
-      return a.post.meta.date < b.post.meta.date ? 1 : -1;
-    })
+    .sort(
+      (a, b) =>
+        Number(a.sibling) - Number(b.sibling) ||
+        b.score - a.score ||
+        b.post.meta.date.localeCompare(a.post.meta.date) ||
+        a.post.slug.localeCompare(b.post.slug),
+    )
     .slice(0, limit)
     .map((x) => x.post);
-
-  if (scored.length > 0) return scored;
-
-  // fallback: 태그 매칭이 없으면 최신 글 N개
-  return posts.filter((p) => p.slug !== slug).slice(0, limit);
 }
 
 export type SeriesGroup = { series: string; posts: PostItem[]; total: number };

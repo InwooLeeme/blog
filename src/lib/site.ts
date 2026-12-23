@@ -38,9 +38,10 @@ export const navLinks: NavLink[] = [
   { href: "/about", label: "About", messageId: "nav.profile" },
 ];
 
-/** 푸터 — 헤더 메뉴에 부가 페이지(플레이그라운드)를 더한다 */
+/** 푸터 — 헤더 메뉴에 부가 페이지(문제 모아보기, 플레이그라운드)를 더한다 */
 export const footerLinks: NavLink[] = [
   ...navLinks,
+  { href: "/problems", label: "Problems", messageId: "nav.problems" },
   { href: "/playground", label: "Playground", messageId: "nav.playground" },
 ];
 

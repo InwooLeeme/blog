@@ -48,3 +48,9 @@ test('종류 파라미터가 없거나 잘못되면 아티클을 기본으로 �
   assert.equal(parseKind('all'), 'all');
   assert.equal(parseKind('solve-log'), 'solve-log');
 });
+
+test('개수가 같은 태그는 실행 환경 로케일과 무관하게 한글을 영문보다 앞에 둔다', async () => {
+  const { getKindTags } = await import('./filter-posts.ts');
+  const tied = [{slug:'tied',meta:{title:'태그',date:'2026-01-01',tags:['Next.js','자료구조','AWS','알고리즘']}}];
+  assert.deepEqual(getKindTags(tied, 'all').map(t=>t.tag), ['알고리즘','자료구조','AWS','Next.js']);
+});

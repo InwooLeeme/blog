@@ -1,4 +1,5 @@
 import { ExternalLink, Tag as TagIcon } from "lucide-react";
+import { problemAnchor } from "@/lib/problems";
 
 type Platform = "BOJ" | "AtCoder" | "Codeforces" | "LeetCode" | "Programmers";
 
@@ -19,14 +20,6 @@ interface ProblemMetaProps {
   link: string;
 }
 
-
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s가-힣-]/g, "")
-    .replace(/\s+/g, "-");
-}
 
 export function ProblemMeta({ platform, id, title, tags, link }: ProblemMetaProps) {
   const tagList = tags
@@ -57,7 +50,7 @@ export function ProblemMeta({ platform, id, title, tags, link }: ProblemMetaProp
 
       {title ? (
         <h3
-          id={slugify(title)}
+          id={problemAnchor(title)}
           className="mt-2 text-lg font-semibold leading-snug text-foreground"
         >
           {title}

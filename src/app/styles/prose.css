@@ -204,18 +204,22 @@
 #post-body .katex-display:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* Article reading layout; keep notebook typography unchanged. */
-#post-body { font-size: 1rem; line-height: 1.8; max-width: none; }
+#post-body { font-size: 1.0625rem; line-height: 1.85; max-width: none; }
 @media (min-width: 768px) { #post-body { font-size: 1.125rem; } }
-#post-body p { margin-block: 1.2em; }
+#post-body p { margin-block: 1.35em; }
+/* 긴 문제 주소가 모바일 화면 밖으로 나가지 않게 한다 */
+#post-body a { overflow-wrap: anywhere; }
 #post-body > p:first-of-type { font-size: 1em; }
 #post-body :is(h2,h3,h4) { line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
-#post-body h2 { margin-top: 3em; margin-bottom: 0.9em; padding-bottom: 0; border: 0; font-size: 1.5em; font-weight: 700; }
-#post-body h3 { margin-top: 2em; margin-bottom: 0.6em; font-size: 1.2em; font-weight: 600; }
+#post-body h2 { margin-top: 2.4em; margin-bottom: 0.8em; padding-bottom: 0; border: 0; font-size: 1.5em; font-weight: 700; }
+#post-body h3 { margin-top: 2.2em; margin-bottom: 0.7em; font-size: 1.28em; font-weight: 700; }
+#post-body h2 + h3 { margin-top: 1em; }
 #post-body h4 { margin-top: 1.6em; margin-bottom: 0.5em; font-size: 1.05em; font-weight: 600; }
 #post-body :is(h2,h3,h4) + p { margin-top: 0; }
 #post-body table { margin-block: 0; min-width: 0; width: 100%; }
 #post-body table:has(tr > :nth-child(4)) { min-width: 40rem; }
-#post-body :is(th,td) { overflow-wrap: anywhere; padding: 0.75rem; }
+#post-body :is(th,td) { overflow-wrap: anywhere; word-break: keep-all; padding: 0.75rem; }
+#post-body th { white-space: nowrap; }
 #post-body .table-scroll-hint { margin: 0 0 0.5rem; }
 #post-body .code-preview-label { margin: 0; padding-block: 0.35rem; }
 .code-block[data-folded="true"] code > [data-line]:nth-child(n+13) { display: none; }
@@ -223,4 +227,7 @@
 #post-body :is(h2,h3,h4) a:focus-visible::before { opacity: 1; }
 /* 글과 노트 공통: 언어·복사 헤더와 코드를 한 상자로 붙인다 */
 :is(#post-body, #note-article) .code-block pre { margin: 0; border-radius: 0; }
+/* 코드 글자는 본문 크기와 상관없이 읽을 수 있는 크기로 고정한다 */
+:is(#post-body, #note-article) .code-block pre code { font-size: 0.8125rem; line-height: 1.65; }
+@media (min-width: 768px) { :is(#post-body, #note-article) .code-block pre code { font-size: 0.90625rem; } }
 #post-body [data-rehype-pretty-code-title]::before { display: none; }

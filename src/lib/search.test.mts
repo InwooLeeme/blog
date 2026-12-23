@@ -159,3 +159,74 @@ test("실제 글: 한 글자 오타는 찾고 뜻 없는 검색어는 비운다"
     assert.deepEqual(searchReal(query), [], query);
   }
 });
+
+test("실제 글: 짧은 검색어가 문제 번호와 제목에 걸쳐 일치하지 않는다", () => {
+  const dp = searchReal("dp");
+  assert.ok(dp.length > 0);
+  for (const { item, match } of dp.slice(0, 5)) {
+    const tags = [...item.tags, ...item.problems.flatMap((p) => p.tags)];
+    assert.ok(tags.some((tag) => tag.toLowerCase().includes("dp")), item.slug);
+    if (match?.anchor) {
+      const problem = item.problems.find((p) => p.anchor === match.anchor);
+      assert.ok(problem?.tags.some((tag) => tag.includes("dp")), match.text);
+    }
+  }
+  for (const query of ["dp", "cs", "cd"]) {
+    for (const { match } of searchReal(query)) {
+      if (!match || match.end === match.start) continue;
+      const hit = match.text.slice(match.start, match.end).toLowerCase();
+      assert.ok(!/^[a-h] - /.test(hit), `${query}: ${match.text}`);
+    }
+  }
+});
+
+test("긴 검색어와 정규식 기호에도 예외 없이 동작한다", () => {
+  for (const query of ["a".repeat(9000), "가 ".repeat(9000), "ﷺ".repeat(500)]) {
+    assert.doesNotThrow(() => searchReal(query));
+  }
+  const long = createSearcher([item("long", { body: "x".repeat(300) })], Fuse);
+  assert.equal(long("x".repeat(9000)).length, 1);
+
+  const search = createSearcher([item("symbols", { body: "c++ (a) [b] .* \\d $" })], Fuse);
+  for (const query of ["c++", "(", "[", ")", "]", ".*", "\\d", "$", "(a) [b]"]) {
+    assert.deepEqual(search(query).map((r) => r.item.slug), ["symbols"], query);
+  }
+  for (const query of ["?", "{", "|", "^"]) assert.deepEqual(search(query), [], query);
+});
+
+test("구분 기호뿐인 검색어는 결과가 없다", () => {
+  for (const query of ["-", "_", "--", " - _ "]) {
+    assert.deepEqual(searchReal(query), [], query);
+  }
+});
+
+test("흐린 검색 문턱을 넘지 못하는 검색어는 결과가 없다", () => {
+  const search = createSearcher([item("post", { title: "dijkstra" })], Fuse);
+
+  assert.equal(search("dijkstre").length, 1);
+  assert.deepEqual(search("dijzzzra"), []);
+  assert.deepEqual(search("dik"), []);
+});
+
+test("발췌 가장자리에서 서로게이트 쌍을 자르지 않는다", () => {
+  for (const pad of ["", "a"]) {
+    const body = `${pad}${"😀".repeat(40)}끝${pad}${"😀".repeat(80)}`;
+    const [{ match }] = createSearcher([item("emoji", { body })], Fuse)("끝");
+    assert.ok(match);
+    assert.equal(match.text.slice(match.start, match.end), "끝");
+    assert.ok(match.text.isWellFormed());
+  }
+});
+
+test("보이는 속성 값과 대괄호가 든 링크 글자를 색인한다", () => {
+  assert.equal(
+    toSearchText(
+      [
+        '<Complexity time="O(N log N)" space="O(N)" />',
+        '## [<Rank rank="Gold" level = "G3" />] 점프',
+        "| [4207 [swat]치킨배달](https://jungol.co.kr/problem/4207) |",
+      ].join("\n"),
+    ),
+    "O(N log N) O(N) [G3] 점프 4207 [swat]치킨배달",
+  );
+});

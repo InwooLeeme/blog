@@ -61,7 +61,7 @@ export default async function NotePage({ params }: PageProps) {
   const breadcrumb = slug.slice(0, -1);
 
   return (
-    <article id="note-article" className="w-full">
+    <article id="note-article" className="mx-auto w-full min-w-0 max-w-[46rem]">
       <JsonLd
         data={[
           buildNoteArticleJsonLd(slug, note.meta),
@@ -79,7 +79,7 @@ export default async function NotePage({ params }: PageProps) {
           <p className="mt-2 text-sm text-muted-foreground">{note.meta.description}</p>
         ) : null}
       </header>
-      <div className="prose prose-zinc dark:prose-invert prose-main">
+      <div className="prose prose-zinc dark:prose-invert prose-main max-w-none">
         <MDXRemote
           source={note.content}
           options={{ mdxOptions }}

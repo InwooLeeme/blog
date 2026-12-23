@@ -27,6 +27,7 @@ export const techStack: TechCategory[] = [
       { name: "TypeScript", level: "main" },
       { name: "JavaScript", level: "used" },
       { name: "Python", level: "used" },
+      { name: "Java", level: "learning" },
       { name: "Rust", level: "learning" },
     ],
   },
@@ -45,10 +46,13 @@ export const techStack: TechCategory[] = [
     category: "Backend · AI",
     items: [
       { name: "FastAPI", level: "used" },
-      { name: "SQLite", level: "used" },
+      { name: "MCP", level: "used" },
+      { name: "LangGraph", level: "used" },
       { name: "LangChain.js", level: "used" },
-      { name: "AutoGen", level: "learning" },
       { name: "Google Gemini", level: "used" },
+      { name: "SQLite", level: "used" },
+      { name: "AutoGen", level: "learning" },
+      { name: "Spring", level: "learning" },
     ],
   },
   {
@@ -60,10 +64,14 @@ export const techStack: TechCategory[] = [
     ],
   },
   {
-    category: "Tooling",
+    category: "Infra · Tooling",
     items: [
       { name: "Git", level: "used" },
+      { name: "Docker", level: "used" },
+      { name: "GitHub Actions", level: "used" },
       { name: "Vercel", level: "used" },
+      { name: "AWS EKS", level: "learning" },
+      { name: "Argo CD", level: "learning" },
     ],
   },
 ];
@@ -171,7 +179,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     name: "MCP Assistant",
-    meta: "2025–2026 · 캡스톤 → 개인 업그레이드",
+    meta: "2025–2026 · 4인 팀 캡스톤 → 개인 업그레이드",
     highlights: [
       "MCP 기반 PC 제어 에이전트 — 자연어 명령을 LLM이 해석해 실제 OS 조작 수행",
       "판단(Agent)과 실행(MCP 서버) 분리 — 서버는 다른 클라이언트에서도 재사용 가능",
@@ -248,7 +256,7 @@ export const projects: Project[] = [
   },
   {
     name: "NASDAQ 주가 데이터 시각화",
-    meta: "2024–2026 · 팀 프로젝트",
+    meta: "2024–2026 · 4인 팀 프로젝트 → 개인 개선",
     highlights: [
       "나스닥 일봉 11,125개를 캔들스틱으로 시각화하는 웹 서비스 — 데이터베이스 수업 실습으로 시작, React 기반 프론트엔드 담당",
       "데이터 절단 대신 gzip 압축을 선택 — 핵심 기능을 유지하면서 API 응답 1.99MB→263KB, 응답 시간 약 2초→0.15~0.49초로 개선",
@@ -360,6 +368,12 @@ export type Certification = {
 };
 
 export const certifications: Certification[] = [
+  {
+    date: "2026.12",
+    name: "SQL 개발자 SQLD",
+    nameEn: "SQL Developer",
+    issuer: "한국데이터산업진흥원",
+  },
   {
     date: "2026.03.06",
     name: "데이터분석 준전문가 ADsP",

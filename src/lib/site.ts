@@ -11,7 +11,7 @@ export const siteConfig = {
   solvedacCardUrl:
     "https://raw.githubusercontent.com/InwooLeeme/InwooLeeme/main/solvedac-inwooleeme-v1.svg",
   /** 홈 '대표 글'에 이 순서대로 보여 준다 */
-  featuredSlugs: ["nasdaq_pattern_chart", "mcp_assistant", "lighthouse_mobile_performance"],
+  featuredSlugs: ["mcp_assistant", "nasdaq_pattern_chart", "lighthouse_mobile_performance"],
   giscus: {
     repo: "InwooLeeme/blog_comment",
     repoId: "R_kgDOPvLsdQ",

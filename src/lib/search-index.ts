@@ -7,7 +7,16 @@ const TAG = new RegExp(
   "g",
 );
 // 화면에 글자로 보이는 속성만 본문에 남긴다.
-const VISIBLE_ATTRIBUTE = /\s(?:title|term|alt)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+const COMMON_VISIBLE = ["title", "term", "alt"];
+const COMPONENT_VISIBLE: Record<string, string[]> = {
+  Complexity: ["time", "space"],
+  Rank: ["level"],
+};
+const STRING_ATTRIBUTE = /\s([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+// 링크 글자에는 대괄호가 한 번 겹칠 수 있고, 주소에는 괄호가 들어갈 수 있다.
+const LINK_TEXT = String.raw`\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\((?:[^()]|\([^()]*\))*\)`;
+const IMAGE = new RegExp(`!${LINK_TEXT}`, "g");
+const LINK = new RegExp(LINK_TEXT, "g");
 const CODE_OR_MATH =
   /(`+)([^\n]*?[^`\n])\1(?!`)|(?<!\\)\$\$([\s\S]+?)\$\$|(?<!\\)\$((?:\\.|[^$\\\n])+)\$/g;
 const ENTITIES: Record<string, string> = { lt: "<", gt: ">", amp: "&", quot: '"', nbsp: " " };
@@ -23,12 +32,17 @@ export function toSearchText(mdx: string): string {
     .replace(/\{\/\*[\s\S]*?\*\/\}|<!--[\s\S]*?-->/g, " ")
     .replace(TAG, (_match, name: string, attributes: string) => {
       if (name === "ProblemMeta") return " ";
-      const visible = [...attributes.matchAll(VISIBLE_ATTRIBUTE)].map((m) => m[1] ?? m[2]);
+      const names = [...COMMON_VISIBLE, ...(COMPONENT_VISIBLE[name] ?? [])];
+      const visible = [...attributes.matchAll(STRING_ATTRIBUTE)]
+        .filter((m) => names.includes(m[1]))
+        .map((m) => m[2] ?? m[3]);
+      // 등급 표시는 "[G3]"처럼 글 속에 붙여 쓴다.
+      if (name === "Rank") return visible.join(" ");
       if (visible.length) return ` ${visible.join(" ")} `;
       return name === "span" ? "" : " ";
     })
-    .replace(/!\[[^\]]*\]\((?:[^()]|\([^()]*\))*\)/g, " ")
-    .replace(/\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)/g, "$1")
+    .replace(IMAGE, " ")
+    .replace(LINK, "$1")
     .replace(/^[ \t]*(?:>[ \t]*)+/gm, "")
     .replace(/^[ \t]*(?:#{1,6}|[-+*]|\d+\.)[ \t]+/gm, "")
     .replace(/^[ \t|:-]+$/gm, " ")

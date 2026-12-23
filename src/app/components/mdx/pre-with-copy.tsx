@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type HTMLAttributes } from 'react';
 import { useT } from '../LocaleProvider';
 
-type PreProps = HTMLAttributes<HTMLPreElement> & { 'data-language'?: string; collapsible?: boolean };
+type PreProps = HTMLAttributes<HTMLPreElement> & { 'data-language'?: string; 'data-lines'?: number | string; collapsible?: boolean };
 
 export function ArticlePre(props: PreProps) {
   return <PreWithCopy {...props} collapsible />;
@@ -13,19 +13,12 @@ export default function PreWithCopy({ className = '', children, collapsible = fa
   const t = useT();
   const codeId = useId();
   const [expanded, setExpanded] = useState(false);
-  const [lineCount, setLineCount] = useState(0);
+  const lineCount = collapsible ? Number(props['data-lines'] ?? 0) : 0;
   const foldable = lineCount > 20;
   const preRef = useRef<HTMLPreElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-
-  useEffect(() => {
-    // Count the highlighted lines after MDX has rendered; copying still uses the full code DOM.
-    if (!collapsible) return;
-    const count = preRef.current?.querySelectorAll('code > [data-line]').length ?? 0;
-    setLineCount(count);
-  }, [children, collapsible]);
 
   async function onCopy() {
     if (timer.current) clearTimeout(timer.current);

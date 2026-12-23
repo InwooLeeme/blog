@@ -16,6 +16,7 @@ import {
   type PostItem,
   type PostMeta,
 } from "./posts.ts";
+import { getListSummary } from "../app/blog/_components/filter-posts.ts";
 
 function makePost(slug: string, overrides: Partial<PostMeta> = {}): PostItem {
   return {
@@ -243,4 +244,9 @@ test("getSeriesNavigation: client links contain only the neighboring slug and ti
   });
   // The cached post remains intact for the article renderer.
   assert.ok(getPostBySlug(episodes[1].slug)?.content);
+});
+
+test("발행 글의 요약은 제목을 되풀이하지 않는다", () => {
+  const repeated = posts.filter((p) => getListSummary(p.meta.title, p.meta.summary) === null);
+  assert.deepEqual(repeated.map((p) => p.slug), []);
 });

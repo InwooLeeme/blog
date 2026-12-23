@@ -23,6 +23,8 @@ export type SearchMatch = {
 export type SearchResult = { item: SearchItem; match?: SearchMatch };
 
 const RESULT_LIMIT = 20;
+// 아주 긴 검색어는 RegExp 생성에서 예외가 난다.
+const QUERY_LIMIT = 200;
 const FUZZY_MIN_LENGTH = 4;
 const FUZZY_THRESHOLD = 0.25;
 const SNIPPET_BEFORE = 16;
@@ -50,7 +52,7 @@ function createFinder(needle: string) {
   const loose =
     compact.length > 1
       ? new RegExp(
-          `(?<![\\p{L}\\p{N}])${Array.from(compact, escapeRegExp).join("[ _-]*")}`,
+          `(?<![\\p{L}\\p{N}])${Array.from(compact, escapeRegExp).join("[ _-]?")}`,
           "u",
         )
       : null;
@@ -64,8 +66,11 @@ function createFinder(needle: string) {
 }
 
 function snippet({ text }: Field, [start, end]: Range): SearchMatch {
-  const from = Math.max(0, start - SNIPPET_BEFORE);
-  const to = Math.min(text.length, end + SNIPPET_AFTER);
+  let from = Math.max(0, start - SNIPPET_BEFORE);
+  let to = Math.min(text.length, end + SNIPPET_AFTER);
+  // 서로게이트 쌍 가운데를 자르지 않는다.
+  if (/[\uDC00-\uDFFF]/.test(text.charAt(from))) from -= 1;
+  if (/[\uDC00-\uDFFF]/.test(text.charAt(to))) to += 1;
   const prefix = from > 0 ? "…" : "";
   return {
     text: `${prefix}${text.slice(from, to)}${to < text.length ? "…" : ""}`,
@@ -173,8 +178,11 @@ export function createSearcher(items: SearchItem[], FuseClass: typeof Fuse) {
   });
 
   return (input: string): SearchResult[] => {
-    const query = toField(input).lower;
-    if (!query) return [];
+    const query = toField(input.slice(0, QUERY_LIMIT * 2))
+      .lower.slice(0, QUERY_LIMIT)
+      .replace(/[\uD800-\uDBFF]$/, "")
+      .trim();
+    if (!squash(query)) return [];
 
     const match = createLiteralMatcher(query);
     const literal = prepared.flatMap((entry) => {

@@ -13,7 +13,7 @@ export const siteConfig = {
   giscus: {
     repo: "InwooLeeme/blog_comment",
     repoId: "R_kgDOPvLsdQ",
-    category: "General",
+    category: "Announcements",
     categoryId: "DIC_kwDOPvLsdc4CvZeK",
   },
 } as const;

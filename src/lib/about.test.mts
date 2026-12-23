@@ -9,9 +9,11 @@ test("projects: 크롤링 프로젝트를 제외하고 임팩트순으로 정렬
     ko.projects.map((p) => p.name),
     [
       "MCP Assistant",
+      "AI 포트폴리오 챗봇",
+      "분자 독성 예측",
+      "SKOJ — SKALA 교육생용 온라인 저지",
       "NASDAQ 주가 데이터 시각화",
       "개발자 소득 분석 파이프라인",
-      "AI 포트폴리오 챗봇",
       "개인 알고리즘·기술 블로그",
     ],
   );
@@ -19,9 +21,11 @@ test("projects: 크롤링 프로젝트를 제외하고 임팩트순으로 정렬
     en.projects.map((p) => p.name),
     [
       "MCP Assistant",
+      "AI Portfolio Chatbot",
+      "Molecular Toxicity Prediction",
+      "SKOJ — Online Judge for SKALA Trainees",
       "NASDAQ Stock Data Visualization",
       "Developer Income Analysis Pipeline",
-      "AI Portfolio Chatbot",
       "Personal Algorithm & Dev Blog",
     ],
   );

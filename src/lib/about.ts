@@ -164,7 +164,7 @@ export type Project = {
   highlights: string[]; // 불릿 설명
   tech?: string[];
   links?: ProjectLink[];
-  image?: string; // 카드 상단 커버 이미지 (없으면 accent 그라디언트로 대체)
+  image?: string; // 카드 상단 커버 이미지 (없으면 생략)
   accent?: string; // 카드 시그니처 색 (hex)
 };
 
@@ -197,6 +197,54 @@ export const projects: Project[] = [
     ],
     image: "https://inwooleeme.github.io/assets/projects/mcp_assistant_demo.png",
     accent: "#0891b2",
+  },
+  {
+    name: "AI 포트폴리오 챗봇",
+    meta: "2026",
+    highlights: [
+      "포트폴리오를 대화형으로 소개하는 RAG 챗봇 (LangChain.js + Google Gemini)",
+      "포트폴리오 내용을 벡터로 사전 저장하고, 질문과 관련된 부분을 검색해 답변 생성",
+      "이전 대화를 기억해 후속 질문의 맥락 유지, 답변 스트리밍 및 근거 출처 표시",
+      "질문거리가 없을 때를 위한 추천 질문 제공",
+      "다른 사이트에 임베드 가능한 first-party 로더로 구현 — 사이트 전역 플로팅 버튼으로 모달 오픈",
+      "부모 페이지의 다크/라이트 테마를 postMessage로 수신해 새로고침 없이 실시간 동기화",
+    ],
+    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "LangChain.js", "Google Gemini"],
+    links: [
+      {
+        label: "GitHub",
+        href: "https://github.com/InwooLeeme/portfolio-chatbot",
+        type: "github",
+      },
+      {
+        label: "Page",
+        href: "https://portfolio-chatbot-six-theta.vercel.app",
+        type: "external",
+      },
+    ],
+    accent: "#7c3aed",
+  },
+  {
+    name: "분자 독성 예측",
+    meta: "2026 · 6인 팀 프로젝트",
+    highlights: [
+      "분자의 구조·물성 데이터로 독성 여부를 분류",
+      "특성과 모델(RF, ExtraTrees, XGBoost, LightGBM)을 비교하고 최종 노트북 작성",
+      "데이터 누수를 막기 위해 scaffold 기반으로 학습·검증 데이터 분할",
+      "RF + ExtraTrees 앙상블로 F1 0.8483",
+    ],
+    tech: ["Random Forest", "ExtraTrees", "XGBoost", "LightGBM"],
+    accent: "#0d9488",
+  },
+  {
+    name: "SKOJ — SKALA 교육생용 온라인 저지",
+    meta: "2026 · 공동 개발·문제 출제",
+    highlights: [
+      "SKALA 교육생을 위한 온라인 저지를 공동 개발",
+      "지문·정답 풀이·테스트 데이터·검수를 포함해 약 350문제 출제",
+      "AI를 활용한 워크플로로 문제 생성과 업로드를 자동화해 처리량을 약 2배로 향상",
+    ],
+    accent: "#d97706",
   },
   {
     name: "NASDAQ 주가 데이터 시각화",
@@ -259,32 +307,6 @@ export const projects: Project[] = [
       },
     ],
     accent: "#2563eb",
-  },
-  {
-    name: "AI 포트폴리오 챗봇",
-    meta: "2026",
-    highlights: [
-      "포트폴리오를 대화형으로 소개하는 RAG 챗봇 (LangChain.js + Google Gemini)",
-      "포트폴리오 내용을 벡터로 사전 저장하고, 질문과 관련된 부분을 검색해 답변 생성",
-      "이전 대화를 기억해 후속 질문의 맥락 유지, 답변 스트리밍 및 근거 출처 표시",
-      "질문거리가 없을 때를 위한 추천 질문 제공",
-      "다른 사이트에 임베드 가능한 first-party 로더로 구현 — 사이트 전역 플로팅 버튼으로 모달 오픈",
-      "부모 페이지의 다크/라이트 테마를 postMessage로 수신해 새로고침 없이 실시간 동기화",
-    ],
-    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "LangChain.js", "Google Gemini"],
-    links: [
-      {
-        label: "GitHub",
-        href: "https://github.com/InwooLeeme/portfolio-chatbot",
-        type: "github",
-      },
-      {
-        label: "Page",
-        href: "https://portfolio-chatbot-six-theta.vercel.app",
-        type: "external",
-      },
-    ],
-    accent: "#7c3aed",
   },
   {
     name: "개인 알고리즘·기술 블로그",

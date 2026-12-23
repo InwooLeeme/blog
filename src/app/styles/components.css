@@ -29,3 +29,12 @@
     .callout[data-variant="warn"]   .callout__icon { @apply text-amber-600 dark:text-amber-400; }
     .callout[data-variant="danger"] .callout__icon { @apply text-rose-600 dark:text-rose-400; }
 }
+
+/* /problems에 필터가 있는 주소로 바로 들어온 경우, 필터를 적용할 때까지 제목 아래를 가린다 */
+html[data-problem-filtering] [data-problem-explorer] > :not(header) {
+    visibility: hidden;
+    animation: problem-reveal 0s 3s forwards;
+}
+@keyframes problem-reveal {
+    to { visibility: visible; }
+}

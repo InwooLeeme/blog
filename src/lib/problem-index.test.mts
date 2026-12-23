@@ -115,3 +115,17 @@ test("tag labels and links", () => {
   assert.equal(problemTagHref("0-1 BFS"), "/problems?tag=0-1%20BFS");
   assert.equal(problemTagHref("mo's"), "/problems?tag=mo's");
 });
+
+test("text search applies NFKC to both sides", () => {
+  const [wide] = collectProblems([
+    { slug: "w", meta: { title: "W", date: "2026-01-01" }, content: card("Ｓｕｍ ① 한글", "dp") },
+  ]);
+  for (const q of ["sum", "1", "한글".normalize("NFD"), "ｄｐ"]) {
+    assert.equal(filterProblems([wide], { ...none, q }).length, 1, q);
+  }
+});
+
+test("posts sharing a date are ordered by slug regardless of input order", () => {
+  const same = ["b", "c", "a"].map((slug) => ({ slug, meta: { title: slug, date: "2026-01-01" }, content: card(slug, "dp") }));
+  assert.deepEqual(collectProblems(same).map((p) => p.slug), ["a", "b", "c"]);
+});

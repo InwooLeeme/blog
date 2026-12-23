@@ -19,9 +19,9 @@ export default function StarAtlasHero({ posts }: { posts: PostItem[] }) {
 
   return (
     <section className="bg-background">
-      <div className="mx-auto max-w-6xl px-4 pb-4 pt-6 sm:px-6 sm:pt-10 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 pb-4 pt-6 sm:px-6 lg:px-8">
         <figure className="star-atlas overflow-hidden rounded-xl border">
-          <div className="flex items-start justify-between gap-6 px-5 pt-6 sm:px-8 sm:pt-8">
+          <div className="flex items-start justify-between gap-6 px-5 pt-6 sm:px-8">
             <div className="min-w-0">
               <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{siteConfig.author}</h1>
               <p className="atlas-muted mt-3 max-w-xl text-base leading-7 [word-break:keep-all]">

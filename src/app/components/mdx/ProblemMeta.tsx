@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { ExternalLink, Tag as TagIcon } from "lucide-react";
-import { problemAnchor } from "@/lib/problems";
+import { normalizeProblemTag, problemAnchor } from "@/lib/problems";
+import { formatProblemTag, problemTagHref } from "@/lib/problem-index";
 
 type Platform = "BOJ" | "AtCoder" | "Codeforces" | "LeetCode" | "Programmers";
 
@@ -22,9 +24,8 @@ interface ProblemMetaProps {
 
 
 export function ProblemMeta({ platform, id, title, tags, link }: ProblemMetaProps) {
-  const tagList = tags
-    ? tags.split(",").map((t) => t.trim()).filter(Boolean)
-    : [];
+  const tagList = [...new Set((tags ?? "").split(",").map(normalizeProblemTag).filter(Boolean))];
+  const tagClass = "rounded bg-muted px-2 text-xs font-medium text-muted-foreground";
   const style = PLATFORM_STYLES[platform] ?? { badge: "bg-zinc-600 text-white", label: platform };
 
   return (
@@ -60,14 +61,22 @@ export function ProblemMeta({ platform, id, title, tags, link }: ProblemMetaProp
       {tagList.length > 0 ? (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <TagIcon className="h-3.5 w-3.5 text-muted-foreground" />
-          {tagList.map((t) => (
-            <span
-              key={t}
-              className="rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"
-            >
-              {t}
-            </span>
-          ))}
+          {tagList.map((t) =>
+            // 제목이 없는 카드는 문제 모아보기에 실리지 않아 태그로 찾아갈 곳이 없을 수 있다.
+            title ? (
+              <Link
+                key={t}
+                href={problemTagHref(t)}
+                className={`${tagClass} inline-flex min-h-6 items-center no-underline underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
+              >
+                {formatProblemTag(t)}
+              </Link>
+            ) : (
+              <span key={t} className={`${tagClass} py-0.5`}>
+                {formatProblemTag(t)}
+              </span>
+            ),
+          )}
         </div>
       ) : null}
     </div>

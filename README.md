@@ -250,6 +250,16 @@ content/notes/Graph/Dijkstra.mdx
 → /notes/Graph/Dijkstra
 ```
 
+```yaml
+---
+title: "Dijkstra"
+description: "인접 그래프 위에서 Dijkstra"
+topics: ["dijkstra"]
+---
+```
+
+`topics`(문자열 배열)가 글의 알고리즘 태그와 겹치면 글에는 관련 노트, 노트에는 그 알고리즘을 쓴 글이 표시됩니다.
+
 ---
 
 ## 환경변수

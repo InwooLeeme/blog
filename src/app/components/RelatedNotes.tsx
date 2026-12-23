@@ -7,7 +7,7 @@ export default function RelatedNotes({ notes }: { notes: NoteItem[] }) {
 
     return (
         <section className="mt-12" aria-labelledby="related-notes-title">
-            <h2 id="related-notes-title" className="mb-2 text-sm font-bold tracking-tight"><Tr id="post.relatedNotes" /></h2>
+            <h2 id="related-notes-title" className="mb-4 text-lg font-bold tracking-tight"><Tr id="post.relatedNotes" /></h2>
             <ul className="divide-y border-y">
                 {notes.map((note) => (
                     <li key={note.slug.join("/")}>

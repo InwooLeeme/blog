@@ -194,7 +194,7 @@ test("getRelatedPosts: AtCoder 글에 같은 시리즈의 최신 글만 되풀�
 });
 
 test("getRelatedPosts: 플랫폼 이름이나 시리즈 소속만 겹치면 관련 글이 없다", () => {
-  for (const slug of ["boj_20251130", "atcoder_weekday_005", "aws_saa_day_001", "aws_saa_day_004"]) {
+  for (const slug of ["boj_20251221_1974", "atcoder_weekday_005", "aws_saa_day_001", "aws_saa_day_004"]) {
     assert.deepEqual(getRelatedPosts(slug), [], slug);
   }
 });

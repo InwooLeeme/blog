@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import fs from "node:fs";
 import type { PostItem } from "./posts.ts";
 import { ATLAS_HEIGHT, ATLAS_WIDTH, buildStarAtlas, hashUnit } from "./star-atlas.ts";
 
@@ -74,4 +75,9 @@ test("hashUnit: 0 이상 1 미만이고 결정적이다", () => {
     assert.ok(v >= 0 && v < 1);
     assert.equal(v, hashUnit(key));
   }
+});
+
+test("성도 CSS의 화면 비율이 SVG 좌표계와 같아 별이 잘리지 않는다", () => {
+  const css = fs.readFileSync(new URL("../app/styles/star-atlas.css", import.meta.url), "utf8");
+  assert.ok(css.includes(`aspect-ratio: ${ATLAS_WIDTH} / ${ATLAS_HEIGHT};`));
 });

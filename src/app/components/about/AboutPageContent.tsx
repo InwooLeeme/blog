@@ -112,7 +112,7 @@ export default function AboutPageContent() {
         />
 
         {/* solved.ac 프로필 카드 — 클릭 시 프로필로 이동, 티어 변동 시 자동 갱신.
-            첫 화면에 두면 외부 이미지가 LCP가 되어 대회 이력 바로 앞으로 옮겼다. */}
+            첫 화면에 두면 이 카드 이미지가 LCP가 되어 대회 이력 바로 앞으로 옮겼다. */}
         <Reveal>
           <div className="flex justify-center">
             <a
@@ -122,9 +122,9 @@ export default function AboutPageContent() {
               aria-label={t("about.solvedacAria")}
               className="block w-full max-w-lg transition-transform duration-300 hover:scale-[1.015]"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- 외부에서 동적으로 갱신되는 SVG 배지라 next/image 최적화 대상이 아님 */}
+              {/* eslint-disable-next-line @next/next/no-img-element -- 외부에서 갱신되는 SVG 배지를 라우트가 그대로 내려주므로 next/image 최적화 대상이 아님 */}
               <img
-                src={siteConfig.solvedacCardUrl}
+                src="/solvedac-card.svg"
                 alt={`${siteConfig.author} solved.ac profile card`}
                 width={626}
                 height={422}

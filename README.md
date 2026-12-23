@@ -114,8 +114,9 @@ npm run lint
 
 ### 성능 예산 (Lighthouse CI)
 
-PR과 `main`·`develop` 푸시마다 GitHub Actions의 `Lighthouse budget` 잡이 프로덕션 빌드를 띄우고
+PR과 `main`·`develop` 푸시마다 GitHub Actions의 `Lighthouse budget` 잡이 페이지별로 나뉘어 병렬로 프로덕션 빌드를 띄우고
 홈, 블로그 목록, 글 하나, 소개, 노트를 모바일 설정으로 3번씩 측정합니다(중앙값 기준, 설정은 `lighthouserc.json`).
+검사 페이지를 바꾸면 `.github/workflows/ci.yml`의 매트릭스도 같이 바꿉니다.
 
 | 항목 | 기준 | 넘으면 |
 | --- | --- | --- |
@@ -126,7 +127,7 @@ PR과 `main`·`develop` 푸시마다 GitHub Actions의 `Lighthouse budget` 잡�
 | 성능 점수, TBT | 80 이상, 400ms 이하 | 경고 |
 
 점수는 실행마다 흔들리므로 실패 기준은 크기처럼 흔들리지 않는 값 위주로 둡니다.
-측정 리포트는 실행 결과의 `lighthouse-reports` 아티팩트에서 받을 수 있습니다.
+측정 리포트는 실행 결과의 `lighthouse-reports-<페이지>` 아티팩트에서 받을 수 있습니다.
 로컬에서는 `npm run build` 후 `npm run lighthouse`로 같은 검사를 돌립니다.
 
 ### 본문 폰트 관리

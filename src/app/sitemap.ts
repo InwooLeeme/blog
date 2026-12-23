@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getAllPosts, getAllSeries, getAllTags } from "@/lib/posts";
 import { getNoteSlugs } from "@/lib/notes";
 import { siteConfig } from "@/lib/site";
+import { collectProblems } from "@/lib/problem-index";
 
 const base = siteConfig.url.replace(/\/$/, "");
 
@@ -12,7 +13,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/blog",
     "/blog/series",
-    "/problems",
     "/about",
     "/notes",
     "/playground",
@@ -22,6 +22,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${base}${path}`,
     lastModified: new Date(),
   }));
+
+  // 목록은 최신 글부터라 첫 문제의 날짜가 마지막으로 바뀐 날이다.
+  const newestProblem = collectProblems(posts)[0];
+  const problemRoute: MetadataRoute.Sitemap = [
+    { url: `${base}/problems`, ...(newestProblem && { lastModified: new Date(newestProblem.date) }) },
+  ];
 
   const postRoutes: MetadataRoute.Sitemap = posts.map((p) => ({
     url: `${base}/blog/${p.slug}`,
@@ -42,6 +48,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...staticRoutes,
+    ...problemRoute,
     ...postRoutes,
     ...seriesRoutes,
     ...tagRoutes,

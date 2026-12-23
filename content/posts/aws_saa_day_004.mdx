@@ -1,0 +1,299 @@
+---
+title: "AWS SAA Day 004: Route 53과 라우팅 정책"
+date: "2026-12-22"
+summary: "Udemy SAA 강의 섹션 10(Route 53)을 들었다. DNS 기초, 레코드와 TTL, CNAME과 Alias의 차이, 라우팅 정책 8가지를 정리했다. 정책 이름보다 문제가 무엇을 기준으로 보내라고 하는지를 먼저 보는 연습을 했다."
+tags: [AWS, SAA, Route53, DNS]
+series: "AWS SAA"
+kind: "article"
+draft: false
+---
+
+어제는 Udemy의 「Ultimate AWS Certified Solutions Architect Associate 2027」 강의에서 섹션 10(Route 53)을 들었다.
+
+강의 끝의 퀴즈는 7문항 중 2문항을 틀렸고, 복습 퀴즈 10문항에서도 2문항을 틀렸다. 틀린 문제는 대부분 **라우팅 정책을 고르는 문제**였다. 그래서 오늘 아침 정책을 섞은 재출제 퀴즈를 9문항 풀었고, 8문항을 맞혔다.
+
+라우팅 정책은 8가지나 되고 이름도 비슷해서, 이름을 외우기보다 **문제가 무엇을 기준으로 보내라고 하는지**를 먼저 보는 방식으로 정리했다. 비율인지, 속도인지, 위치인지를 먼저 찾으면 답이 거의 정해진다.
+
+## 1. 퀴즈에서 틀린 문제들
+
+| 출처 | 문제 상황 | 핵심 단서 | 정답 |
+| --- | --- | --- | --- |
+| 강의 2번 | Elastic Beanstalk 새 환경에 프로덕션 트래픽의 5%만 보내기 | 트래픽의 5%, 비율 | **Weighted** |
+| 강의 4번 | us-west-1과 eu-west-2 사용자의 응답 시간 최소화 | 응답 시간, 사용자 경험 | **Latency** |
+| 복습 1번 | Weighted 레코드의 가중치를 0으로 두면? | 가중치 0 | 레코드는 남고 그 레코드로 **트래픽만 가지 않음** |
+| 복습 10번 | VPC 안 프라이빗 EC2를 Health Check로 확인 | 프라이빗 리소스 | **CloudWatch 경보** 기반 Health Check |
+| 재출제 8번 | Latency 레코드마다 꼭 지정할 값 | Latency | 리소스가 있는 **AWS 리전** |
+
+강의 4번은 리전이 두 개 나와서 위치 기준인 Geolocation을 골랐다. 하지만 문제가 원한 것은 "응답 시간"이었다. Latency 정책은 사용자와 가장 **가까운** 리전이 아니라 지연 시간이 가장 **낮은** 리전으로 보낸다. 둘이 같을 때가 많지만 기준이 다르다.
+
+복습 10번은 Health Check가 엔드포인트에 직접 요청을 보낸다는 것만 기억하고 있어서 틀렸다. Route 53의 Health Checker는 **VPC 밖**(인터넷)에 있어서 프라이빗 IP에 닿지 못한다. 그래서 프라이빗 리소스는 CloudWatch 지표와 경보를 만들고, 그 경보를 Health Check로 확인한다.
+
+## 2. DNS 기초
+
+DNS(Domain Name System)는 사람이 읽기 쉬운 호스트 이름을 서버의 IP 주소로 바꿔 준다. 예를 들어 `www.google.com`을 `172.217.18.36` 같은 IP로 바꾼다.
+
+| 용어 | 뜻 | 예 |
+| --- | --- | --- |
+| Domain Registrar | 도메인을 등록하고 사는 곳 | Route 53, GoDaddy |
+| DNS Record | 도메인을 어디로 보낼지 적은 항목 | A, AAAA, CNAME, NS |
+| Zone File | 한 도메인의 DNS 레코드를 모아 둔 것 | |
+| Name Server | DNS 질의에 답하는 서버 | |
+| TLD | 도메인 맨 뒤 | .com, .kr |
+| SLD | TLD 바로 앞 | amazon.com |
+| Subdomain | SLD 앞에 붙은 이름 | www.example.com의 www |
+| FQDN | 끝까지 다 적은 전체 이름 | api.www.example.com. |
+
+브라우저가 주소를 찾는 순서는 이렇다.
+
+```txt
+브라우저: example.com 주소 요청
+ → Local DNS 서버 (회사나 통신사 쪽, 캐시에 있으면 바로 응답)
+ → Root DNS 서버: ".com은 이 TLD 서버에 물어봐"
+ → TLD DNS 서버: "example.com은 이 Name Server에 물어봐"
+ → SLD DNS 서버 (예: Route 53): "IP는 12.34.56.78"
+ → Local DNS 서버가 답을 TTL 동안 캐시하고 브라우저에 전달
+```
+
+## 3. Route 53과 레코드
+
+Route 53은 AWS의 관리형 DNS다. 고가용성·확장성을 갖춘 **권한 있는(authoritative)** DNS라서, 사용자가 DNS 레코드를 직접 수정할 수 있다. AWS 서비스 중 유일하게 **100% 가용성 SLA**를 제공한다.
+
+레코드 하나에는 도메인 이름, 레코드 유형, 값, 라우팅 정책, TTL이 들어간다. 시험에서 꼭 알아야 하는 레코드 유형은 네 가지다.
+
+| 유형 | 연결 | 비고 |
+| --- | --- | --- |
+| A | 호스트 이름 → IPv4 | |
+| AAAA | 호스트 이름 → IPv6 | |
+| CNAME | 호스트 이름 → 다른 호스트 이름 | 대상은 A나 AAAA 레코드가 있는 이름. **Zone Apex(example.com 같은 최상위 이름)에는 만들 수 없음** |
+| NS | 그 영역(Hosted Zone)의 Name Server | 트래픽이 어떻게 라우팅되는지를 정함 |
+
+### Hosted Zone
+
+Hosted Zone은 한 도메인과 그 하위 도메인으로 가는 트래픽을 어떻게 보낼지 정의한 레코드 모음이다.
+
+| 구분 | Public Hosted Zone | Private Hosted Zone |
+| --- | --- | --- |
+| 조회 범위 | 인터넷 어디서나 | 지정한 VPC 안에서만 |
+| 쓰는 경우 | 공개 도메인 | 내부 도메인 |
+
+### TTL
+
+클라이언트는 Route 53의 답을 TTL 동안 캐시하고, 그동안은 Route 53에 다시 묻지 않는다.
+
+```txt
+[1] 클라이언트 → Route 53 : "myapp.example.com의 IP는?"
+[2] Route 53 → 클라이언트 : "A 레코드 12.34.56.78, TTL 300초"
+[3] 클라이언트 : 이 답을 300초 동안 캐시
+[4] 클라이언트 → 웹 서버(12.34.56.78) : HTTP 요청
+
+TTL 300초 안 : [1][2]를 건너뛰고 캐시의 IP로 바로 [4]
+TTL 300초 뒤 : 캐시가 지워져 다시 [1]부터
+```
+
+| TTL | Route 53 트래픽·비용 | 레코드를 바꿨을 때 |
+| --- | --- | --- |
+| 길게 (예: 24시간) | 적음 | 오래된 값이 오래 남음 |
+| 짧게 (예: 60초) | 많음 | 빨리 반영됨 |
+
+Alias 레코드를 뺀 모든 레코드는 TTL을 지정해야 한다. 레코드를 바꿀 계획이 있으면 미리 TTL을 줄여 두고, 바꾼 뒤 다시 늘리는 방식이 좋다.
+
+## 4. CNAME vs Alias
+
+| 구분 | CNAME | Alias |
+| --- | --- | --- |
+| 대상 | 아무 호스트 이름 | **AWS 리소스만** |
+| Zone Apex (example.com) | 불가 | **가능** |
+| 레코드 유형 | CNAME | A 또는 AAAA |
+| 요금 | 질의마다 과금 | Alias 질의는 무료 |
+| TTL | 직접 지정 | 직접 정할 수 없음 (Route 53이 정함) |
+| 대상 IP가 바뀌면 | 대상 이름을 다시 조회 | 자동으로 따라감 |
+
+Alias는 Route 53에만 있는 DNS 확장 기능이다. 예를 들어 ALB의 IP는 계속 바뀌지만, Alias 레코드는 ALB를 가리키므로 IP가 바뀌어도 자동으로 따라간다.
+
+Alias가 가리킬 수 있는 대상은 ELB, CloudFront 배포, API Gateway, Elastic Beanstalk 환경, S3 웹사이트, VPC 인터페이스 엔드포인트, Global Accelerator, 같은 Hosted Zone의 Route 53 레코드다. **EC2의 DNS 이름은 Alias 대상이 될 수 없다.**
+
+| 문제에 나오는 말 | 고를 답 |
+| --- | --- |
+| example.com(루트 도메인)을 ALB로 연결 | Alias |
+| AWS 밖의 다른 도메인 이름으로 연결 | CNAME (루트 도메인이 아닐 때) |
+
+## 5. 라우팅 정책
+
+라우팅 정책은 Route 53이 **DNS 질의에 어떤 값을 답할지** 정하는 규칙이다. 로드 밸런서처럼 트래픽이 Route 53을 지나가는 것이 아니다. Route 53은 어디로 갈지 답만 하고, 실제 연결은 클라이언트가 한다.
+
+### 문제가 묻는 기준으로 고르기
+
+| 문제가 묻는 기준 | 정책 |
+| --- | --- |
+| 비율 (5%, 70:30) | Weighted |
+| 응답 속도 (지연 시간) | Latency |
+| 사용자 위치 (국가, 대륙) | Geolocation |
+| 사용자와 리소스 사이 거리 + bias | Geoproximity |
+| 클라이언트 IP 대역 (CIDR) | IP-based |
+| 장애 시 자동 전환 | Failover |
+| 정상인 값만 여러 개 응답 | Multi-Value |
+| 위 조건이 하나도 없음 | Simple |
+
+### 정책마다 레코드에 꼭 지정하는 값
+
+재출제 퀴즈에서 틀린 부분이라 따로 모았다.
+
+| 정책 | 레코드마다 지정하는 값 |
+| --- | --- |
+| Weighted | 가중치 |
+| Latency | 리소스가 있는 AWS 리전 |
+| Failover | Primary 또는 Secondary (Primary는 Health Check 필수) |
+| Geolocation | 대륙·국가·미국 주, 그리고 Default 레코드 |
+| Geoproximity | AWS 리전 또는 위도·경도, 선택으로 bias |
+| IP-based | CIDR 컬렉션의 위치 |
+
+### Simple
+
+리소스 하나로 보낸다. 한 레코드에 값을 여러 개 넣을 수 있고, 그러면 클라이언트가 그중 하나를 무작위로 고른다. Health Check는 연결할 수 없다.
+
+### Weighted
+
+가중치로 각 리소스에 가는 비율을 정한다.
+
+```txt
+레코드 하나로 가는 비율 = 그 레코드의 가중치 / 모든 레코드 가중치의 합
+
+예) A 70, B 20, C 10 (합 100) → A 70%, B 20%, C 10%
+예) A 1, B 3 (합 4)          → A 25%, B 75%
+```
+
+* 가중치 합이 100일 필요는 없다.
+* 가중치를 0으로 두면 그 레코드로는 트래픽을 보내지 않는다. 레코드가 지워지는 것은 아니다.
+* 모든 레코드의 가중치가 0이면 모든 레코드에 똑같이 나눠 보낸다.
+* 레코드들의 이름과 유형이 같아야 하고, Health Check를 연결할 수 있다.
+* 새 버전 배포 전에 일부 트래픽만 보내 시험하는 데 쓴다.
+
+### Latency
+
+사용자와 각 AWS 리전 사이의 지연 시간이 가장 낮은 리소스로 보낸다. 레코드마다 리소스가 있는 리전을 지정하고, Health Check를 연결하면 장애가 난 리전은 응답에서 빠진다.
+
+### Failover (Active-Passive)
+
+평소에는 Primary만 트래픽을 받고, Primary가 비정상이면 Secondary로 자동 전환한다. 레코드는 Primary 하나, Secondary 하나이고, Primary에는 Health Check 연결이 필수다.
+
+```txt
+Route 53 : Primary의 Health Check 확인
+  ├ 정상   → Primary(EC2 A)의 IP 응답
+  └ 비정상 → Secondary(EC2 B, 재해 복구용)의 IP 응답
+```
+
+### Geolocation
+
+사용자의 실제 위치(대륙, 국가, 미국의 주)를 기준으로 고른다. 속도는 보지 않는다. 여러 단위가 겹치면 가장 좁은 단위가 선택된다.
+
+위치가 맞는 레코드가 없으면 Default 레코드로 답한다. Default 레코드도 없으면 Route 53은 **응답하지 않으므로**, Default를 꼭 만들어 둔다.
+
+```txt
+한국 사용자   → 한국 레코드 있음 → 서울 리전 EC2
+독일 사용자   → 유럽 레코드 있음 → 프랑크푸르트 리전 EC2
+브라질 사용자 → 맞는 레코드 없음 → Default 레코드로 응답
+```
+
+웹사이트 현지화(국가별 언어 페이지), 콘텐츠 배포 제한(라이선스가 있는 국가에만 제공), 지역별 부하 분산에 쓴다.
+
+### Geoproximity
+
+사용자와 리소스 사이의 **지리적 거리**를 기준으로 보낸다. bias 값으로 각 리소스가 맡는 영역의 크기를 조절한다. 리소스는 AWS 리소스면 리전을, AWS 밖의 리소스면 위도·경도를 지정한다.
+
+```txt
+bias를 반영한 거리 = 실제 거리 × [1 - (bias / 100)]
+
+bias +50 → 실제 거리 × 0.5 → 더 가깝게 계산 → 그 리소스의 영역이 넓어짐
+bias -50 → 실제 거리 × 1.5 → 더 멀게 계산   → 그 리소스의 영역이 좁아짐
+```
+
+bias는 1에서 99(영역 확장), -1에서 -99(영역 축소) 사이로 정한다. 강의에서는 Traffic Flow를 써야 한다고 나오지만, 2024년 1월부터는 일반 레코드에서도 설정할 수 있다. 영역을 지도로 보여 주는 기능은 Traffic Flow에만 있다.
+
+| 구분 | Geolocation | Geoproximity |
+| --- | --- | --- |
+| 기준 | 사용자가 있는 국가·대륙 | 사용자와 리소스 사이의 거리 |
+| 조절 방법 | 위치별로 레코드 지정 | bias로 영역 크기 조절 |
+
+### IP-based
+
+클라이언트 IP 대역(CIDR)을 기준으로 보낸다. CIDR 목록(CIDR Collection)과 각 대역을 보낼 리소스를 직접 지정한다. 특정 통신사(ISP) 사용자를 특정 엔드포인트로 보내 성능을 높이거나 네트워크 비용을 줄일 때 쓴다.
+
+```txt
+CIDR Collection
+  location-1 : 203.0.113.0/24 → EC2 A
+  location-2 : 200.5.4.0/24   → EC2 B
+
+IP 203.0.113.56 사용자 → location-1 → EC2 A
+```
+
+기준이 "국가"면 Geolocation, "IP 대역"이면 IP-based다.
+
+### Multi-Value
+
+여러 리소스의 값을 한 번에 답한다. Health Check를 연결하면 정상인 리소스의 값만 답하고, 한 번에 최대 8개까지 답한다. 클라이언트가 받은 값 중 하나를 고르는 방식이라 ELB를 대신할 수는 없다.
+
+| 구분 | Simple (값 여러 개) | Multi-Value |
+| --- | --- | --- |
+| 여러 값 응답 | 가능 | 가능 |
+| Health Check | 불가 | 가능 |
+| 비정상 리소스 | 응답에 포함될 수 있음 | 응답에서 빠짐 |
+
+## 6. Health Check
+
+Health Check는 DNS 차원의 장애 전환을 자동으로 하기 위해 쓴다. 종류가 세 가지다.
+
+| 종류 | 확인하는 것 | 알아 둘 것 |
+| --- | --- | --- |
+| 엔드포인트 모니터링 | 공개 엔드포인트에 직접 요청 | 응답 코드가 2xx, 3xx면 정상. 보안 그룹에서 Route 53 Health Checker의 IP를 허용해야 함 |
+| Calculated Health Check | 다른 Health Check들의 결과 | 여러 Health Check를 OR, AND, NOT으로 묶음 |
+| CloudWatch 경보 모니터링 | CloudWatch 경보 상태 | Health Checker가 VPC 밖에 있어 **프라이빗 리소스는 이 방식**으로 확인 |
+
+## 7. Domain Registrar vs DNS Service
+
+도메인을 사는 곳과 DNS 레코드를 관리하는 곳은 달라도 된다.
+
+| 구분 | 하는 일 | 예 |
+| --- | --- | --- |
+| Domain Registrar | 도메인을 등록하고 매년 비용을 냄 | GoDaddy, Route 53(Amazon Registrar) |
+| DNS Service | 그 도메인의 DNS 레코드를 관리하고 질의에 답함 | Route 53 |
+
+다른 곳에서 산 도메인도 Route 53으로 관리할 수 있다.
+
+```txt
+1. GoDaddy에서 example.com 구매
+2. Route 53에 example.com의 Public Hosted Zone 생성 → Name Server 4개를 알려 줌
+3. GoDaddy 설정에서 NS 레코드를 Route 53의 Name Server로 변경
+4. 이후 example.com 질의는 Route 53이 응답
+```
+
+## 8. Hybrid DNS
+
+VPC와 온프레미스(회사 내부망)가 서로의 도메인 이름을 조회할 수 있게 하는 구성이다. VPC 안의 DNS 질의는 기본으로 **Route 53 Resolver**가 처리하고, 온프레미스와는 Direct Connect나 Site-to-Site VPN으로 연결돼 있어야 한다. 연결에는 **Resolver Endpoint**를 쓴다.
+
+| 방향 | Endpoint | 예 |
+| --- | --- | --- |
+| 온프레미스 → AWS | Inbound Endpoint | 온프레미스 서버가 Private Hosted Zone의 이름을 조회 |
+| AWS → 온프레미스 | Outbound Endpoint + Resolver Rule | EC2가 온프레미스 서버 이름을 조회. 어떤 도메인을 보낼지는 Resolver Rule(전달 규칙)로 정함 |
+
+방향은 요청이 VPC로 **들어오면 Inbound**, VPC에서 **나가면 Outbound**로 구분한다. Endpoint는 같은 리전의 VPC에 연결되고, 고가용성을 위해 AZ 2개 이상에 만든다. Resolver Rule은 AWS RAM으로 다른 계정과 공유할 수 있다.
+
+## 시험 포인트
+
+| 문제에 나오는 말 | 고를 답 |
+| --- | --- |
+| 루트 도메인(example.com)을 AWS 리소스로 연결 | Alias |
+| 트래픽의 일부(5%)만 새 버전으로 | Weighted |
+| 응답 시간 최소화, 사용자 경험 | Latency |
+| 장애 시 대기 리소스로 자동 전환, Active-Passive | Failover |
+| 국가별 콘텐츠, 현지화, 배포 제한 | Geolocation |
+| 특정 리전으로 트래픽을 더 보내거나 덜 보냄, bias | Geoproximity |
+| 클라이언트 IP 대역, 특정 ISP 사용자 | IP-based |
+| 정상인 값만 여러 개 응답 | Multi-Value |
+| 프라이빗 리소스의 Health Check | CloudWatch 경보 기반 Health Check |
+| 온프레미스에서 AWS 내부 도메인 조회 | Inbound Endpoint |
+| AWS에서 온프레미스 도메인 조회 | Outbound Endpoint + Resolver Rule |
+| 다른 곳에서 산 도메인을 Route 53으로 관리 | Public Hosted Zone 생성 후 Registrar의 NS 레코드 변경 |
+
+## 다음에 볼 것
+
+정책 8개를 기준 표 없이 설명해 보고, Health Check 세 종류가 각각 언제 쓰이는지 말해 본 뒤, 섹션 11(솔루션 아키텍처 토론)과 섹션 12(S3 기초)를 들을 차례다.

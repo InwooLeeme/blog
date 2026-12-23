@@ -34,7 +34,7 @@ export function getKindTags(posts: PostItem[], kind: KindFilter) {
     if (kind !== 'all' && (meta.kind ?? 'article') !== kind) continue;
     for (const tag of new Set(meta.tags ?? [])) counts.set(tag, (counts.get(tag) ?? 0) + 1);
   }
-  return [...counts].map(([tag, count]) => ({tag, count})).sort((a,b) => b.count-a.count || a.tag.localeCompare(b.tag));
+  return [...counts].map(([tag, count]) => ({tag, count})).sort((a,b) => b.count-a.count || a.tag.localeCompare(b.tag, 'ko'));
 }
 
 export const POST_PAGE_SIZE = 15;

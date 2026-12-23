@@ -126,6 +126,54 @@ export const projects: Project[] = [
     accent: "#0891b2",
   },
   {
+    name: "AI Portfolio Chatbot",
+    meta: "2026",
+    highlights: [
+      "RAG chatbot that introduces my portfolio conversationally (LangChain.js + Google Gemini)",
+      "Pre-embeds portfolio content as vectors and retrieves the relevant parts to generate answers",
+      "Retains context across follow-up questions; streams answers and shows the cited sources",
+      "Offers suggested questions for visitors unsure what to ask",
+      "Built as a first-party loader embeddable on other sites — a site-wide floating button opens it in a modal",
+      "Syncs with the parent page's dark/light theme in real time via postMessage, no reload required",
+    ],
+    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "LangChain.js", "Google Gemini"],
+    links: [
+      {
+        label: "GitHub",
+        href: "https://github.com/InwooLeeme/portfolio-chatbot",
+        type: "github",
+      },
+      {
+        label: "Page",
+        href: "https://portfolio-chatbot-six-theta.vercel.app",
+        type: "external",
+      },
+    ],
+    accent: "#7c3aed",
+  },
+  {
+    name: "Molecular Toxicity Prediction",
+    meta: "2026 · 6-person team project",
+    highlights: [
+      "Classifies molecular toxicity from structure and property data",
+      "Compared features and models (RF, ExtraTrees, XGBoost, LightGBM) and built the final notebooks",
+      "Split training and validation data by scaffold to prevent leakage",
+      "Reached F1 0.8483 with an RF + ExtraTrees ensemble",
+    ],
+    tech: ["Random Forest", "ExtraTrees", "XGBoost", "LightGBM"],
+    accent: "#0d9488",
+  },
+  {
+    name: "SKOJ — Online Judge for SKALA Trainees",
+    meta: "2026 · Co-developer & problem setter",
+    highlights: [
+      "Co-developed an online judge for SKALA trainees",
+      "Authored about 350 problems, covering statements, reference solutions, test data, and review",
+      "Automated problem generation and upload with an AI-assisted workflow, roughly doubling throughput",
+    ],
+    accent: "#d97706",
+  },
+  {
     name: "NASDAQ Stock Data Visualization",
     meta: "2024–2026 · Team project",
     highlights: [
@@ -186,32 +234,6 @@ export const projects: Project[] = [
       },
     ],
     accent: "#2563eb",
-  },
-  {
-    name: "AI Portfolio Chatbot",
-    meta: "2026",
-    highlights: [
-      "RAG chatbot that introduces my portfolio conversationally (LangChain.js + Google Gemini)",
-      "Pre-embeds portfolio content as vectors and retrieves the relevant parts to generate answers",
-      "Retains context across follow-up questions; streams answers and shows the cited sources",
-      "Offers suggested questions for visitors unsure what to ask",
-      "Built as a first-party loader embeddable on other sites — a site-wide floating button opens it in a modal",
-      "Syncs with the parent page's dark/light theme in real time via postMessage, no reload required",
-    ],
-    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "LangChain.js", "Google Gemini"],
-    links: [
-      {
-        label: "GitHub",
-        href: "https://github.com/InwooLeeme/portfolio-chatbot",
-        type: "github",
-      },
-      {
-        label: "Page",
-        href: "https://portfolio-chatbot-six-theta.vercel.app",
-        type: "external",
-      },
-    ],
-    accent: "#7c3aed",
   },
   {
     name: "Personal Algorithm & Dev Blog",

@@ -1,9 +1,9 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
-import rt from "reading-time"
 import { cache } from "react"
 import { getPostKind } from "./post-display.ts"
+import { estimateReadingMinutes } from "./reading-time.ts"
 
 export type CoverFit = "cover" | "contain"
 export type PostKind = "article" | "solve-log"
@@ -62,11 +62,9 @@ export const getPostBySlug = cache((slug: string) => {
   if (!fs.existsSync(fullPath)) return null
   const file = fs.readFileSync(fullPath, "utf8")
   const { content, data } = matter(file)
-  const stats = rt(content)
-  const minutes = Math.max(1, Math.round(stats.minutes))
   const post: LoadedPost = {
     slug: realSlug,
-    meta: { ...(data as PostMeta), readingTime: minutes },
+    meta: { ...(data as PostMeta), readingTime: estimateReadingMinutes(content) },
     content,
   }
   if (isProd) postCache.set(realSlug, post)

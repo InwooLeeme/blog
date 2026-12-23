@@ -32,3 +32,13 @@ test("stripRedundantLeadHeading preserves a meaningful first section", () => {
     content,
   );
 });
+
+test("stripRedundantLeadHeading removes a first heading that is the title followed by 풀이", () => {
+  assert.equal(
+    stripRedundantLeadHeading("## AtCoder Weekday Contest 001 풀이\n\n본문입니다.", {
+      title: "AtCoder Weekday Contest 001",
+      summary: "AWC 001의 5문제를 푼다.",
+    }),
+    "본문입니다.",
+  );
+});

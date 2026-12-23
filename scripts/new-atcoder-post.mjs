@@ -5,6 +5,7 @@ import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import fs from "node:fs";
 import path from "node:path";
+import { SUMMARY_TODO, officialSpelling } from "./post-draft.mjs";
 
 const rl = createInterface({ input: stdin, output: stdout });
 const ask = async (question, fallback = "") => {
@@ -55,7 +56,7 @@ function buildProblemBlock({ link, title, tags, lang, code, time }) {
 }
 
 async function main() {
-  const title = await ask("글 제목 (예: AtCoder Weekday Contest 077)");
+  const title = officialSpelling(await ask("글 제목 (예: AtCoder Weekday Contest 077)"));
   if (!title) {
     console.log("제목이 필요합니다. 종료합니다.");
     rl.close();
@@ -73,7 +74,7 @@ async function main() {
     return;
   }
 
-  const frontmatter = ["---", `title: "${title}"`, `date: "${date}"`, `summary: "${title} 풀이"`, "tags: [AtCoder]", 'kind: "solve-log"', `series: "${series}"`, "draft: true", 'cover: ""', "---"].join(
+  const frontmatter = ["---", `title: "${title}"`, `date: "${date}"`, `summary: "${SUMMARY_TODO}"`, "tags: [AtCoder]", 'kind: "solve-log"', `series: "${series}"`, "draft: true", 'cover: ""', "---"].join(
     "\n",
   );
 
@@ -87,7 +88,7 @@ async function main() {
   }
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, content, "utf8");
-  console.log(`\n생성됨: ${path.relative(process.cwd(), outPath)} (draft: true — 작성 끝나면 false로 바꾸세요)`);
+  console.log(`\n생성됨: ${path.relative(process.cwd(), outPath)} (draft: true — summary를 채운 뒤 발행하세요)`);
 }
 
 main();

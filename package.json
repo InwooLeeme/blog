@@ -28,7 +28,7 @@
     "clsx": "^2.1.1",
     "fuse.js": "^7.3.0",
     "gray-matter": "^4.0.3",
-    "katex": "^0.16.27",
+    "katex": "^0.19.1",
     "lucide-react": "^0.539.0",
     "next": "^16.4.6",
     "next-mdx-remote": "^6.0.0",
@@ -63,5 +63,11 @@
     "tailwindcss": "^4",
     "tw-animate-css": "^1.3.6",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.6"
+    },
+    "katex": "$katex"
   }
 }

@@ -103,7 +103,7 @@ export default async function PostPage({ params }: PageProps) {
   const { meta, content } = post;
   const { prev, next } = getAdjacentPosts(slug);
   const related = getRelatedPosts(slug, 3);
-  const relatedNotes = getRelatedNotes(slug, 3);
+  const relatedNotes = getRelatedNotes(slug, 4);
   const seriesNav = getSeriesNavigation(slug);
   const coverFit = getPostCoverFit(meta);
   const displayContent = stripRedundantLeadHeading(content, meta);

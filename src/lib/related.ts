@@ -10,7 +10,7 @@ import { extractBodyTags, extractProblems, type Problem } from "./problems.ts";
 import { toTopics } from "./topics.ts";
 
 /** 글의 주제와 겹치는 노트. 점수순이되, 앞의 노트가 이미 다룬 주제만 겹치는 노트는 뒤로 미룬다. */
-export function getRelatedNotes(slug: string, limit = 3): NoteItem[] {
+export function getRelatedNotes(slug: string, limit = 4): NoteItem[] {
   const notes = getNoteSlugs().map((noteSlug) => getNoteBySlug(noteSlug)!);
   return rankNotes(getAllPosts(), slug, notes, limit);
 }

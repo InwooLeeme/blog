@@ -48,7 +48,7 @@ test("다익스트라·펜윅 글과 노트가 서로 가리킨다", async () =>
 test("getRelatedNotes: graph처럼 넓은 주제만으로 그래프 노트를 늘어놓지 않는다", () => {
   assert.deepEqual(noteNames("cs_review_data_structures_20261101"), []);
   assert.deepEqual(noteNames("__does-not-exist__"), []);
-  for (const { slug } of getAllPosts()) assert.ok(getRelatedNotes(slug).length <= 3, slug);
+  for (const { slug } of getAllPosts()) assert.ok(getRelatedNotes(slug).length <= 4, slug);
 });
 
 test("getNoteUsages: 설명 글이 풀이보다 앞서고 카드에서 온 일치는 그 문제를 가리킨다", async () => {
@@ -185,4 +185,8 @@ test("rankUsagePosts: 아티클이 먼저이고 그 안에서는 최신순", () 
   assert.deepEqual(slugsOf(rankUsagePosts(posts, new Set(["a"]))), [
     "article-b", "article-a", "log-b", "log-a",
   ]);
+});
+
+test("관련 노트는 글이 쓴 HLD까지 빠뜨리지 않는다", () => {
+  assert.ok(noteNames("atcoder_weekday_074").includes("graph/HLD"));
 });

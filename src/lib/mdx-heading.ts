@@ -20,7 +20,7 @@ export function stripRedundantLeadHeading(
   if (!match) return content;
 
   const heading = normalizeHeadingText(match[1]);
-  const candidates = [meta.title, meta.summary]
+  const candidates = [meta.title, `${meta.title} 풀이`, meta.summary]
     .filter((value): value is string => Boolean(value))
     .map(normalizeHeadingText);
   if (!candidates.includes(heading)) return content;

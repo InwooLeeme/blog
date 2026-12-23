@@ -180,13 +180,13 @@ content/posts/atcoder_weekday_073.mdx
 | 명령 | 만드는 글 |
 |---|---|
 | `npm run new:saa` | AWS SAA 학습 기록 (`aws_saa_day_NNN.mdx`, 다음 회차 번호 자동) |
-| `npm run new:atcoder` | AtCoder 풀이 로그 |
+| `npm run new:atcoder` | AtCoder 풀이 로그 (`summary`를 채워야 `npm run publish`로 발행) |
 
 ### 2. Frontmatter 작성
 
 ```yaml
 ---
-title: "Atcoder Weekday Contest 073"
+title: "AtCoder Weekday Contest 073"
 date: "2026-05-21"
 summary: "이번 콘테스트 풀이 정리"
 tags: [AtCoder]

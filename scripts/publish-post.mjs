@@ -6,6 +6,7 @@ import { stdin, stdout } from "node:process";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { hasSummaryTodo } from "./post-draft.mjs";
 
 const POSTS_DIR = path.join(process.cwd(), "content", "posts");
 
@@ -50,6 +51,12 @@ async function main() {
   const target = drafts[pick - 1];
   if (!target) {
     console.log("잘못된 선택입니다. 종료합니다.");
+    rl.close();
+    return;
+  }
+
+  if (hasSummaryTodo(target.text)) {
+    console.log(`summary가 TODO 상태입니다. ${target.file}의 요약을 채운 뒤 다시 실행하세요.`);
     rl.close();
     return;
   }

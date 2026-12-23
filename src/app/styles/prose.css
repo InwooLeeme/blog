@@ -221,5 +221,6 @@
 .code-block[data-folded="true"] code > [data-line]:nth-child(n+13) { display: none; }
 #post-body a:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 #post-body :is(h2,h3,h4) a:focus-visible::before { opacity: 1; }
-#post-body .code-block pre { margin: 0; border-radius: 0; }
+/* 글과 노트 공통: 언어·복사 헤더와 코드를 한 상자로 붙인다 */
+:is(#post-body, #note-article) .code-block pre { margin: 0; border-radius: 0; }
 #post-body [data-rehype-pretty-code-title]::before { display: none; }

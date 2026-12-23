@@ -9,7 +9,7 @@ import { getPostKind } from "./post-display.ts";
  */
 
 export const ATLAS_WIDTH = 1200;
-export const ATLAS_HEIGHT = 420;
+export const ATLAS_HEIGHT = 320;
 
 const PAD_X = 48;
 const PAD_TOP = 40;

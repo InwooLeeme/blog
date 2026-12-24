@@ -24,7 +24,7 @@ export function buildSaaPost({ number, date, subtitle, studied, reviewed, tags }
     "---",
     `title: "AWS SAA Day ${day}: ${subtitle}"`,
     `date: "${date}"`,
-    'summary: "TODO: 오늘 공부한 범위와 헷갈렸던 개념을 2~3문장으로"',
+    'summary: "TODO: 배운 내용부터 한 문장으로. 예: IAM 정책과 버킷 정책의 판정 순서, 스토리지 클래스 구분"',
     `tags: [${tags.join(", ")}]`,
     `series: "${SAA_SERIES}"`,
     'kind: "article"',

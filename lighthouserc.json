@@ -12,6 +12,7 @@
       ],
       "numberOfRuns": 3,
       "settings": {
+        "throttlingMethod": "devtools",
         "chromeFlags": "--headless=new --no-sandbox"
       }
     },

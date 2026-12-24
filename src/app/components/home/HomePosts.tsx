@@ -28,7 +28,7 @@ export default function HomePosts({ posts }: { posts: PostItem[] }) {
       <Section id="featured-posts" title={<Tr id="landing.featured" />}>
         <ul className="mt-5 grid gap-5 sm:grid-cols-3">
           {getFeaturedPosts(posts, siteConfig.featuredSlugs).map((post) => (
-            <li key={post.slug}><PostCard post={post} sizes="(max-width: 640px) 100vw, 280px" /></li>
+            <li key={post.slug}><PostCard post={post} sizes="(max-width: 640px) 80px, 280px" compact /></li>
           ))}
         </ul>
       </Section>
@@ -44,7 +44,7 @@ export default function HomePosts({ posts }: { posts: PostItem[] }) {
         <ul className="post-masonry mt-5">
           {recent.map((post, index) => (
             <li key={post.slug} style={{ "--cover-height": COVER_HEIGHTS[index % COVER_HEIGHTS.length] } as CSSProperties}>
-              <PostCard post={post} sizes="(max-width: 640px) 100vw, 430px" compact />
+              <PostCard post={post} sizes="(max-width: 640px) 80px, 430px" compact />
             </li>
           ))}
         </ul>

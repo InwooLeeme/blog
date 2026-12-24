@@ -49,3 +49,14 @@ export function getEpisodeLabel(meta: PostMeta): string {
   label = label.replace(/^\[BOJ\]\s*/i, "").trim();
   return label || meta.title;
 }
+
+/** 시리즈 전체가 같은 그림을 쓰는 표지. 카드 목록에서는 글을 구분해 주지 못한다. */
+const SERIES_COVERS = new Set([
+  ...SHARED_PLACEHOLDER_COVERS,
+  "https://inwooleeme.github.io/assets/projects/LeetCode_Sharing.png",
+]);
+
+/** 그 글만의 표지가 있는지. 여러 글이 함께 쓰는 그림은 세지 않는다. */
+export function hasOwnCover(meta: Pick<PostMeta, "cover">): boolean {
+  return Boolean(meta.cover) && !SERIES_COVERS.has(meta.cover!);
+}

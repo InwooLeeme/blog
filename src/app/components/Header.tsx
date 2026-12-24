@@ -189,7 +189,8 @@ export default function Header({ title }: IHeader) {
 
   return (
     <SearchProvider>
-      <header className="sticky top-0 z-50">
+      {/* 헤더 안 요소에 포커스할 때 scroll-padding 때문에 본문이 따라 스크롤되지 않게 여백을 상쇄한다. */}
+      <header className="sticky top-0 z-50 **:-scroll-mt-(--scroll-offset)">
         {isPostDetailPath(pathname) && <ReadingProgressBar key={pathname} />}
         <div
           className={cn(
@@ -199,7 +200,7 @@ export default function Header({ title }: IHeader) {
               : "border-border/50 bg-background/80",
           )}
         >
-          <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6 lg:gap-5 lg:px-8">
+          <div className="mx-auto flex h-(--header-height) max-w-6xl items-center gap-3 px-4 sm:px-6 lg:gap-5 lg:px-8">
             <div className="flex min-w-0 flex-1 items-center">
               <Wordmark title={title} />
             </div>

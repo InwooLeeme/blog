@@ -43,7 +43,7 @@ function PostList({ id, title, posts, action }: { id: string; title: ReactNode; 
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-20 bg-background"
+      className="scroll-mt-6 bg-background"
     >
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex min-h-11 items-center justify-between gap-4 border-b pb-3">

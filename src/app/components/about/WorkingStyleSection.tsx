@@ -9,7 +9,7 @@ export default function WorkingStyleSection() {
   const t = useT();
   const { workingStyles } = useAboutData();
   return (
-    <section id="working-style" className="scroll-mt-24">
+    <section id="working-style" className="scroll-mt-10">
       <SectionHeading icon={<ListChecks className="h-5 w-5" />}>{t("about.workingStyle")}</SectionHeading>
       <div className="grid gap-3 md:grid-cols-3">
         {workingStyles.map((item) => (

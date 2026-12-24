@@ -27,7 +27,7 @@ function Category({ href, label, count }: { href: string; label: ReactNode; coun
 export default function HomeSidebar({ posts }: { posts: PostItem[] }) {
   const series = getAllSeries().sort((a, b) => b.count - a.count);
   return (
-    <aside className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:w-52 lg:shrink-0 lg:self-start">
+    <aside className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:-m-2 lg:max-h-[calc(100dvh-var(--header-height)-3rem)] lg:w-56 lg:shrink-0 lg:self-start lg:overflow-y-auto lg:p-2 lg:[scrollbar-width:thin]">
       <div className="flex items-center gap-4 lg:block">
         <Image src="/avatar.png" alt="" width={112} height={112} className="size-16 rounded-full ring-1 ring-border lg:size-28" />
         <div className="min-w-0">
@@ -43,7 +43,7 @@ export default function HomeSidebar({ posts }: { posts: PostItem[] }) {
       </ul>
       <nav aria-labelledby="home-categories" className="mt-5 lg:mt-8">
         <h2 id="home-categories" className="text-base font-semibold"><Tr id="landing.categories" /></h2>
-        <ul className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:mt-2 lg:block lg:overflow-visible lg:px-0">
+        <ul className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:mt-2 lg:block lg:overflow-visible lg:px-0">
           <Category href="/blog" label={<Tr id="landing.allPosts" />} count={posts.length} />
           {series.map((s) => (
             <Category key={s.series} href={`/blog/series/${encodeURIComponent(s.series)}`} label={s.series} count={s.count} />

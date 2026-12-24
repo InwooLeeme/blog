@@ -1,10 +1,13 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import type { PostItem } from "@/lib/posts";
 import { siteConfig } from "@/lib/site";
 import Tr from "../Tr";
 import PostCard from "./PostCard";
 import { getEditorialPosts, getFeaturedPosts } from "./editorial-posts";
+
+// 왼쪽 열이 늘 조금 먼저 끝나야 다음 카드가 빈틈없이 이어진다(home.css의 .post-masonry 참고).
+const COVER_HEIGHTS = [170, 255, 235, 205, 180, 225];
 
 function Section({ id, title, action, children }: { id: string; title: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
@@ -39,17 +42,9 @@ export default function HomePosts({ posts }: { posts: PostItem[] }) {
         }
       >
         <ul className="post-masonry mt-5">
-          {[0, 1].map((column) => (
-            <li key={column} className="post-masonry__column">
-              <ul>
-                {recent.map((post, index) =>
-                  index % 2 === column ? (
-                    <li key={post.slug} style={{ order: index }}>
-                      <PostCard post={post} sizes="(max-width: 640px) 100vw, 430px" compact />
-                    </li>
-                  ) : null,
-                )}
-              </ul>
+          {recent.map((post, index) => (
+            <li key={post.slug} style={{ "--cover-height": COVER_HEIGHTS[index % COVER_HEIGHTS.length] } as CSSProperties}>
+              <PostCard post={post} sizes="(max-width: 640px) 100vw, 430px" compact />
             </li>
           ))}
         </ul>

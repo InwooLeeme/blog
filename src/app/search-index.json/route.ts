@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAllPosts } from "@/lib/posts";
 import { getNoteSlugs, getNoteBySlug } from "@/lib/notes";
-import { toSearchItem } from "@/lib/search-index";
+import { toNoteSearchItem, toSearchItem } from "@/lib/search-index";
 
 export const dynamic = "force-static";
 
@@ -17,17 +17,7 @@ export function GET() {
     }),
   );
 
-  const noteItems = getNoteSlugs().map((slug) => {
-    const note = getNoteBySlug(slug);
-    return toSearchItem({
-      type: "note",
-      slug: slug.map(encodeURIComponent).join("/"),
-      title: note?.meta.title ?? slug[slug.length - 1],
-      summary: note?.meta.description ?? "",
-      tags: [],
-      content: note?.content,
-    });
-  });
+  const noteItems = getNoteSlugs().map((slug) => toNoteSearchItem(slug, getNoteBySlug(slug)));
 
   return NextResponse.json([...postItems, ...noteItems]);
 }

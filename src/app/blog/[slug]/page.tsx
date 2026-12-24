@@ -39,6 +39,9 @@ import { buildBlogPostingJsonLd, buildBreadcrumbJsonLd } from "@/lib/jsonLd";
 import { getPostCoverFit } from "@/lib/post-display";
 import NormalizedMdxH1 from "@/app/components/mdx/NormalizedMdxH1";
 import { stripRedundantLeadHeading } from "@/lib/mdx-heading";
+// 별 그림이 들어 있어 글 페이지에서만 받는다
+import "@/app/styles/toc.css";
+import "@/app/styles/post-stars.css";
 
 
 interface PageProps {

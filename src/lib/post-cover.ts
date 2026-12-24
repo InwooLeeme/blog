@@ -5,21 +5,16 @@ import { hashUnit } from "./star-atlas.ts";
 const WIDTH = 400;
 const HEIGHT = 210;
 
-const SERIES_HUES: Record<string, number> = {
-  "AtCoder Weekday Contest": 200,
-  "BOJ 풀이 로그": 165,
-  "LeetCode Day": 75,
-  "AWS SAA": 285,
-  "JUNGOL 풀이 로그": 350,
-};
+const SERIES_HUES = new Map([
+  ["AtCoder Weekday Contest", 200],
+  ["BOJ 풀이 로그", 165],
+  ["LeetCode Day", 75],
+  ["AWS SAA", 285],
+  ["JUNGOL 풀이 로그", 350],
+]);
 
 export function getCoverHue(meta: Pick<PostMeta, "series">): number {
-  return (meta.series && SERIES_HUES[meta.series]) || 225;
-}
-
-/** 엇갈린 배치에서 쓰는 표지 높이. 같은 글은 항상 같은 높이다. */
-export function getCoverHeight(slug: string): number {
-  return [180, 225, 275][Math.floor(hashUnit(`${slug}:height`) * 3)];
+  return SERIES_HUES.get(meta.series ?? "") ?? 225;
 }
 
 const round = (n: number) => Math.round(n * 10) / 10;

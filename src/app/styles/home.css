@@ -1,6 +1,10 @@
 /* 홈 배너 — 성도를 화면 폭 전체에 깔고 왼쪽에 제목을 얹는다 */
 .home-banner { position: relative; border-bottom: 1px solid var(--border); overflow: hidden; }
 .home-banner .atlas-sky { height: 19rem; aspect-ratio: auto; }
+/* 화면이 넓어도 별이 위아래로 잘리지 않게 폭을 제한하고 오른쪽에 붙인다 */
+@media (min-width: 71.25rem) {
+  .home-banner .atlas-sky { width: 71.25rem; margin-left: auto; mask-image: linear-gradient(90deg, transparent, #000 20%); }
+}
 .home-banner .atlas-tick { display: none; }
 .home-banner__veil {
   position: absolute;
@@ -8,26 +12,25 @@
   pointer-events: none;
   background: linear-gradient(90deg, var(--atlas-sky) 18%, color-mix(in oklab, var(--atlas-sky) 78%, transparent) 42%, transparent 66%);
 }
-@media (max-width: 40rem) {
+@media (width < 40rem) {
   .home-banner .atlas-sky { height: 17rem; }
   .home-banner .atlas-constellation-name { display: none; }
   .home-banner__veil { background: color-mix(in oklab, var(--atlas-sky) 84%, transparent); }
 }
 
 /* 좁은 화면의 최근 글은 표지를 왼쪽에 작게 둬 목록이 길어지지 않게 한다 */
-@media (max-width: 40rem) {
+@media (width < 40rem) {
   .post-card--compact { flex-direction: row; }
   .post-card--compact .post-cover { width: 6.5rem; flex-shrink: 0; aspect-ratio: auto; }
   .post-card--compact .post-cover__label { display: none; }
 }
 
-/* 최근 글 — 두 열을 따로 쌓아 카드 높이가 달라도 빈틈없이 엇갈린다. 좁은 화면은 발행 순서대로 한 줄로 편다. */
-.post-masonry { display: flex; flex-direction: column; gap: 1.25rem; }
-.post-masonry__column, .post-masonry__column > ul { display: contents; }
+/* 최근 글 — 홀수는 왼쪽, 짝수는 오른쪽에 따로 쌓아 엇갈린다. 목록 순서는 최신순 그대로라 키보드 이동도 화면과 같다. */
+.post-masonry { display: grid; gap: 1.25rem; }
 @media (min-width: 40rem) {
-  .post-masonry { flex-direction: row; }
-  .post-masonry__column { display: block; flex: 1; min-width: 0; }
-  .post-masonry__column > ul { display: flex; flex-direction: column; gap: 1.25rem; }
+  .post-masonry { display: flow-root; margin-bottom: -1.25rem; }
+  .post-masonry > li { float: right; clear: right; width: calc(50% - 0.625rem); margin-bottom: 1.25rem; }
+  .post-masonry > li:nth-child(odd) { float: left; clear: left; }
   .post-masonry .post-cover { aspect-ratio: 400 / var(--cover-height); }
   .post-masonry .post-card__summary { -webkit-line-clamp: 4; }
 }

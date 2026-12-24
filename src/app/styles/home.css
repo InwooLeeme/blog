@@ -23,6 +23,7 @@
   .post-card--compact { flex-direction: row; }
   .post-card--compact .post-cover { width: 5rem; flex-shrink: 0; aspect-ratio: auto; }
   .post-card--compact .post-cover__label { display: none; }
+  .post-card--compact .post-card__summary { -webkit-line-clamp: 1; }
 }
 
 /* 최근 글 — 홀수는 왼쪽, 짝수는 오른쪽에 따로 쌓아 엇갈린다. 목록 순서는 최신순 그대로라 키보드 이동도 화면과 같다. */
@@ -32,7 +33,6 @@
   .post-masonry > li { float: right; clear: right; width: calc(50% - 0.625rem); margin-bottom: 1.25rem; }
   .post-masonry > li:nth-child(odd) { float: left; clear: left; }
   .post-masonry .post-cover { aspect-ratio: 400 / var(--cover-height); }
-  .post-masonry .post-card__summary { -webkit-line-clamp: 4; }
 }
 
 /* 글 표지 */

@@ -6,6 +6,7 @@
 @import "./styles/prose.css";
 @import "./styles/components.css";
 @import "./styles/star-atlas.css";
+@import "./styles/home.css";
 
 
 @custom-variant dark (&:is(.dark *));

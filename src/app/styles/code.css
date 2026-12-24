@@ -69,6 +69,10 @@
         background: var(--code-bg);
         user-select: none;
     }
+    .code-block[data-numbered] [data-highlighted-line]:not(.diff)::before { background: color-mix(in oklab, var(--code-bg) 88%, rgb(127 127 127)); }
+    /* 변경 줄은 번호 대신 +/-를 보이되 번호는 이어서 센다 */
+    .code-block[data-numbered] .diff { padding-left: 2.75rem; }
+    .code-block[data-numbered] .diff::before { left: 1.25rem; counter-increment: line; }
 }
 
 /* 코드 타이틀 (figcaption) */
@@ -134,8 +138,7 @@ code[data-theme] span {
 /* 줄 하이라이트 */
 [data-highlighted-line] {
     background: rgba(127, 127, 127, 0.12);
-    border-left: 2px solid var(--accent-brand);
-    padding-left: calc(1rem - 2px);
+    box-shadow: inset 2px 0 0 var(--accent-brand);
 }
 
 /* 단어/구간 하이라이트 — outline + 배경색 */

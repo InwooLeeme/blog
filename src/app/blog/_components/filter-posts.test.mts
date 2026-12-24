@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterPosts } from './filter-posts.ts';
+import { filterPosts, parseBlogFilters, serializeBlogFilters } from './filter-posts.ts';
 const posts = [
   {slug:'old',meta:{title:'TCP 기초',date:'2026-01-01',tags:['CS','Network']}},
   {slug:'log',meta:{title:'BFS 풀이',date:'2026-10-28',tags:['CS'],kind:'solve-log' as const}},
@@ -53,4 +53,11 @@ test('개수가 같은 태그는 실행 환경 로케일과 무관하게 한글�
   const { getKindTags } = await import('./filter-posts.ts');
   const tied = [{slug:'tied',meta:{title:'태그',date:'2026-01-01',tags:['Next.js','자료구조','AWS','알고리즘']}}];
   assert.deepEqual(getKindTags(tied, 'all').map(t=>t.tag), ['알고리즘','자료구조','AWS','Next.js']);
+});
+
+test('주소의 필터는 읽고 다시 적어도 그대로이고 기본값은 적지 않는다', () => {
+  const search = 'q=%EB%8B%A4%EC%9D%B5+a&utm=1&tag=CS&kind=all&shown=30';
+  assert.deepEqual(parseBlogFilters(search), { q: '다익 a', tag: 'CS', kind: 'all', shown: '30' });
+  assert.equal(serializeBlogFilters(search, parseBlogFilters(search)), search);
+  assert.equal(serializeBlogFilters(search, parseBlogFilters('')), 'utm=1');
 });

@@ -27,7 +27,7 @@ export default function PostRow({
     <Link
       href={`/blog/${slug}`}
       // 한 줄 목록에서는 링크 자체가 터치 영역(44px)을 가져야 한다.
-      className={`scroll-mt-28 rounded-sm underline-offset-4 hover:underline ${compact ? "inline-flex min-h-11 items-center" : ""} ${postRowFocus}`}
+      className={`scroll-mt-14 rounded-sm underline-offset-4 hover:underline ${compact ? "inline-flex min-h-11 items-center" : ""} ${postRowFocus}`}
     >
       {meta.title}
     </Link>

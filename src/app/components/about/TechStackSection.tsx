@@ -16,7 +16,7 @@ export default function TechStackSection() {
   const { techLevelLabels } = useAboutData();
 
   return (
-    <section id="tech-stack" className="scroll-mt-24">
+    <section id="tech-stack" className="scroll-mt-10">
       <SectionHeading icon={<Code2 className="h-5 w-5" />}>{t("about.techStack")}</SectionHeading>
       <p className="mb-4 text-xs text-muted-foreground">
         <span className="font-semibold text-foreground">{techLevelLabels.main}</span>

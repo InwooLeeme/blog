@@ -98,7 +98,7 @@ function BlogView({ posts, q: query, tag, kind, shown, update }: BlogViewProps) 
       </section>
       <section aria-label={t('blog.pageTitle')}>
         <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 border-b pb-2 text-sm text-muted-foreground">
-          <p ref={resultStatus} tabIndex={-1} className="scroll-mt-28 focus-visible:outline-2 focus-visible:outline-ring" role="status" aria-live="polite" aria-atomic="true">{t('blog.resultCount',{n:results.length})}{tag ? ` · ${tag}` : ''} · {t('blog.latestFirst')}</p>
+          <p ref={resultStatus} tabIndex={-1} className="scroll-mt-14 focus-visible:outline-2 focus-visible:outline-ring" role="status" aria-live="polite" aria-atomic="true">{t('blog.resultCount',{n:results.length})}{tag ? ` · ${tag}` : ''} · {t('blog.latestFirst')}</p>
           {active && <button type="button" onClick={reset} className={`min-h-11 text-foreground underline underline-offset-4 ${focus}`}>{t('blog.reset')}</button>}
         </div>
         <ol ref={list} id="blog-results" className="divide-y border-b">

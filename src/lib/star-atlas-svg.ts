@@ -27,6 +27,17 @@ export function circlesPath(points: Array<{ x: number; y: number; r: number }>) 
     .join("");
 }
 
+const round = (n: number) => Math.round(n * 10) / 10;
+
+/** 글 본문의 밝은 별과 같은 모양. circlesPath와 같은 방향으로 그려야 한 path에 합쳐도 가운데가 비지 않는다. */
+export function starPath({ x, y, r }: { x: number; y: number; r: number }) {
+  return Array.from({ length: 16 }, (_, i) => {
+    const length = i % 2 ? r * 0.15 : i % 4 ? r * 0.48 : r;
+    const angle = (i * Math.PI) / 8;
+    return `${i ? "L" : "M"}${round(x - length * Math.sin(angle))} ${round(y - length * Math.cos(angle))}`;
+  }).join("") + "Z";
+}
+
 function formatDot(date: string) {
   return date.slice(0, 10).replaceAll("-", ".");
 }
@@ -53,7 +64,7 @@ export function renderStarAtlasSvg(atlas: StarAtlas): string {
 
   parts.push(
     `<svg viewBox="0 0 ${ATLAS_WIDTH} ${ATLAS_HEIGHT}" preserveAspectRatio="xMaxYMid slice" class="atlas-sky" aria-hidden="true" focusable="false">`,
-    `<defs><radialGradient id="atlas-glow"><stop offset="0" stop-color="var(--atlas-star)" style="stop-opacity:var(--atlas-glow)"/><stop offset="1" stop-color="var(--atlas-star)" stop-opacity="0"/></radialGradient></defs>`,
+    `<defs><radialGradient id="atlas-glow"><stop offset="0" stop-color="var(--atlas-accent)" style="stop-opacity:var(--atlas-glow)"/><stop offset="1" stop-color="var(--atlas-accent)" stop-opacity="0"/></radialGradient></defs>`,
   );
 
   // 좌표 격자와 달 눈금
@@ -110,10 +121,9 @@ export function renderStarAtlasSvg(atlas: StarAtlas): string {
 
   // 보이는 별 — 종류별로 path 하나씩
   parts.push(
-    ...bright.map((star) => `<circle cx="${star.x}" cy="${star.y}" r="16" fill="url(#atlas-glow)"/>`),
-    `<path class="atlas-star__spike" d="${bright.map((s) => `M${s.x - 9} ${s.y}h18M${s.x} ${s.y - 9}v18`).join("")}"/>`,
+    ...bright.map((star) => `<circle cx="${star.x}" cy="${star.y}" r="17" fill="url(#atlas-glow)"/>`),
     `<path class="atlas-star__core" d="${circlesPath(dim.map((s) => ({ ...s, r: 2.1 })))}"/>`,
-    `<path class="atlas-star__core atlas-star__core--bright" d="${circlesPath(bright.map((s) => ({ ...s, r: 3.2 })))}"/>`,
+    `<path class="atlas-star__core atlas-star__core--bright" d="${bright.map((s) => starPath({ ...s, r: 16 })).join("") + circlesPath(bright.map((s) => ({ ...s, r: 3.2 })))}"/>`,
   );
 
   // 링크·호버 강조·제목은 모든 별보다 위 층에 둬서, 떠오른 제목을 뒤쪽 별이 가리지 않게 한다.

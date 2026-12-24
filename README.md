@@ -188,7 +188,7 @@ content/posts/atcoder_weekday_073.mdx
 ---
 title: "AtCoder Weekday Contest 073"
 date: "2026-05-21"
-summary: "이번 콘테스트 풀이 정리"
+summary: "세그먼트 트리와 오프라인 쿼리, 정렬 5문제"
 tags: [AtCoder]
 draft: false        # true면 발행 제외
 cover: ""           # 비우면 OG 이미지 자동 사용
@@ -199,7 +199,7 @@ cover: ""           # 비우면 OG 이미지 자동 사용
 |---|---|---|
 | `title` | ✅ | 글 제목 |
 | `date` | ✅ | 발행일 (ISO 형식) |
-| `summary` |  | 카드/메타데이터에 사용 |
+| `summary` |  | 카드와 메타데이터에 사용. 카드에는 앞부분만 보이므로 배운 내용부터 씁니다 |
 | `tags` |  | 문자열 배열. 아래 태그 규칙 참고 |
 | `kind` |  | `article`(기본값) 또는 `solve-log`. 시리즈 소속과 별개로 아티클/풀이 로그 분류 |
 | `draft` |  | `true` 시 빌드에서 제외 |

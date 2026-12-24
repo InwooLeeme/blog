@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FileText, Rss, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { getAllSeries, type PostItem } from "@/lib/posts";
 import { siteConfig } from "@/lib/site";
 import Tr from "../Tr";
@@ -38,8 +38,6 @@ export default function HomeSidebar({ posts }: { posts: PostItem[] }) {
       <ul className="mt-3 flex flex-wrap gap-x-5 lg:mt-4 lg:block">
         <li><a href={siteConfig.githubUrl} target="_blank" rel="noreferrer" className={linkClass}><IconGithub width={16} height={16} />GitHub</a></li>
         <li><a href={siteConfig.solvedacUrl} target="_blank" rel="noreferrer" className={linkClass}><Trophy className="size-4" aria-hidden />solved.ac</a></li>
-        <li><Link href="/about#resume" className={linkClass}><FileText className="size-4" aria-hidden /><Tr id="about.resume" /></Link></li>
-        <li><a href="/feed.xml" className={linkClass}><Rss className="size-4" aria-hidden />RSS</a></li>
       </ul>
       <nav aria-labelledby="home-categories" className="mt-5 lg:mt-8">
         <h2 id="home-categories" className="text-base font-semibold"><Tr id="landing.categories" /></h2>

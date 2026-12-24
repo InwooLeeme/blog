@@ -6,11 +6,10 @@ const requiredKeys = [
   "nav.profile",
   "nav.notes",
   "nav.playground",
-  "landing.blogCta",
-  "landing.notesCta",
-  "landing.scrollCue",
-  "landing.recentEyebrow",
-  "landing.recentIntro",
+  "landing.featured",
+  "landing.recent",
+  "landing.categories",
+  "landing.allPosts",
   "series.label",
 ] as const;
 

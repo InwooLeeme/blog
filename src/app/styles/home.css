@@ -1,0 +1,51 @@
+/* 홈 배너 — 성도를 화면 폭 전체에 깔고 왼쪽에 제목을 얹는다 */
+.home-banner { position: relative; border-bottom: 1px solid var(--border); overflow: hidden; }
+.home-banner .atlas-sky { height: 19rem; aspect-ratio: auto; }
+.home-banner .atlas-tick { display: none; }
+.home-banner__veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--atlas-sky) 18%, color-mix(in oklab, var(--atlas-sky) 78%, transparent) 42%, transparent 66%);
+}
+@media (max-width: 40rem) {
+  .home-banner .atlas-sky { height: 17rem; }
+  .home-banner .atlas-constellation-name { display: none; }
+  .home-banner__veil { background: color-mix(in oklab, var(--atlas-sky) 84%, transparent); }
+}
+
+/* 좁은 화면의 최근 글은 표지를 왼쪽에 작게 둬 목록이 길어지지 않게 한다 */
+@media (max-width: 40rem) {
+  .post-card--compact { flex-direction: row; }
+  .post-card--compact .post-cover { width: 6.5rem; flex-shrink: 0; aspect-ratio: auto; }
+  .post-card--compact .post-cover__label { display: none; }
+}
+
+/* 글 표지 */
+.post-cover {
+  --cover-sky: oklch(0.93 0.035 var(--cover-hue));
+  --cover-edge: oklch(0.86 0.06 var(--cover-hue));
+  --cover-ink: oklch(0.33 0.07 var(--cover-hue));
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 400 / 210;
+  background: radial-gradient(110% 120% at 85% 100%, var(--cover-edge), transparent 65%), var(--cover-sky);
+}
+.dark .post-cover {
+  --cover-sky: oklch(0.155 0.025 var(--cover-hue));
+  --cover-edge: oklch(0.34 0.075 var(--cover-hue));
+  --cover-ink: oklch(0.94 0.03 var(--cover-hue));
+}
+.post-cover svg { display: block; width: 100%; height: 100%; }
+.cover-dust { fill: var(--cover-ink); opacity: 0.35; }
+.cover-line { fill: none; stroke: var(--cover-ink); stroke-width: 1; opacity: 0.4; }
+.cover-star { fill: var(--cover-ink); }
+.cover-glow { fill: var(--cover-ink); opacity: 0.13; filter: blur(7px); }
+.post-cover__label {
+  position: absolute;
+  left: 0.875rem;
+  bottom: 0.625rem;
+  color: var(--cover-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}

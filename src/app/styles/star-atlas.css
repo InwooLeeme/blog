@@ -58,8 +58,7 @@
 
 .atlas-star__hit { fill: transparent; }
 .atlas-star__core { fill: var(--atlas-star); opacity: 0.72; }
-.atlas-star__core--bright,
-.atlas-legend .atlas-star__core { opacity: 1; }
+.atlas-star__core--bright { opacity: 1; }
 .atlas-star:hover .atlas-star__hit { fill: var(--atlas-accent); fill-opacity: 0.22; }
 
 .atlas-label {
@@ -86,7 +85,6 @@
   opacity: 0;
   animation: atlas-pulse 3.2s ease-out 2s infinite;
 }
-.atlas-latest-link { color: var(--atlas-ink); }
 
 /* SVG 투명도 애니메이션은 매 프레임 다시 그려야 해서, 첫 화면을 그리는 동안에는 쉬고
    2초 뒤부터 시작한다(지연은 별마다 style로 준다). */

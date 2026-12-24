@@ -255,10 +255,12 @@ content/notes/Graph/Dijkstra.mdx
 title: "Dijkstra"
 description: "인접 그래프 위에서 Dijkstra"
 topics: ["dijkstra"]
+aliases: ["다익스트라", "최단 경로"]
 ---
 ```
 
 `topics`(문자열 배열)가 글의 알고리즘 태그와 겹치면 글에는 관련 노트, 노트에는 그 알고리즘을 쓴 글이 표시됩니다.
+`aliases`(선택, 문자열 배열)에는 한글 이름이나 흔히 부르는 다른 이름을 적습니다. 검색(`Cmd+K`)은 `topics`와 `aliases`, 코드에 선언한 함수·타입 이름으로 노트를 찾습니다.
 
 ---
 

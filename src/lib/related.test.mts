@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assertNoteTopics, getNoteBySlug, getNoteSlugs, type NoteItem } from "./notes.ts";
+import { assertNoteLists, getNoteBySlug, getNoteSlugs, type NoteItem } from "./notes.ts";
 import {
   getAllPosts,
   getPostTopics,
@@ -114,12 +114,12 @@ test("Object 기본 속성과 같은 태그도 그대로 둔다", () => {
   }
 });
 
-test("assertNoteTopics: 문자열 배열이 아니면 노트 파일 이름을 알려 준다", () => {
+test("assertNoteLists: 문자열 배열이 아니면 노트 파일 이름을 알려 준다", () => {
   for (const topics of ["dijkstra", 3, null, [1], ["a", null], {}]) {
-    assert.throws(() => assertNoteTopics({ topics }, "graph/Broken.mdx"), /graph\/Broken\.mdx/);
+    assert.throws(() => assertNoteLists({ topics }, "graph/Broken.mdx"), /graph\/Broken\.mdx/);
   }
-  assertNoteTopics({}, "a.mdx");
-  assertNoteTopics({ topics: [] }, "a.mdx");
+  assertNoteLists({}, "a.mdx");
+  assertNoteLists({ topics: [] }, "a.mdx");
 });
 
 test("rankRelatedPosts: 흔한 주제 둘보다 드문 주제 하나가 앞선다", () => {

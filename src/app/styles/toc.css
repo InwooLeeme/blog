@@ -6,25 +6,19 @@
     list-style: none;
 }
 
-.js-toc .toc-list {
-    border-left: 1.5px solid var(--border);
-}
-
-.js-toc .toc-list .toc-list {
-    margin-left: 0.85rem;
-}
-
 .js-toc a {
     display: block;
-    margin-left: -1.5px;
-    padding: 0.3rem 0.5rem 0.3rem 0.85rem;
-    border-left: 1.5px solid transparent;
+    padding: 0.55rem 0.5rem 0.55rem 2.15rem;
     font-size: 0.8125rem;
     line-height: 1.4;
     color: var(--muted-foreground);
     text-decoration: none;
-    transition: color 0.15s ease, border-color 0.15s ease;
+    transition: color 0.15s ease;
 }
+
+.js-toc .toc-list .toc-list a { padding-left: 2.9rem; }
+.js-toc .toc-list .toc-list a::after { width: 4px; height: 4px; }
+.js-toc .toc-list .toc-list a.is-active-link::after { width: 16px; height: 16px; }
 
 .js-toc a:hover {
     color: var(--foreground);
@@ -32,10 +26,8 @@
 
 .js-toc a.is-active-link {
     color: var(--accent-brand);
-    border-left-color: var(--accent-brand);
     font-weight: 600;
 }
 
 .js-toc .is-collapsed { display: none; }
 .js-toc a:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
-.js-toc a { padding-block: 0.55rem; }

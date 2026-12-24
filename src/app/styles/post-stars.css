@@ -1,0 +1,99 @@
+/* 글 본문과 목차의 별 표시 — 홈 성도(star-atlas.css)와 같은 별, 별자리 선, 조준 표시를 쓴다.
+   그림은 전부 mask라서 색은 라이트·다크 변수로만 바뀐다. */
+:root {
+  --star-spike: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='4.6'/%3E%3Cpath d='M12 0V24M0 12H24' stroke='%23000' stroke-width='1.5' stroke-opacity='.75'/%3E%3C/svg%3E");
+  --star-target: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='3.6'/%3E%3Cg fill='none' stroke='%23000' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='7.6'/%3E%3Cpath d='M12 0V4.4M12 19.6V24M0 12H4.4M19.6 12H24'/%3E%3C/g%3E%3C/svg%3E");
+  --star-constellation: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 20'%3E%3Cpath d='M10 10L66 5L118 15L172 7L214 12' fill='none' stroke='%23000' stroke-opacity='.45'/%3E%3Ccircle cx='10' cy='10' r='3.8'/%3E%3Cpath d='M10 0V20M0 10H20' stroke='%23000' stroke-width='1.2' stroke-opacity='.75'/%3E%3Ccircle cx='66' cy='5' r='2.4'/%3E%3Ccircle cx='118' cy='15' r='1.8'/%3E%3Ccircle cx='172' cy='7' r='2.6'/%3E%3Ccircle cx='214' cy='12' r='1.6'/%3E%3C/svg%3E");
+  --toc-line-odd: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 40' preserveAspectRatio='none'%3E%3Cpath d='M8 0L4 20L8 40' fill='none' stroke='%23000' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --toc-line-even: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 40' preserveAspectRatio='none'%3E%3Cpath d='M8 0L12 20L8 40' fill='none' stroke='%23000' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --post-strong: color-mix(in oklab, var(--accent-brand) 82%, var(--foreground));
+  --post-sky: oklch(0.955 0.016 235);
+  --post-dust: oklch(0.45 0.05 235 / 0.35);
+  --toc-line: oklch(0.4 0.03 262 / 0.45);
+  --toc-star: oklch(0.45 0.02 262);
+}
+.dark {
+  --post-strong: color-mix(in oklab, var(--accent-brand) 55%, var(--foreground));
+  --post-sky: oklch(0.2 0.028 250);
+  --post-dust: oklch(0.92 0.02 250 / 0.5);
+  --toc-line: oklch(0.7 0.05 255 / 0.45);
+  --toc-star: oklch(0.85 0.012 262);
+}
+
+#post-body h2:not(:where(.not-prose *))::after {
+  content: "";
+  display: block;
+  width: 13.75rem;
+  max-width: 100%;
+  height: 1.25rem;
+  margin-top: 0.5rem;
+  background: var(--accent-brand);
+  mask: var(--star-constellation) left center / 13.75rem 1.25rem no-repeat;
+}
+#post-body h3:not(:where(.not-prose *)) { position: relative; padding-left: 1.35em; }
+#post-body h3:not(:where(.not-prose *))::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.255em;
+  width: 0.95em;
+  height: 0.95em;
+  background: var(--accent-brand);
+  mask: var(--star-spike) center / contain no-repeat;
+}
+
+#post-body strong { color: var(--post-strong); }
+#post-body :is(h2, h3, h4, th) strong { color: inherit; }
+#post-body ul > li::before { background: var(--accent-brand); }
+.dark #post-body ul > li::before { box-shadow: 0 0 6px 1px color-mix(in oklab, var(--accent-brand) 55%, transparent); }
+
+#post-body blockquote {
+  margin-block: 2em;
+  padding: 1.1rem 2.75rem 1.1rem 1.5rem;
+  border-left: 4px solid var(--accent-brand);
+  border-radius: 0 6px 6px 0;
+  color: var(--foreground);
+  background:
+    radial-gradient(circle at right 1.1rem top 1.2rem, var(--post-dust) 0 1.4px, transparent 2px),
+    radial-gradient(circle at right 2rem bottom 1.6rem, var(--post-dust) 0 1px, transparent 1.6px),
+    radial-gradient(circle at right 0.6rem bottom 0.8rem, var(--post-dust) 0 1px, transparent 1.6px),
+    radial-gradient(circle at right 1.9rem top 2.4rem, var(--post-dust) 0 0.8px, transparent 1.4px),
+    var(--post-sky);
+}
+#post-body blockquote ul { margin-block: 0.5em 0; }
+#post-body blockquote li { margin-block: 0.2em; }
+
+/* 목차 — 절마다 별 하나, 읽는 절은 홈의 최신 글과 같은 조준 표시 */
+.toc-link { position: relative; --star-x: 10px; }
+li:nth-child(even) > .toc-link { --star-x: 18px; }
+.toc-link::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 6px;
+  width: 16px;
+  background: var(--toc-line);
+  mask: var(--toc-line-odd) 0 0 / 100% 100% no-repeat;
+}
+li:nth-child(even) > .toc-link::before { mask-image: var(--toc-line-even); }
+/* 별자리는 첫 별에서 시작해 마지막 별에서 끝난다 */
+:is(.js-toc > .toc-list, .toc-stars) > li:first-child > .toc-link::before { clip-path: inset(50% 0 0 0); }
+:is(.js-toc > .toc-list, .toc-stars) > li:last-child:not(:has(.toc-list:not(.is-collapsed))) > .toc-link::before { clip-path: inset(0 0 50% 0); }
+.toc-link::after {
+  content: "";
+  position: absolute;
+  left: var(--star-x);
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--toc-star);
+  translate: -50% -50%;
+}
+.toc-link.is-active-link::after {
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  background: var(--accent-brand);
+  mask: var(--star-target) center / contain no-repeat;
+}

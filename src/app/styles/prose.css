@@ -204,16 +204,16 @@
 #post-body .katex-display:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* Article reading layout; keep notebook typography unchanged. */
-#post-body { font-size: 1.0625rem; line-height: 1.85; max-width: none; }
+#post-body { font-size: 1.0625rem; line-height: 1.8; letter-spacing: -0.004em; max-width: none; }
 @media (min-width: 768px) { #post-body { font-size: 1.125rem; } }
 #post-body p { margin-block: 1.35em; }
 /* 긴 문제 주소가 모바일 화면 밖으로 나가지 않게 한다 */
 #post-body a { overflow-wrap: anywhere; }
 #post-body > p:first-of-type { font-size: 1em; }
 #post-body :is(h2,h3,h4) { line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
-#post-body h2 { margin-top: 2.4em; margin-bottom: 0.8em; padding-bottom: 0; border: 0; font-size: 1.5em; font-weight: 700; }
-#post-body h3 { margin-top: 2.2em; margin-bottom: 0.7em; font-size: 1.28em; font-weight: 700; }
-#post-body h2 + h3 { margin-top: 1em; }
+#post-body h2 { margin-top: 2.2em; margin-bottom: 0.7em; padding-bottom: 0; border: 0; font-size: 1.75em; line-height: 1.4; font-weight: 700; }
+#post-body h3 { margin-top: 2em; margin-bottom: 0.6em; font-size: 1.35em; font-weight: 700; }
+#post-body h2 + h3 { margin-top: 0.9em; }
 #post-body h4 { margin-top: 1.6em; margin-bottom: 0.5em; font-size: 1.05em; font-weight: 600; }
 #post-body :is(h2,h3,h4) + p { margin-top: 0; }
 #post-body table { margin-block: 0; min-width: 0; width: 100%; }

@@ -283,6 +283,11 @@ test("코드 식별자 일치는 다른 모든 일치보다 뒤에 놓고 단어
   assert.deepEqual(search("imum").map((r) => r.item.slug), ["scattered"]);
 });
 
+test("별칭이 검색어와 똑같은 노트가 일부만 겹치는 노트보다 먼저 나온다", () => {
+  const notes = searchReal("세그먼트 트리").filter((r) => r.item.type === "note");
+  assert.equal(notes[0].item.slug, "DataStructure/Seg");
+});
+
 test("모든 노트에 aliases가 있다", () => {
   for (const slug of getNoteSlugs()) {
     assert.ok(getNoteBySlug(slug)?.meta.aliases?.length, slug.join("/"));

@@ -136,6 +136,10 @@ function createLiteralMatcher(query: string) {
       return { score: 10, match: problemMatch(best, phrase(best.title)) };
     }
 
+    // 글의 순서는 그대로 두고, 별칭이 검색어와 똑같은 노트만 앞세운다.
+    if (entry.item.type === "note" && tags.some((tag) => squash(tag.lower) === exact)) {
+      return { score: 9.5 };
+    }
     if (tags.some(has)) return { score: 9 };
     const tagged = problems.find((problem) => problem.tags.some(has));
     if (tagged) return { score: 9, match: problemMatch(tagged, null) };

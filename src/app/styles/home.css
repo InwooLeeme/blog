@@ -21,6 +21,17 @@
   .post-card--compact .post-cover__label { display: none; }
 }
 
+/* 최근 글 — 두 열을 따로 쌓아 카드 높이가 달라도 빈틈없이 엇갈린다. 좁은 화면은 발행 순서대로 한 줄로 편다. */
+.post-masonry { display: flex; flex-direction: column; gap: 1.25rem; }
+.post-masonry__column, .post-masonry__column > ul { display: contents; }
+@media (min-width: 40rem) {
+  .post-masonry { flex-direction: row; }
+  .post-masonry__column { display: block; flex: 1; min-width: 0; }
+  .post-masonry__column > ul { display: flex; flex-direction: column; gap: 1.25rem; }
+  .post-masonry .post-cover { aspect-ratio: 400 / var(--cover-height); }
+  .post-masonry .post-card__summary { -webkit-line-clamp: 4; }
+}
+
 /* 글 표지 */
 .post-cover {
   --cover-sky: oklch(0.93 0.035 var(--cover-hue));

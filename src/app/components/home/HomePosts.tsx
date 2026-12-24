@@ -19,6 +19,7 @@ function Section({ id, title, action, children }: { id: string; title: ReactNode
 }
 
 export default function HomePosts({ posts }: { posts: PostItem[] }) {
+  const recent = getEditorialPosts(posts, siteConfig.featuredSlugs);
   return (
     <div className="min-w-0 flex-1 space-y-12">
       <Section id="featured-posts" title={<Tr id="landing.featured" />}>
@@ -37,9 +38,19 @@ export default function HomePosts({ posts }: { posts: PostItem[] }) {
           </Link>
         }
       >
-        <ul className="mt-5 grid gap-5 sm:grid-cols-2">
-          {getEditorialPosts(posts, siteConfig.featuredSlugs).map((post) => (
-            <li key={post.slug}><PostCard post={post} sizes="(max-width: 640px) 100vw, 430px" compact /></li>
+        <ul className="post-masonry mt-5">
+          {[0, 1].map((column) => (
+            <li key={column} className="post-masonry__column">
+              <ul>
+                {recent.map((post, index) =>
+                  index % 2 === column ? (
+                    <li key={post.slug} style={{ order: index }}>
+                      <PostCard post={post} sizes="(max-width: 640px) 100vw, 430px" compact />
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            </li>
           ))}
         </ul>
       </Section>

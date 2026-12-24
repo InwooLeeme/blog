@@ -4,6 +4,74 @@
    것도 있어 파일 전체를 같은 규칙으로 둬서 추후 추가될 규칙도 따로 신경 쓸 필요가
    없게 한다. */
 
+:root {
+    --code-bg: oklch(0.985 0.006 240);
+    --code-head: oklch(0.955 0.012 238);
+    --code-border: oklch(0.87 0.018 238);
+    --code-star: var(--accent-brand);
+}
+.dark {
+    --code-bg: oklch(0.185 0.022 255);
+    --code-head: oklch(0.225 0.028 253);
+    --code-border: oklch(0.34 0.035 250);
+}
+
+/* 코드 상자 — 머리줄과 코드가 한 상자로 보이게 색과 모서리를 맞춘다 */
+.code-block__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.75rem;
+    min-height: 2.75rem;
+    padding-inline: 1rem 0.5rem;
+    border: 1px solid var(--code-border);
+    border-bottom: 0;
+    border-radius: var(--code-radius) var(--code-radius) 0 0;
+    background: var(--code-head);
+    font-size: 0.8125rem;
+}
+.code-block__lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-right: auto;
+    font-family: var(--font-mono);
+    color: var(--muted-foreground);
+}
+.code-block__lang::before {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--code-star);
+    box-shadow: 0 0 8px 2px color-mix(in oklab, var(--code-star) 55%, transparent);
+}
+.code-block .code-preview-label { background: var(--code-bg); border-color: var(--code-border); }
+.prose .code-block pre { border-radius: 0 0 var(--code-radius) var(--code-radius); }
+
+/* 노트의 코드는 길고 복사해서 쓰므로, 스크롤해도 복사 버튼이 남는다 */
+#note-article .code-block__head { position: sticky; top: var(--header-height); z-index: 1; }
+
+/* 줄 번호 — 좁은 화면에서는 코드 폭을 지키려고 숨긴다 */
+@media (min-width: 640px) {
+    .prose .code-block[data-numbered] pre { padding-left: 0; }
+    .code-block[data-numbered] code { counter-reset: line; }
+    .code-block[data-numbered] [data-line]:not(.diff)::before {
+        counter-increment: line;
+        content: counter(line);
+        position: sticky;
+        left: 0;
+        display: inline-block;
+        width: 2.75rem;
+        padding-right: 1rem;
+        text-align: right;
+        color: var(--muted-foreground);
+        background: var(--code-bg);
+        opacity: 0.75;
+        user-select: none;
+    }
+}
+
 /* 코드 타이틀 (figcaption) */
 [data-rehype-pretty-code-title] {
     @apply block text-xs font-medium px-3 py-2 border rounded-t-lg bg-muted text-foreground;
@@ -17,12 +85,9 @@
 /* pre 박스 — shiki 듀얼 테마 배경은 모드별 자동 적용 */
 .prose pre {
     border-radius: var(--code-radius);
-    border: 1px solid var(--border);
-    background-color: var(--shiki-light-bg);
+    border: 1px solid var(--code-border);
+    background-color: var(--code-bg);
     overflow-x: auto;
-}
-.dark .prose pre {
-    background-color: var(--shiki-dark-bg);
 }
 
 .prose pre code {
@@ -48,12 +113,10 @@
 code[data-theme],
 code[data-theme] span {
     color: var(--shiki-light);
-    background-color: var(--shiki-light-bg);
 }
 .dark code[data-theme],
 .dark code[data-theme] span {
     color: var(--shiki-dark);
-    background-color: var(--shiki-dark-bg);
 }
 
 /* 본문 속 코드 — shiki 배경은 페이지 배경과 거의 같은 색이라 상자가 보이지 않는다 */

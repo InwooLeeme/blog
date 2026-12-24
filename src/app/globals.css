@@ -14,7 +14,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-pretendard);
-  --font-mono: var(--font-geist-mono);
+  /* 웹 글꼴이 오기 전에도 코드가 고정폭으로 보이게 한다 */
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* 제목도 본문과 같은 Pretendard 계열 — 영문과 한글이 한 줄에서 다른 글꼴로 갈라지지 않게 한다 */
   --font-display: var(--font-pretendard);
   --color-sidebar-ring: var(--sidebar-ring);

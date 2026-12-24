@@ -231,8 +231,11 @@
 #post-body a:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 #post-body :is(h2,h3,h4) a:focus-visible::before { opacity: 1; }
 /* 글과 노트 공통: 언어·복사 헤더와 코드를 한 상자로 붙인다 */
-:is(#post-body, #note-article) .code-block pre { margin: 0; border-radius: 0; }
+:is(#post-body, #note-article) .code-block pre { margin: 0; }
 /* 코드 글자는 본문 크기와 상관없이 읽을 수 있는 크기로 고정한다 */
 :is(#post-body, #note-article) .code-block pre code { font-size: 0.8125rem; line-height: 1.65; }
-@media (min-width: 768px) { :is(#post-body, #note-article) .code-block pre code { font-size: 0.90625rem; } }
+@media (min-width: 768px) {
+    #post-body .code-block pre code { font-size: 0.90625rem; }
+    #note-article .code-block pre code { font-size: 0.875rem; }
+}
 #post-body [data-rehype-pretty-code-title]::before { display: none; }

@@ -109,7 +109,7 @@ export default function MobileToc() {
           {t("toc.description")}
         </SheetDescription>
         <nav aria-label={t("toc.title")} className="overflow-y-auto px-3 py-3">
-          <ul className="space-y-0.5">
+          <ul className="toc-stars">
             {headings.map((h) => (
               <li key={h.id}>
                 <SheetClose asChild>
@@ -118,12 +118,12 @@ export default function MobileToc() {
                     onClick={() => { selectedHeading.current = h.id; }}
                     aria-current={activeId === h.id ? "location" : undefined}
                     className={cn(
-                      "flex min-h-11 items-center rounded-md border-l-2 px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                      "toc-link flex min-h-11 items-center rounded-md py-2 pl-10 pr-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                       activeId === h.id
-                        ? "border-accent-brand bg-accent-brand/10 font-semibold text-accent-brand"
-                        : "border-transparent text-foreground/80 hover:bg-muted hover:text-foreground",
-                      h.level === 3 && "pl-6",
-                      h.level === 4 && "pl-9",
+                        ? "is-active-link font-semibold text-accent-brand"
+                        : "text-foreground/80 hover:bg-muted hover:text-foreground",
+                      h.level === 3 && "pl-13",
+                      h.level === 4 && "pl-16",
                     )}
                   >
                     {h.text}

@@ -10,7 +10,6 @@ import type {
   Education,
   Project,
   TechLevel,
-  WorkingStyle,
 } from "./about";
 
 export const aboutSummary = [
@@ -26,7 +25,7 @@ export const techLevelLabels: Record<TechLevel, string> = {
 };
 
 export const education: Education[] = [
-  { date: "2026.07–present", title: "SK SKALA" },
+  { date: "2026.07–2026.12", title: "SK SKALA", detail: "Completed" },
   {
     date: "2024.03–2025.12",
     title: "Jeonbuk National University Algorithm Club ALPS",
@@ -124,6 +123,20 @@ export const projects: Project[] = [
     ],
     image: "https://inwooleeme.github.io/assets/projects/mcp_assistant_demo.png",
     accent: "#0891b2",
+  },
+  {
+    name: "TMI — Rotating Machinery Diagnosis Agent",
+    meta: "2026 · 6-person team project → solo improvements",
+    highlights: [
+      "Equipment monitoring system for a simulated refinery and petrochemical complex — watches 135 sensors every second and has an AI agent diagnose abnormal alarms",
+      "Owned the sensor data generator and infra/DevOps, and shared the frontend work, including live sensor charts and alarm views",
+      "Built the processor that reads sensor values from Kafka, evaluates alarms, and delivers them to PostgreSQL and Redis — matched all 138 alarms in the source dataset",
+      "Made the pipeline tell an unchanged value from a dead sensor when readings arrive only on change — sensors with a valid hourly aggregate rose from 1 to 133 of 135",
+      "Added disk buffering and redelivery so values survive Kafka, Redis, and PostgreSQL outages, verified by triggering real failures",
+      "Replaced per-second DB polling with PostgreSQL LISTEN/NOTIFY and skipped LLM calls for diagnoses whose result would not change",
+    ],
+    tech: ["Python", "Kafka", "PostgreSQL", "Redis", "FastAPI", "React", "TypeScript", "ECharts", "Docker", "Kubernetes", "GitHub Actions"],
+    accent: "#4f46e5",
   },
   {
     name: "AI Portfolio Chatbot",
@@ -254,24 +267,6 @@ export const projects: Project[] = [
     ],
     image: "https://inwooleeme.github.io/assets/projects/BlogThumbnail.png",
     accent: "#f43f5e",
-  },
-];
-
-export const workingStyles: WorkingStyle[] = [
-  {
-    title: "Break problems down and verify",
-    detail:
-      "I turn fuzzy complaints like “slow” or “clunky” into measurable units — response size, call counts, rendering strategy.",
-  },
-  {
-    title: "Bring algorithmic thinking to implementation",
-    detail:
-      "I lay out conditions and edge cases first, then look for options that reduce the bottleneck — data structures, caching, and the like.",
-  },
-  {
-    title: "Write down the process",
-    detail:
-      "Rather than keeping only the finished result, I record why I changed things, what failed, and what to fix next.",
   },
 ];
 

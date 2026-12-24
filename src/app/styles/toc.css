@@ -8,7 +8,7 @@
 
 .js-toc a {
     display: block;
-    padding: 0.55rem 0.5rem 0.55rem 2.15rem;
+    padding: 0.55rem 0.5rem 0.55rem 2.75rem;
     font-size: 0.8125rem;
     line-height: 1.4;
     color: var(--muted-foreground);
@@ -16,9 +16,9 @@
     transition: color 0.15s ease;
 }
 
-.js-toc .toc-list .toc-list a { padding-left: 2.9rem; }
-.js-toc .toc-list .toc-list a::after { width: 4px; height: 4px; }
-.js-toc .toc-list .toc-list a.is-active-link::after { width: 16px; height: 16px; }
+.js-toc .toc-list .toc-list a { padding-left: 3.5rem; }
+.js-toc .toc-list .toc-list a::after { width: 12px; height: 12px; }
+.js-toc .toc-list .toc-list a.is-active-link::after { width: 30px; height: 30px; }
 
 .js-toc a:hover {
     color: var(--foreground);

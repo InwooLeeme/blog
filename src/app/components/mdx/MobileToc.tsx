@@ -118,12 +118,12 @@ export default function MobileToc() {
                     onClick={() => { selectedHeading.current = h.id; }}
                     aria-current={activeId === h.id ? "location" : undefined}
                     className={cn(
-                      "toc-link flex min-h-11 items-center rounded-md py-2 pl-10 pr-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                      "toc-link flex min-h-11 items-center rounded-md py-2 pl-12 pr-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                       activeId === h.id
                         ? "is-active-link font-semibold text-accent-brand"
                         : "text-foreground/80 hover:bg-muted hover:text-foreground",
-                      h.level === 3 && "pl-13",
-                      h.level === 4 && "pl-16",
+                      h.level === 3 && "pl-15",
+                      h.level === 4 && "pl-18",
                     )}
                   >
                     {h.text}

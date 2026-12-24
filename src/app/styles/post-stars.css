@@ -1,51 +1,55 @@
-/* 글 본문과 목차의 별 표시 — 홈 성도(star-atlas.css)와 같은 별, 별자리 선, 조준 표시를 쓴다.
-   그림은 전부 mask라서 색은 라이트·다크 변수로만 바뀐다. */
+/* 글 본문과 목차의 별 표시. 밝은 별은 제목과 지금 읽는 절, 흐린 별은 나머지에 쓴다.
+   별빛은 두 가지 색이 섞여 mask로 칠할 수 없어 라이트·다크 그림을 따로 둔다. */
 :root {
-  --star-spike: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='4.6'/%3E%3Cpath d='M12 0V24M0 12H24' stroke='%23000' stroke-width='1.5' stroke-opacity='.75'/%3E%3C/svg%3E");
-  --star-target: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='3.6'/%3E%3Cg fill='none' stroke='%23000' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='7.6'/%3E%3Cpath d='M12 0V4.4M12 19.6V24M0 12H4.4M19.6 12H24'/%3E%3C/g%3E%3C/svg%3E");
-  --star-constellation: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 20'%3E%3Cpath d='M10 10L66 5L118 15L172 7L214 12' fill='none' stroke='%23000' stroke-opacity='.45'/%3E%3Ccircle cx='10' cy='10' r='3.8'/%3E%3Cpath d='M10 0V20M0 10H20' stroke='%23000' stroke-width='1.2' stroke-opacity='.75'/%3E%3Ccircle cx='66' cy='5' r='2.4'/%3E%3Ccircle cx='118' cy='15' r='1.8'/%3E%3Ccircle cx='172' cy='7' r='2.6'/%3E%3Ccircle cx='214' cy='12' r='1.6'/%3E%3C/svg%3E");
+  --star-bright: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='h'%3E%3Cstop stop-color='%2338b6cf' stop-opacity='0.42'/%3E%3Cstop offset='.35' stop-color='%2338b6cf' stop-opacity='0.15'/%3E%3Cstop offset='1' stop-color='%2338b6cf' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='s' gradientUnits='userSpaceOnUse' cx='50' cy='50' r='48'%3E%3Cstop offset='.3' stop-color='%230e7490'/%3E%3Cstop offset='1' stop-color='%230e7490' stop-opacity='.55'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='46' fill='url(%23h)'/%3E%3Cg fill='url(%23s)'%3E%3Cpath d='M50 2L54.6 45.4L98 50L54.6 54.6L50 98L45.4 54.6L2 50L45.4 45.4Z'/%3E%3Cpath transform='rotate(45 50 50)' d='M50 27L54.2 45.8L73 50L54.2 54.2L50 73L45.8 54.2L27 50L45.8 45.8Z'/%3E%3Ccircle cx='50' cy='50' r='10.5'/%3E%3C/g%3E%3C/svg%3E");
+  --star-faint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='.2' stop-color='%230e7490'/%3E%3Cstop offset='.32' stop-color='%2338b6cf' stop-opacity='0.42'/%3E%3Cstop offset='1' stop-color='%2338b6cf' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='48' fill='url(%23g)'/%3E%3C/svg%3E");
+  --star-constellation: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 36'%3E%3Cdefs%3E%3CradialGradient id='h'%3E%3Cstop stop-color='%2338b6cf' stop-opacity='0.42'/%3E%3Cstop offset='.35' stop-color='%2338b6cf' stop-opacity='0.15'/%3E%3Cstop offset='1' stop-color='%2338b6cf' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='s' gradientUnits='userSpaceOnUse' cx='50' cy='50' r='48'%3E%3Cstop offset='.3' stop-color='%230e7490'/%3E%3Cstop offset='1' stop-color='%230e7490' stop-opacity='.55'/%3E%3C/radialGradient%3E%3CradialGradient id='g'%3E%3Cstop offset='.2' stop-color='%230e7490'/%3E%3Cstop offset='.32' stop-color='%2338b6cf' stop-opacity='0.42'/%3E%3Cstop offset='1' stop-color='%2338b6cf' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cg id='a'%3E%3Ccircle cx='50' cy='50' r='46' fill='url(%23h)'/%3E%3Cg fill='url(%23s)'%3E%3Cpath d='M50 2L54.6 45.4L98 50L54.6 54.6L50 98L45.4 54.6L2 50L45.4 45.4Z'/%3E%3Cpath transform='rotate(45 50 50)' d='M50 27L54.2 45.8L73 50L54.2 54.2L50 73L45.8 54.2L27 50L45.8 45.8Z'/%3E%3Ccircle cx='50' cy='50' r='10.5'/%3E%3C/g%3E%3C/g%3E%3Cg id='b'%3E%3Ccircle cx='50' cy='50' r='48' fill='url(%23g)'/%3E%3C/g%3E%3C/defs%3E%3Cpath d='M18 18L74 10L126 25L182 13L226 21' fill='none' stroke='%230e7490' stroke-opacity='0.45'/%3E%3Cuse href='%23a' transform='translate(0 0) scale(0.36)'/%3E%3Cuse href='%23b' transform='translate(64 0) scale(0.2)'/%3E%3Cuse href='%23b' transform='translate(119 18) scale(0.14)'/%3E%3Cuse href='%23a' transform='translate(170 1) scale(0.24)'/%3E%3Cuse href='%23b' transform='translate(220 15) scale(0.12)'/%3E%3C/svg%3E");
   --toc-line-odd: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 40' preserveAspectRatio='none'%3E%3Cpath d='M8 0L4 20L8 40' fill='none' stroke='%23000' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --toc-line-even: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 40' preserveAspectRatio='none'%3E%3Cpath d='M8 0L12 20L8 40' fill='none' stroke='%23000' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --post-strong: color-mix(in oklab, var(--accent-brand) 82%, var(--foreground));
   --post-sky: oklch(0.955 0.016 235);
   --post-dust: oklch(0.45 0.05 235 / 0.35);
   --toc-line: oklch(0.4 0.03 262 / 0.45);
-  --toc-star: oklch(0.45 0.02 262);
 }
 .dark {
+  --star-bright: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='h'%3E%3Cstop stop-color='%2331ced2' stop-opacity='0.6'/%3E%3Cstop offset='.35' stop-color='%2331ced2' stop-opacity='0.21'/%3E%3Cstop offset='1' stop-color='%2331ced2' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='s' gradientUnits='userSpaceOnUse' cx='50' cy='50' r='48'%3E%3Cstop offset='.3' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%2331ced2' stop-opacity='.55'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='46' fill='url(%23h)'/%3E%3Cg fill='url(%23s)'%3E%3Cpath d='M50 2L54.6 45.4L98 50L54.6 54.6L50 98L45.4 54.6L2 50L45.4 45.4Z'/%3E%3Cpath transform='rotate(45 50 50)' d='M50 27L54.2 45.8L73 50L54.2 54.2L50 73L45.8 54.2L27 50L45.8 45.8Z'/%3E%3Ccircle cx='50' cy='50' r='10.5'/%3E%3C/g%3E%3C/svg%3E");
+  --star-faint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='.2' stop-color='%23fff'/%3E%3Cstop offset='.32' stop-color='%2331ced2' stop-opacity='0.6'/%3E%3Cstop offset='1' stop-color='%2331ced2' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='48' fill='url(%23g)'/%3E%3C/svg%3E");
+  --star-constellation: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 36'%3E%3Cdefs%3E%3CradialGradient id='h'%3E%3Cstop stop-color='%2331ced2' stop-opacity='0.6'/%3E%3Cstop offset='.35' stop-color='%2331ced2' stop-opacity='0.21'/%3E%3Cstop offset='1' stop-color='%2331ced2' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='s' gradientUnits='userSpaceOnUse' cx='50' cy='50' r='48'%3E%3Cstop offset='.3' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%2331ced2' stop-opacity='.55'/%3E%3C/radialGradient%3E%3CradialGradient id='g'%3E%3Cstop offset='.2' stop-color='%23fff'/%3E%3Cstop offset='.32' stop-color='%2331ced2' stop-opacity='0.6'/%3E%3Cstop offset='1' stop-color='%2331ced2' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cg id='a'%3E%3Ccircle cx='50' cy='50' r='46' fill='url(%23h)'/%3E%3Cg fill='url(%23s)'%3E%3Cpath d='M50 2L54.6 45.4L98 50L54.6 54.6L50 98L45.4 54.6L2 50L45.4 45.4Z'/%3E%3Cpath transform='rotate(45 50 50)' d='M50 27L54.2 45.8L73 50L54.2 54.2L50 73L45.8 54.2L27 50L45.8 45.8Z'/%3E%3Ccircle cx='50' cy='50' r='10.5'/%3E%3C/g%3E%3C/g%3E%3Cg id='b'%3E%3Ccircle cx='50' cy='50' r='48' fill='url(%23g)'/%3E%3C/g%3E%3C/defs%3E%3Cpath d='M18 18L74 10L126 25L182 13L226 21' fill='none' stroke='%238fd9e0' stroke-opacity='0.4'/%3E%3Cuse href='%23a' transform='translate(0 0) scale(0.36)'/%3E%3Cuse href='%23b' transform='translate(64 0) scale(0.2)'/%3E%3Cuse href='%23b' transform='translate(119 18) scale(0.14)'/%3E%3Cuse href='%23a' transform='translate(170 1) scale(0.24)'/%3E%3Cuse href='%23b' transform='translate(220 15) scale(0.12)'/%3E%3C/svg%3E");
   --post-strong: color-mix(in oklab, var(--accent-brand) 55%, var(--foreground));
   --post-sky: oklch(0.2 0.028 250);
   --post-dust: oklch(0.92 0.02 250 / 0.5);
   --toc-line: oklch(0.7 0.05 255 / 0.45);
-  --toc-star: oklch(0.85 0.012 262);
 }
 
 #post-body h2:not(:where(.not-prose *))::after {
   content: "";
   display: block;
-  width: 13.75rem;
-  max-width: 100%;
-  height: 1.25rem;
-  margin-top: 0.5rem;
-  background: var(--accent-brand);
-  mask: var(--star-constellation) left center / 13.75rem 1.25rem no-repeat;
+  width: 15rem;
+  height: 2.25rem;
+  margin: 0.15rem 0 0 -0.5rem;
+  background: var(--star-constellation) center / contain no-repeat;
 }
-#post-body h3:not(:where(.not-prose *)) { position: relative; padding-left: 1.35em; }
+#post-body h3:not(:where(.not-prose *)) { position: relative; padding-left: 1.45em; }
 #post-body h3:not(:where(.not-prose *))::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 0.255em;
-  width: 0.95em;
-  height: 0.95em;
-  background: var(--accent-brand);
-  mask: var(--star-spike) center / contain no-repeat;
+  left: -0.3em;
+  top: -0.05em;
+  width: 1.55em;
+  height: 1.55em;
+  background: var(--star-bright) center / contain no-repeat;
 }
 
 #post-body strong { color: var(--post-strong); }
 #post-body :is(h2, h3, h4, th) strong { color: inherit; }
-#post-body ul > li::before { background: var(--accent-brand); }
-.dark #post-body ul > li::before { box-shadow: 0 0 6px 1px color-mix(in oklab, var(--accent-brand) 55%, transparent); }
+#post-body ul > li::before {
+  left: 0;
+  top: 0.45em;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 0;
+  background: var(--star-faint) center / contain no-repeat;
+}
 
 #post-body blockquote {
   margin-block: 2em;
@@ -63,14 +67,14 @@
 #post-body blockquote ul { margin-block: 0.5em 0; }
 #post-body blockquote li { margin-block: 0.2em; }
 
-/* 목차 — 절마다 별 하나, 읽는 절은 홈의 최신 글과 같은 조준 표시 */
-.toc-link { position: relative; --star-x: 10px; }
-li:nth-child(even) > .toc-link { --star-x: 18px; }
+/* 목차 — 절마다 흐린 별 하나, 읽는 절은 밝은 별 */
+.toc-link { position: relative; --star-x: 15px; }
+li:nth-child(even) > .toc-link { --star-x: 23px; }
 .toc-link::before {
   content: "";
   position: absolute;
   inset-block: 0;
-  left: 6px;
+  left: 11px;
   width: 16px;
   background: var(--toc-line);
   mask: var(--toc-line-odd) 0 0 / 100% 100% no-repeat;
@@ -84,16 +88,13 @@ li:nth-child(even) > .toc-link::before { mask-image: var(--toc-line-even); }
   position: absolute;
   left: var(--star-x);
   top: 50%;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--toc-star);
+  width: 16px;
+  height: 16px;
+  background: var(--star-faint) center / contain no-repeat;
   translate: -50% -50%;
 }
 .toc-link.is-active-link::after {
-  width: 18px;
-  height: 18px;
-  border-radius: 0;
-  background: var(--accent-brand);
-  mask: var(--star-target) center / contain no-repeat;
+  width: 34px;
+  height: 34px;
+  background-image: var(--star-bright);
 }

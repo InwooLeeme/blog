@@ -214,7 +214,7 @@ export const projects: Project[] = [
       "센서 데이터 생성기와 Infra/DevOps를 맡고, 실시간 센서 차트·알람 화면 등 프론트엔드를 팀원과 나눠 구현",
       "Kafka로 센서 값을 받아 알람을 판정하고 PostgreSQL·Redis에 전달하는 처리기 구현 — 원본 데이터의 알람 138건과 모두 일치",
       "값이 바뀔 때만 오는 센서 입력에서 '값 유지'와 '센서 끊김'을 구분하도록 개선 — 1시간 집계가 정상인 센서 135개 중 1개→133개",
-      "Kafka·Redis·PostgreSQL이 끊겨도 값을 잃지 않도록 디스크 버퍼와 재전송을 추가하고, 실제 장애를 만들어 검증",
+      "Kafka·Redis·PostgreSQL이 끊겨도 값이 사라지지 않도록 디스크 버퍼와 재전송을 추가하고, 실제 장애를 만들어 검증",
       "매초 DB를 조회하던 작업을 PostgreSQL LISTEN/NOTIFY로 바꾸고, 결과가 같은 진단에서는 LLM 호출 생략",
     ],
     tech: ["Python", "Kafka", "PostgreSQL", "Redis", "FastAPI", "React", "TypeScript", "ECharts", "Docker", "Kubernetes", "GitHub Actions"],

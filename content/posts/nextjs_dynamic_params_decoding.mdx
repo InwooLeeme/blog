@@ -1,7 +1,7 @@
 ---
 title: "시리즈 상세 페이지가 404를 내던 이유: dynamicParams와 URL 인코딩"
 date: "2026-06-27"
-summary: "generateStaticParams로 정적 경로를 다 만들어 줬는데도 공백이 들어간 동적 라우트가 404를 냈다. 캐시인 줄 알았던 문제의 진짜 범인은 인코딩과 디코딩의 미묘한 불일치였다."
+summary: "공백이 든 경로가 404를 낸 원인은 캐시가 아니라 디코딩되지 않은 params였다"
 tags: [개발, Next.js]
 draft: false
 cover: "/nextjs_dynamic_params_cover.png"

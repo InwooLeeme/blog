@@ -1,6 +1,7 @@
 import type { MDXRemoteProps } from "next-mdx-remote/rsc";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeSlug from "rehype-slug";
+import remarkCjkFriendly from "remark-cjk-friendly";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypePrettyCode, { type Options as PrettyCodeOptions } from "rehype-pretty-code";
@@ -27,7 +28,8 @@ const [oneDarkPro, oneLight] = await Promise.all([
 ]);
 
 export const mdxOptions: MdxOptions = {
-  remarkPlugins: [remarkGfm, remarkMath],
+  // CommonMark는 `**큐(queue)**를`처럼 문장부호 뒤에서 닫고 조사가 붙으면 강조로 보지 않는다.
+  remarkPlugins: [remarkGfm, remarkMath, remarkCjkFriendly],
   rehypePlugins: [
     rehypeSlug,
     [

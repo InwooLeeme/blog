@@ -8,7 +8,7 @@
   --atlas-line: oklch(0.4 0.03 262 / 0.38);
   --atlas-grid: oklch(0.4 0.02 262 / 0.08);
   --atlas-accent: var(--accent-brand);
-  --atlas-glow: 0.18;
+  --atlas-glow: 0.34;
   background:
     radial-gradient(120% 90% at 85% 100%, oklch(0.92 0.02 250 / 0.7), transparent 60%),
     var(--atlas-sky);
@@ -60,7 +60,6 @@
 .atlas-star__core { fill: var(--atlas-star); opacity: 0.72; }
 .atlas-star__core--bright,
 .atlas-legend .atlas-star__core { opacity: 1; }
-.atlas-star__spike { stroke: var(--atlas-star); stroke-width: 0.8; opacity: 0.7; }
 .atlas-star:hover .atlas-star__hit { fill: var(--atlas-accent); fill-opacity: 0.22; }
 
 .atlas-label {

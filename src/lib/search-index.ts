@@ -1,3 +1,4 @@
+import type { NoteItem } from "./notes.ts";
 import { extractProblems, stripFencedCode } from "./problems.ts";
 import type { SearchItem } from "./search.ts";
 
@@ -65,5 +66,46 @@ export function toSearchItem({ content = "", ...item }: Source): SearchItem {
     ...item,
     body: toSearchText(content),
     problems: extractProblems(content).map(({ title, anchor, tags }) => ({ title, anchor, tags })),
+  };
+}
+
+const CPP_BLOCK = /^[ \t]*```cpp[^\n]*\n([\s\S]*?)^[ \t]*```/gm;
+const CPP_COMMENT_OR_STRING = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"/g;
+const TYPE_NAME = /\b(?:struct|class)\s+([A-Za-z_]\w*)|\busing\s+([A-Za-z_]\w*)\s*=/g;
+// 반환형이 앞에 있는 정의만 잡아 호출과 생성자 초기화 목록을 거른다.
+const FUNCTION_NAME =
+  /(?<=[\w>*&\]][ \t]+|[>*&])([A-Za-z_]\w*)[ \t]*\((?:[^()]|\([^()]*\))*\)\s*(?:const\s*)?\{/g;
+const COMMON_NAMES = new Set(["for", "while", "switch", "catch", "main", "size", "clear", "push", "pop"]);
+
+/** 노트의 C++ 코드에서 선언한 함수·타입 이름만 중복 없이 모은다. */
+export function extractIdentifiers(mdx: string): string[] {
+  const names = [...mdx.matchAll(CPP_BLOCK)].flatMap(([, block]) => {
+    const code = block.replace(CPP_COMMENT_OR_STRING, " ");
+    return [...code.matchAll(TYPE_NAME), ...code.matchAll(FUNCTION_NAME)].map((m) => m[1] ?? m[2]);
+  });
+  return [...new Set(names)].filter((name) => name.length > 2 && !COMMON_NAMES.has(name));
+}
+
+const tagKey = (tag: string) => tag.toLowerCase().replace(/[\s_-]+/g, "");
+
+export function toNoteSearchItem(slug: string[], note: NoteItem | null): SearchItem {
+  const title = note?.meta.title ?? slug[slug.length - 1];
+  // 배지에는 앞의 몇 개만 보이므로 읽기 좋은 별칭을 먼저 둔다.
+  const names = [
+    ...(note?.meta.aliases ?? []),
+    ...(note?.meta.topics ?? []).map((topic) => topic.replace(/_/g, " ")),
+  ];
+  const seen = new Set([tagKey(title)]);
+  const tags = names.filter((name) => !seen.has(tagKey(name)) && seen.add(tagKey(name)));
+  return {
+    ...toSearchItem({
+      type: "note",
+      slug: slug.map(encodeURIComponent).join("/"),
+      title,
+      summary: note?.meta.description ?? "",
+      tags,
+      content: note?.content,
+    }),
+    identifiers: extractIdentifiers(note?.content ?? ""),
   };
 }

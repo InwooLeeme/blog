@@ -4,7 +4,7 @@ import Fuse from "fuse.js";
 import { getAllPosts } from "./posts.ts";
 import { getNoteBySlug, getNoteSlugs } from "./notes.ts";
 import { createSearcher, resultHref, type SearchItem } from "./search.ts";
-import { toSearchItem, toSearchText } from "./search-index.ts";
+import { extractIdentifiers, toNoteSearchItem, toSearchItem, toSearchText } from "./search-index.ts";
 
 const real = [
   ...getAllPosts().map(({ slug, meta, content }) =>
@@ -17,17 +17,7 @@ const real = [
       content,
     }),
   ),
-  ...getNoteSlugs().map((slug) => {
-    const note = getNoteBySlug(slug);
-    return toSearchItem({
-      type: "note",
-      slug: slug.join("/"),
-      title: note?.meta.title ?? slug[slug.length - 1],
-      summary: note?.meta.description ?? "",
-      tags: [],
-      content: note?.content,
-    });
-  }),
+  ...getNoteSlugs().map((slug) => toNoteSearchItem(slug, getNoteBySlug(slug))),
 ];
 const searchReal = createSearcher(real, Fuse);
 const slugs = (query: string) => searchReal(query).map((r) => r.item.slug);
@@ -229,4 +219,90 @@ test("보이는 속성 값과 대괄호가 든 링크 글자를 색인한다", (
     ),
     "O(N log N) O(N) [G3] 점프 4207 [swat]치킨배달",
   );
+});
+
+test("실제 노트: 한글 이름과 다른 이름으로 찾는다", () => {
+  const cases: [string, ...string[]][] = [
+    ["다익스트라", "graph/Dijkstra"],
+    ["세그먼트 트리", "DataStructure/Seg", "DataStructure/Lazyseg"],
+    ["유니온 파인드", "DataStructure/dsufast"],
+    ["분리 집합", "DataStructure/dsufast"],
+    ["벨만포드", "graph/Bellman"],
+    ["최단 경로", "graph/Dijkstra", "graph/Bellman"],
+    ["최소 신장 트리", "graph/Kruskal"],
+    ["외판원", "DP/tsp"],
+    ["모스", "Query/Mos"],
+  ];
+  for (const [query, ...expected] of cases) {
+    const found = slugs(query);
+    for (const slug of expected) assert.ok(found.includes(slug), `${query}: ${slug}`);
+  }
+});
+
+test("실제 노트: 코드의 함수 이름으로 찾고 일치한 이름을 보여 준다", () => {
+  for (const [query, slug] of [
+    ["minimum_cut", "graph/Dinic"],
+    ["KthOnPath", "graph/LCA"],
+    ["splitmix64", "DataStructure/pbds"],
+  ]) {
+    const [first] = searchReal(query);
+    assert.equal(first?.item.slug, slug, query);
+    assert.equal(first.match?.text, query);
+  }
+});
+
+test("코드 식별자는 선언한 함수·타입 이름만 중복 없이 모은다", () => {
+  const code = [
+    "```cpp",
+    "// int commented_out(){}",
+    "template<typename T> using ordered_set = set<T>;",
+    "struct SegTree{",
+    "    SegTree(int n):sz(n),tree(4*n){}",
+    "    vector<pair<int,int>> edge_list(int s) const { if(s){ helper(s); } return {}; }",
+    "    void update(int i){}",
+    "    void update(int i, int v){}",
+    "};",
+    "int main(){ for(int i=0;i<1;i++){} }",
+    "```",
+  ].join("\n");
+
+  assert.deepEqual(extractIdentifiers(code).sort(), ["SegTree", "edge_list", "ordered_set", "update"]);
+});
+
+test("코드 식별자 일치는 다른 모든 일치보다 뒤에 놓고 단어 중간은 받지 않는다", () => {
+  const search = createSearcher(
+    [
+      item("code", { type: "note", identifiers: ["minimum_cut"] }),
+      item("scattered", { body: "minimum 그리고 cut" }),
+    ],
+    Fuse,
+  );
+
+  assert.deepEqual(search("minimum cut").map((r) => r.item.slug), ["scattered", "code"]);
+  assert.deepEqual(search("mini").map((r) => r.item.slug), ["scattered", "code"]);
+  assert.deepEqual(search("imum").map((r) => r.item.slug), ["scattered"]);
+});
+
+test("모든 노트에 aliases가 있다", () => {
+  for (const slug of getNoteSlugs()) {
+    assert.ok(getNoteBySlug(slug)?.meta.aliases?.length, slug.join("/"));
+  }
+});
+
+test("글 색인에는 노트용 필드가 섞이지 않는다", () => {
+  const posts = getAllPosts();
+  const items = real.filter((entry) => entry.type === "post");
+  assert.equal(items.length, posts.length);
+  for (const [index, entry] of items.entries()) {
+    assert.deepEqual(entry.tags, posts[index].meta.tags ?? [], entry.slug);
+    assert.deepEqual(Object.keys(entry).sort(), ["body", "problems", "slug", "summary", "tags", "title", "type"]);
+  }
+});
+
+test("노트가 일치해도 글 검색 결과는 달라지지 않는다", () => {
+  const onlyPosts = createSearcher(real.filter((entry) => entry.type === "post"), Fuse);
+  for (const query of ["dp", "최대", "트리", "그래프", "최단 경로", "update"]) {
+    const posts = searchReal(query).filter((r) => r.item.type === "post");
+    assert.deepEqual(posts.map((r) => r.item.slug), onlyPosts(query).map((r) => r.item.slug), query);
+  }
 });

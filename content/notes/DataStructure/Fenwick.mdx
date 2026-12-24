@@ -13,18 +13,18 @@ struct Fenwick1D{
     int lowbit(int x) const{ return x & (-x); }
     Fenwick1D(int n):sz(n),tree(sz + 1),data(sz + 1){}
     void Update(int i, T val){ // v[x] += val
+        data[i] += val;
         while(i <= sz){
             tree[i] += val;
             i += lowbit(i);
         }
     }
     void Set_Val(int i, T val){ // v[x] = val
-        int delta = val - data[i];
-        data[i] = val;
+        T delta = val - data[i];
         Update(i, delta);
     }
     T Query(int idx) const{
-        int ret = 0;
+        T ret = 0;
         int i = idx;
         while(i > 0){
             ret += tree[i];

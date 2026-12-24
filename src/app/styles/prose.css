@@ -79,7 +79,7 @@
 
     /* 헤딩 간격 & 앵커 위치 */
     .prose-main :where(h1, h2, h3, h4) {
-        @apply scroll-mt-28;
+        @apply scroll-mt-14;
     }
 
     .prose-main :where(h1) {

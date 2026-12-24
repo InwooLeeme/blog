@@ -63,6 +63,8 @@ export default function RootLayout({
         lang="ko"
         suppressHydrationWarning
         className={geistMono.variable}
+        // globals.css의 부드러운 스크롤을 라우트 이동 때는 꺼야 Next가 새 페이지를 맨 위에서 보여 준다.
+        data-scroll-behavior="smooth"
       >
         <body className="antialiased w-full">
           <ThemeProvider

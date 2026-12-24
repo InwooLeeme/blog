@@ -18,8 +18,9 @@ const experimentClass = cn(
 );
 
 export default function Playground() {
+  // mt가 아니라 pt: 제목이 세그먼트 맨 위에 붙으면 전환 애니메이션의 12px 때문에 Next가 헤더에 가린 제목을 보인다고 판단한다.
   return (
-    <div className="mx-auto mt-6 w-full max-w-6xl px-4 pb-12 md:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-6xl px-4 pt-6 pb-12 md:px-6 lg:px-8">
       <Suspense fallback={null}><LegacyEffectRedirect /></Suspense>
       <header className="mb-8 md:mb-10">
         <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Playground</h1>

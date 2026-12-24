@@ -1,48 +1,24 @@
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { DEFAULT_KIND, parseKind, type KindFilter } from './filter-posts';
+import { useEffect, useRef } from 'react';
+import { useUrlFilters } from '../../components/use-url-filters';
+import { parseBlogFilters, serializeBlogFilters, type BlogFilters } from './filter-posts';
 
-const eventName = 'blog-location-change';
-function subscribe(notify: () => void) {
-  window.addEventListener('popstate', notify);
-  window.addEventListener(eventName, notify);
-  return () => {
-    window.removeEventListener('popstate', notify);
-    window.removeEventListener(eventName, notify);
-  };
+// 이동 직전에 저장한다. 스크롤 프레임마다 쓰지 않는다.
+function saveScroll() {
+  if (window.location.pathname !== '/blog') return;
+  try { sessionStorage.setItem(`blog-scroll:${window.location.search}`, String(window.scrollY)); } catch {}
 }
-const snapshot = () => window.location.search;
-const serverSnapshot = () => '';
 
 export function useBlogLocation() {
-  const search = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
-  const params = new URLSearchParams(search);
-  const query = params.get('q') ?? '';
-  const tag = params.get('tag') || null;
-  const shown = params.get('shown');
-  const kind = parseKind(params.get('kind'));
-
-  function update(values: { q?: string; tag?: string | null; kind?: KindFilter; shown?: number }) {
-    const url = new URL(window.location.href);
-    if ('q' in values || 'tag' in values || 'kind' in values) url.searchParams.delete('shown');
-    for (const [key, value] of Object.entries(values)) {
-      if (!value || (key === 'kind' && value === DEFAULT_KIND)) url.searchParams.delete(key);
-      else url.searchParams.set(key, String(value));
-    }
-    // Replace while typing/filtering so Back returns to the previous page, not every keystroke.
-    window.history.replaceState(window.history.state, '', url);
-    window.dispatchEvent(new Event(eventName));
-  }
+  const { filters, update } = useUrlFilters({ pathname: '/blog', parse: parseBlogFilters, serialize: serializeBlogFilters, onLeave: saveScroll });
 
   const restored = useRef(false);
   useEffect(() => {
-    // Wait until URL state has hydrated and the expanded list exists before restoring scroll.
-    if (restored.current || search !== window.location.search) return;
-    const key = `blog-scroll:${window.location.search}`;
+    if (restored.current) return;
     let frame = 0;
     try {
-      const saved = sessionStorage.getItem(key);
+      const saved = sessionStorage.getItem(`blog-scroll:${window.location.search}`);
       if (saved !== null) {
         const y = Number(saved);
         if (Number.isFinite(y) && y >= 0) frame = requestAnimationFrame(() => {
@@ -53,20 +29,14 @@ export function useBlogLocation() {
     } catch { /* Browsing still works when storage is unavailable. */ }
     if (!frame) restored.current = true;
     return () => cancelAnimationFrame(frame);
-  }, [search]);
-
-  useEffect(() => {
-    const save = () => {
-      if (window.location.pathname !== '/blog') return;
-      try { sessionStorage.setItem(`blog-scroll:${window.location.search}`, String(window.scrollY)); } catch {}
-    };
-    // Capture before navigation; avoid writing on every scroll frame.
-    document.addEventListener('click', save, true);
-    window.addEventListener('pagehide', save);
-    return () => {
-      document.removeEventListener('click', save, true);
-      window.removeEventListener('pagehide', save);
-    };
   }, []);
-  return { query, tag, kind, shown, update };
+
+  return {
+    ...filters,
+    // 검색 조건이 바뀌면 더 보기 상태는 처음으로 돌아간다.
+    update: (values: Partial<BlogFilters>) => update(
+      'q' in values || 'tag' in values || 'kind' in values ? { shown: null, ...values } : values,
+      Object.keys(values).join() === 'q',
+    ),
+  };
 }

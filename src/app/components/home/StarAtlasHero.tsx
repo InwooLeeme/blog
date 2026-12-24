@@ -3,7 +3,7 @@ import Tr from "../Tr";
 import { siteConfig } from "@/lib/site";
 import type { PostItem } from "@/lib/posts";
 import { buildStarAtlas } from "@/lib/star-atlas";
-import { renderStarAtlasSvg } from "@/lib/star-atlas-svg";
+import { renderStarAtlasSvg, starPath } from "@/lib/star-atlas-svg";
 
 const linkClass =
   "inline-flex min-h-11 items-center underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--atlas-sky)]";
@@ -61,8 +61,7 @@ export default function StarAtlasHero({ posts }: { posts: PostItem[] }) {
             </span>
             <span aria-hidden="true" className="inline-flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 14 14" className="atlas-legend">
-                <path className="atlas-star__spike" d="M2 7H12M7 2V12" />
-                <circle className="atlas-star__core" cx="7" cy="7" r="2.4" />
+                <path className="atlas-star__core" d={starPath({ x: 7, y: 7, r: 7 })} />
               </svg>
               <Tr id="blog.articles" />
             </span>

@@ -85,6 +85,13 @@ jobs:
       - name: Build
         run: npm run build
 
+      # 러너에 한글 글꼴이 없으면 네모로 그렸다가 웹 글꼴로 바뀌어, 실제 방문자보다 화면이 크게 밀린 값이 나온다.
+      - name: Install Korean system fonts
+        run: |
+          fc-list :lang=ko family | sort -u
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
+
       # 예산은 lighthouserc.json. 크기(폰트·CSS·JS)와 LCP·CLS·접근성·SEO는 넘으면 실패, 점수·TBT는 경고.
       # 느린 통신은 추정(simulate)하지 않고 실제로 건다(devtools). 추정값은 스크립트와 첫 글자의 순서에 따라 1초 넘게 흔들린다.
       - name: Run Lighthouse CI

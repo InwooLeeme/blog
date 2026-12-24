@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  assertNoteLists,
   getNoteSlugs,
   getNoteBySlug,
   getNotesTree,
@@ -66,4 +67,11 @@ test("getNotesTree: folders are sorted before files at every level, alphabetical
     }
   }
   assertOrdered(getNotesTree());
+});
+
+test("assertNoteLists: aliases와 topics가 문자열 배열이 아니면 노트 이름과 함께 알린다", () => {
+  assert.doesNotThrow(() => assertNoteLists({}, "a.mdx"));
+  assert.doesNotThrow(() => assertNoteLists({ topics: ["a"], aliases: ["가"] }, "a.mdx"));
+  assert.throws(() => assertNoteLists({ aliases: "가" }, "a.mdx"), /a\.mdx: aliases/);
+  assert.throws(() => assertNoteLists({ topics: [1] }, "a.mdx"), /a\.mdx: topics/);
 });

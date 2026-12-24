@@ -10,6 +10,8 @@ export type SearchItem = {
   tags: string[];
   body: string;
   problems: SearchProblem[];
+  /** 노트 코드의 함수·타입 이름 */
+  identifiers?: string[];
 };
 
 /** 제목 아래에 보여 줄 일치 위치. start와 end가 같으면 강조할 구간이 없다. */
@@ -86,6 +88,7 @@ function prepare(item: SearchItem) {
     summary: toField(item.summary),
     body: toField(item.body),
     tags: item.tags.map(toField),
+    identifiers: (item.identifiers ?? []).map(toField),
     problems: item.problems.map((problem) => ({
       anchor: problem.anchor,
       title: toField(problem.title),
@@ -108,8 +111,19 @@ function createLiteralMatcher(query: string) {
   const exact = squash(query);
   const has = (field: Field) => phrase(field) !== null;
 
+  // 흔한 낱말에 코드가 걸리지 않게 이름 전체나 앞부분만 받고, 순위는 가장 낮게 둔다.
+  const byIdentifier = (identifiers: Field[]) => {
+    const found =
+      identifiers.find(({ lower }) => squash(lower) === exact) ??
+      (exact.length >= FUZZY_MIN_LENGTH
+        ? identifiers.find(({ lower }) => squash(lower).startsWith(exact))
+        : undefined);
+    const range = found && phrase(found);
+    return found && range ? { score: 0, match: snippet(found, range) } : null;
+  };
+
   return (entry: Prepared): { score: number; match?: SearchMatch } | null => {
-    const { title, summary, body, tags, problems } = entry;
+    const { title, summary, body, tags, identifiers, problems } = entry;
 
     if (exact && squash(title.lower) === exact) return { score: 12 };
     if (has(title)) return { score: 11 };
@@ -133,7 +147,7 @@ function createLiteralMatcher(query: string) {
 
     const allTags = [...tags, ...problems.flatMap((problem) => problem.tags)];
     const fields = [title, summary, body, ...allTags, ...problems.map((p) => p.title)];
-    if (!terms.every((term) => fields.some((field) => term(field)))) return null;
+    if (!terms.every((term) => fields.some((field) => term(field)))) return byIdentifier(identifiers);
 
     const all = (field: Field) => terms.every((term) => term(field));
     if (all(title)) return { score: 5 };
@@ -190,10 +204,12 @@ export function createSearcher(items: SearchItem[], FuseClass: typeof Fuse) {
       return found ? [{ ...found, item: entry.item }] : [];
     });
     if (literal.length) {
+      // 노트가 글을 밀어내지 않게 개수 제한은 글에만 둔다.
+      let posts = 0;
       // sort는 안정 정렬이라 같은 점수는 색인 순서(최신 글 먼저)를 지킨다.
       return literal
         .sort((a, b) => b.score - a.score)
-        .slice(0, RESULT_LIMIT)
+        .filter(({ item }) => item.type === "note" || posts++ < RESULT_LIMIT)
         .map(({ item, match }) => ({ item, match }));
     }
 

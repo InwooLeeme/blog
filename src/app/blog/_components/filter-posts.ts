@@ -9,6 +9,23 @@ export function parseKind(raw: string | null): KindFilter {
   return raw === 'all' || raw === 'article' || raw === 'solve-log' ? raw : DEFAULT_KIND;
 }
 
+export type BlogFilters = { q: string; tag: string | null; kind: KindFilter; shown: string | null };
+
+export function parseBlogFilters(search: string): BlogFilters {
+  const params = new URLSearchParams(search);
+  return { q: params.get('q') ?? '', tag: params.get('tag') || null, kind: parseKind(params.get('kind')), shown: params.get('shown') };
+}
+
+/** 필터가 아닌 파라미터는 남기고, 기본값은 주소에 적지 않는다. */
+export function serializeBlogFilters(search: string, filters: BlogFilters): string {
+  const params = new URLSearchParams(search);
+  for (const [key, value] of Object.entries(filters)) {
+    if (!value || (key === 'kind' && value === DEFAULT_KIND)) params.delete(key);
+    else params.set(key, value);
+  }
+  return params.toString();
+}
+
 export function filterPosts(posts: PostItem[], query: string, tag: string | null, kind: KindFilter) {
   const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   return posts.filter(({ meta }) => {

@@ -71,7 +71,7 @@ export default async function NotePage({ params }: PageProps) {
           buildNoteBreadcrumbJsonLd(slug, title),
         ]}
       />
-      <header className="mb-6 mt-2">
+      <header className="mb-6 lg:mt-2">
         {breadcrumb.length > 0 ? (
           <nav className="mb-1 text-xs text-muted-foreground">
             {breadcrumb.map(formatCategoryLabel).join(" / ")}

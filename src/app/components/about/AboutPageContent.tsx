@@ -30,7 +30,7 @@ function TimelineSection({
   items: TimelineItem[];
 }) {
   return (
-    <section id={id} className="scroll-mt-24">
+    <section id={id} className="scroll-mt-10">
       <SectionHeading icon={icon}>{label}</SectionHeading>
       <AnimatedTimeline items={items} />
     </section>

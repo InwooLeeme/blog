@@ -14,7 +14,7 @@ export default function ProjectsSection() {
   const t = useT();
   const { projects } = useAboutData();
   return (
-    <section id="projects" className="scroll-mt-24">
+    <section id="projects" className="scroll-mt-10">
       <SectionHeading icon={<FolderGit2 className="h-5 w-5" />}>{t("about.projects")}</SectionHeading>
       <div className="space-y-4">
         {projects.map((p) => {

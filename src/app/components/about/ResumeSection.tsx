@@ -15,7 +15,7 @@ const buttonClass =
 export default function ResumeSection() {
   const t = useT();
   return (
-    <section id="resume" className="scroll-mt-24">
+    <section id="resume" className="scroll-mt-10">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <SectionHeading icon={<FileText className="h-5 w-5" />}>{t("about.resume")}</SectionHeading>
         <div className="mb-5 flex flex-wrap items-center gap-2">

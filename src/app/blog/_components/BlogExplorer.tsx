@@ -1,16 +1,30 @@
 'use client';
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import PostRow, { postRowFocus as focus } from '../../components/PostRow';
 import type { PostItem } from '@/lib/posts';
 import { useT } from '../../components/LocaleProvider';
-import { DEFAULT_KIND, filterPosts, getKindTags, getVisiblePostCount, POST_PAGE_SIZE, type KindFilter } from './filter-posts';
+import { DEFAULT_KIND, filterPosts, getKindTags, getVisiblePostCount, parseBlogFilters, POST_PAGE_SIZE, type BlogFilters, type KindFilter } from './filter-posts';
 import { useBlogLocation } from './use-blog-location';
 
+type BlogViewProps = BlogFilters & { posts: PostItem[]; update: (values: Partial<BlogFilters>) => void };
+
+/** 정적 HTML에는 기본 목록(fallback)이 실리고, 클라이언트에서는 첫 렌더부터 주소의 필터를 적용한다. */
 export default function BlogExplorer({ posts }: { posts: PostItem[] }) {
+  return (
+    <Suspense fallback={<BlogView posts={posts} {...parseBlogFilters('')} update={() => {}} />}>
+      <FilteredBlog posts={posts} />
+    </Suspense>
+  );
+}
+
+function FilteredBlog({ posts }: { posts: PostItem[] }) {
+  return <BlogView posts={posts} {...useBlogLocation()} />;
+}
+
+function BlogView({ posts, q: query, tag, kind, shown, update }: BlogViewProps) {
   const t = useT();
-  const { query, tag, kind, shown, update } = useBlogLocation();
   const [expanded, setExpanded] = useState(false);
   const sortedTags = useMemo(() => getKindTags(posts, kind), [posts, kind]);
   const visibleTags = expanded ? sortedTags : sortedTags.filter((item,index) => index < 5 || item.tag === tag);
@@ -29,7 +43,7 @@ export default function BlogExplorer({ posts }: { posts: PostItem[] }) {
   });
   const showMore = () => {
     pendingFocus.current = visibleCount;
-    update({shown: visibleCount + POST_PAGE_SIZE});
+    update({shown: String(visibleCount + POST_PAGE_SIZE)});
   };
   const selectPostTag = (value: string) => {
     pendingFocus.current = 'results';
@@ -84,7 +98,7 @@ export default function BlogExplorer({ posts }: { posts: PostItem[] }) {
       </section>
       <section aria-label={t('blog.pageTitle')}>
         <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 border-b pb-2 text-sm text-muted-foreground">
-          <p ref={resultStatus} tabIndex={-1} className="scroll-mt-28 focus-visible:outline-2 focus-visible:outline-ring" role="status" aria-live="polite" aria-atomic="true">{t('blog.resultCount',{n:results.length})}{tag ? ` · ${tag}` : ''} · {t('blog.latestFirst')}</p>
+          <p ref={resultStatus} tabIndex={-1} className="scroll-mt-14 focus-visible:outline-2 focus-visible:outline-ring" role="status" aria-live="polite" aria-atomic="true">{t('blog.resultCount',{n:results.length})}{tag ? ` · ${tag}` : ''} · {t('blog.latestFirst')}</p>
           {active && <button type="button" onClick={reset} className={`min-h-11 text-foreground underline underline-offset-4 ${focus}`}>{t('blog.reset')}</button>}
         </div>
         <ol ref={list} id="blog-results" className="divide-y border-b">

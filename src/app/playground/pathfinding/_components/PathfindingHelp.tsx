@@ -3,7 +3,7 @@ import { ALGORITHMS } from "../_lib/algorithms";
 
 export default memo(function PathfindingHelp() {
   return (
-    <details id="pathfinding-help" className="scroll-mt-24 border-t border-border px-4 py-4 sm:px-6">
+    <details id="pathfinding-help" className="scroll-mt-10 border-t border-border px-4 py-4 sm:px-6">
       <summary className="w-fit cursor-pointer rounded-lg py-2 text-sm font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-brand">알고리즘과 조작 방법</summary>
       <div className="mt-4 grid gap-6 text-sm leading-7 text-muted-foreground md:grid-cols-2">
         <dl className="space-y-4">{ALGORITHMS.map(({ id, label, description }) => <div key={id}><dt className="font-semibold text-foreground">{label}</dt><dd>{description}</dd></div>)}</dl>

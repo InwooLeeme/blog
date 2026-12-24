@@ -64,7 +64,7 @@ export default async function NotePage({ params }: PageProps) {
   const { usages, total } = await getNoteUsages(slug);
 
   return (
-    <article id="note-article" className="mx-auto w-full min-w-0 max-w-[46rem]">
+    <article id="note-article" className="mx-auto w-full min-w-0 max-w-[48rem]">
       <JsonLd
         data={[
           buildNoteArticleJsonLd(slug, note.meta),

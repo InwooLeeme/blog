@@ -12,7 +12,6 @@ import TechStackSection from "./TechStackSection";
 import TocSpy from "./TocSpy";
 import { SectionHeading } from "./SectionHeading";
 import { ChatbotLauncher } from "../ChatbotLauncher";
-import WorkingStyleSection from "./WorkingStyleSection";
 import ResumeSection from "./ResumeSection";
 import { useT } from "../LocaleProvider";
 import { useAboutData } from "./useAboutData";
@@ -50,7 +49,6 @@ export default function AboutPageContent() {
     { id: "competitions", label: t("about.competitions") },
     { id: "education", label: t("about.education") },
     { id: "certifications", label: t("about.certifications") },
-    { id: "working-style", label: t("about.workingStyle") },
     { id: "resume", label: t("about.resume") },
   ];
 
@@ -178,12 +176,7 @@ export default function AboutPageContent() {
           }))}
         />
 
-        {/* 8. 작업 방식 */}
-        <Reveal>
-          <WorkingStyleSection />
-        </Reveal>
-
-        {/* 9. 이력서 PDF */}
+        {/* 8. 이력서 PDF */}
         <Reveal>
           <ResumeSection />
         </Reveal>

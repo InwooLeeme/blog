@@ -81,7 +81,7 @@ export type TimelineLink = { label: string; href: string };
 export type Education = { date: string; title: string; detail?: string; link?: TimelineLink };
 
 export const education: Education[] = [
-  { date: "2026.07–현재", title: "SK SKALA" },
+  { date: "2026.07–2026.12", title: "SK SKALA", detail: "수료" },
   {
     date: "2024.03–2025.12",
     title: "전북대학교 알고리즘 동아리 ALPS",
@@ -205,6 +205,20 @@ export const projects: Project[] = [
     ],
     image: "https://inwooleeme.github.io/assets/projects/mcp_assistant_demo.png",
     accent: "#0891b2",
+  },
+  {
+    name: "TMI — 회전기계 진단 에이전트",
+    meta: "2026 · 6인 팀 프로젝트 → 개인 개선",
+    highlights: [
+      "가상 정유·석유화학 단지의 센서 135개를 1초마다 감시하고, 이상 알람을 AI 에이전트가 진단하는 설비 모니터링 시스템",
+      "센서 데이터 생성기와 Infra/DevOps를 맡고, 실시간 센서 차트·알람 화면 등 프론트엔드를 팀원과 나눠 구현",
+      "Kafka로 센서 값을 받아 알람을 판정하고 PostgreSQL·Redis에 전달하는 처리기 구현 — 원본 데이터의 알람 138건과 모두 일치",
+      "값이 바뀔 때만 오는 센서 입력에서 '값 유지'와 '센서 끊김'을 구분하도록 개선 — 1시간 집계가 정상인 센서 135개 중 1개→133개",
+      "Kafka·Redis·PostgreSQL이 끊겨도 값이 사라지지 않도록 디스크 버퍼와 재전송을 추가하고, 실제 장애를 만들어 검증",
+      "매초 DB를 조회하던 작업을 PostgreSQL LISTEN/NOTIFY로 바꾸고, 결과가 같은 진단에서는 LLM 호출 생략",
+    ],
+    tech: ["Python", "Kafka", "PostgreSQL", "Redis", "FastAPI", "React", "TypeScript", "ECharts", "Docker", "Kubernetes", "GitHub Actions"],
+    accent: "#4f46e5",
   },
   {
     name: "AI 포트폴리오 챗봇",
@@ -335,26 +349,6 @@ export const projects: Project[] = [
     ],
     image: "https://inwooleeme.github.io/assets/projects/BlogThumbnail.png",
     accent: "#f43f5e",
-  },
-];
-
-export type WorkingStyle = {
-  title: string;
-  detail: string;
-};
-
-export const workingStyles: WorkingStyle[] = [
-  {
-    title: "문제를 작게 쪼개고 검증합니다",
-    detail: "느리다, 불편하다 같은 감각적인 문제를 응답 크기, 호출 횟수, 렌더링 방식처럼 확인 가능한 단위로 나눕니다.",
-  },
-  {
-    title: "알고리즘식 사고를 구현에 가져옵니다",
-    detail: "조건과 예외를 먼저 정리하고, 자료구조나 캐싱처럼 문제의 병목을 줄이는 선택지를 찾는 편입니다.",
-  },
-  {
-    title: "만든 과정을 글로 남깁니다",
-    detail: "완성된 결과만 남기기보다 왜 바꿨는지, 무엇이 실패했는지, 다음에 무엇을 고칠지까지 기록하려고 합니다.",
   },
 ];
 

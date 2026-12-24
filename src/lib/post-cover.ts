@@ -17,6 +17,11 @@ export function getCoverHue(meta: Pick<PostMeta, "series">): number {
   return (meta.series && SERIES_HUES[meta.series]) || 225;
 }
 
+/** 엇갈린 배치에서 쓰는 표지 높이. 같은 글은 항상 같은 높이다. */
+export function getCoverHeight(slug: string): number {
+  return [180, 225, 275][Math.floor(hashUnit(`${slug}:height`) * 3)];
+}
+
 const round = (n: number) => Math.round(n * 10) / 10;
 
 /** 표지 그림이 없는 글에 slug마다 다른 별자리를 그린다. 같은 글은 항상 같은 그림이 나온다. */

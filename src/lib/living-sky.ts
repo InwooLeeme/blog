@@ -8,7 +8,8 @@ const INTRO_MS = 2600;
 const LIGHT_MS = 520;
 const LINE_MS = 420;
 const MARGIN = 48;
-const IDLE_FRAME_MS = 1000 / 30;
+/** 가만히 있을 때는 별빛이 7초에 한 번 천천히 숨 쉬는 것뿐이라 초당 12번이면 같은 모습이다 */
+const IDLE_FRAME_MS = 1000 / 12;
 
 /** n번째 별이 켜지는 시각. 처음은 천천히, 최근으로 올수록 빨라진다. */
 export function lightAt(index: number, count: number): number {
@@ -17,6 +18,7 @@ export function lightAt(index: number, count: number): number {
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const move = (x: number, y: number) => `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
 const color = (hue: number, l: number, c: number, a = 1) => `oklch(${l} ${c} ${hue} / ${a})`;
 
 function layer(width: number, height: number, scale: number, paint: (g: CanvasRenderingContext2D) => void) {
@@ -41,6 +43,20 @@ function glowSprite(hue: number) {
   });
 }
 
+/** 여덟 갈래 별빛 */
+function raySprite(hue: number) {
+  return layer(64, 64, 2, (g) => {
+    g.fillStyle = color(hue, 0.97, 0.03);
+    g.beginPath();
+    for (let k = 0; k < 16; k++) {
+      const length = 32 * (k % 2 ? 0.11 : k % 4 ? 0.4 : 1);
+      const angle = (k * Math.PI) / 8;
+      g.lineTo(32 + Math.sin(angle) * length, 32 - Math.cos(angle) * length);
+    }
+    g.fill();
+  });
+}
+
 /**
  * 홈 배너의 밤하늘. SVG 성도 뒤에서 별빛·성운·별자리 선을 그리고, 링크와 제목은 SVG가 계속 맡는다.
  * 별은 발행 순서대로 켜지고, 시리즈에 마우스를 올리면 그 별자리만 밝아진다.
@@ -53,6 +69,14 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
   const small = window.innerWidth < 640;
   const sprites = series.map((s) => glowSprite(s.hue));
   const plain = glowSprite(225);
+  // 켜지는 별이 처음 필요로 할 때 만들어, 시작하는 순간에 일이 몰리지 않게 한다
+  const rays = new Map<number, HTMLCanvasElement>();
+  const rayOf = (id: number) => {
+    const made = rays.get(id) ?? raySprite(id < 0 ? 225 : series[id].hue);
+    rays.set(id, made);
+    return made;
+  };
+  const lineColors = series.map((s) => color(s.hue, 0.82, 0.1));
   const grain = layer(128, 128, 1, (g) => {
     const pixels = g.createImageData(128, 128);
     for (let i = 3; i < pixels.data.length; i += 4) pixels.data[i] = Math.random() * 14;
@@ -60,33 +84,55 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
   });
   const paths = series.map((_, id) => stars.flatMap((s, i) => (s[3] === id ? [i] : [])));
 
+  const pixelRatio = () => Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
+  let svgAt = "";
   let width = 0;
   let height = 0;
   let map = { scale: 1, x: 0, y: 0 };
-  let dpr = 1;
-  let nebula: HTMLCanvasElement | null = null;
+  let dpr = 0;
+  /** 카메라가 멈춰 있는 동안 배경 세 장을 한 장으로 합쳐 둔 것 */
+  let merged: HTMLCanvasElement | null = null;
+  let mergedAt = "";
+  /** 성운과 가장 먼 별 — 거의 같이 움직여 한 장에 그린다 */
+  let far: HTMLCanvasElement | null = null;
   let dust: HTMLCanvasElement[] = [];
   /** 배경은 무거워서 한 프레임에 한 장씩 만든다. 처음에는 투명하게 시작하므로 늦게 떠도 티가 나지 않는다. */
   let jobs: (() => void)[] = [];
 
+  // 최신 글을 알리는 고리. 작은 요소의 크기와 투명도만 바꾸므로 캔버스를 다시 그리지 않는다.
+  const ring = document.createElement("div");
+  ring.className = "living-sky__ring";
+  ring.append(document.createElement("i"));
+  canvas.after(ring);
+
   const resize = () => {
-    svg.style.transform = "";
+    svg.style.transform = svgAt = "";
     const box = banner.getBoundingClientRect();
     const matrix = svg.getScreenCTM();
-    if (!matrix || !box.width || (box.width === width && box.height === height)) return;
+    if (!matrix || !box.width || (box.width === width && box.height === height && dpr === pixelRatio())) return;
     width = box.width;
     height = box.height;
     map = { scale: matrix.a, x: matrix.e - box.left, y: matrix.f - box.top };
-    dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
+    dpr = pixelRatio();
+    const newest = stars[stars.length - 1];
+    if (newest) {
+      ring.style.left = `${map.x + newest[0] * map.scale}px`;
+      ring.style.top = `${map.y + newest[1] * map.scale}px`;
+    }
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
 
     const w = width + MARGIN * 2;
     const h = height + MARGIN * 2;
-    nebula = null;
+    far = null;
     dust = [];
+    merged = null;
+    mergedAt = "";
     let clouds: HTMLCanvasElement;
-    const paintClouds = () => { clouds = layer(w, h, 0.25, (g) => {
+    let nebula: HTMLCanvasElement;
+    let farDust: HTMLCanvasElement;
+    const paintClouds = () => {
+      clouds = layer(w, h, 0.25, (g) => {
       g.globalCompositeOperation = "lighter";
       const cloud = (x: number, y: number, r: number, hue: number, a: number) => {
         const fill = g.createRadialGradient(x, y, 0, x, y, r);
@@ -113,21 +159,29 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
           }
         }
       }
-    }); };
-    const paintNebula = () => {
-    // 작게 그린 구름을 키우면 색 단계가 격자로 보여, 화면 크기로 옮기며 아주 약한 알갱이를 섞는다
-    nebula = layer(w, h, 1, (g) => {
-      g.imageSmoothingQuality = "high";
-      g.filter = "blur(6px)";
-      g.drawImage(clouds, 0, 0, w, h);
-      g.filter = "none";
-      g.globalCompositeOperation = "destination-out";
-      g.fillStyle = g.createPattern(grain, "repeat")!;
-      g.fillRect(0, 0, w, h);
     });
     };
-    const paintDust = (depth: number) => {
-      dust[depth] = layer(w, h, dpr, (g) => {
+    const paintNebula = () => {
+      // 작게 그린 구름을 키우면 색 단계가 격자로 보여, 화면 크기로 옮기며 아주 약한 알갱이를 섞는다
+      nebula = layer(w, h, 1, (g) => {
+        g.imageSmoothingQuality = "high";
+        g.filter = "blur(6px)";
+        g.drawImage(clouds, 0, 0, w, h);
+        g.filter = "none";
+        g.globalCompositeOperation = "destination-out";
+        g.fillStyle = g.createPattern(grain, "repeat")!;
+        g.fillRect(0, 0, w, h);
+      });
+    };
+    const paintFar = () => {
+      far = layer(w, h, dpr, (g) => {
+        g.globalCompositeOperation = "lighter";
+        g.drawImage(nebula, 0, 0, w, h);
+        g.drawImage(farDust, 0, 0, w, h);
+      });
+    };
+    const paintDust = (depth: number) =>
+      layer(w, h, dpr, (g) => {
         const count = Math.round(((w * h) / 1000) * [1.1, 0.5, 0.11][depth]);
         for (let i = 0; i < count; i++) {
           const at = (key: string) => hashUnit(`dust:${depth}:${i}:${key}`);
@@ -141,8 +195,7 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
           g.fill();
         }
       });
-    };
-    jobs = [paintClouds, paintNebula, () => paintDust(0), () => paintDust(1), () => paintDust(2)];
+    jobs = [paintClouds, paintNebula, () => { farDust = paintDust(0); }, paintFar, () => { dust[0] = paintDust(1); }, () => { dust[1] = paintDust(2); }];
   };
 
   const target = { x: 0, y: 0 };
@@ -158,6 +211,15 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
   let raf = 0;
   let visible = true;
 
+  const paintBackdrop = (g: CanvasRenderingContext2D) => {
+    const shift = (image: HTMLCanvasElement, depth: number, alpha: number) => {
+      g.globalAlpha = alpha;
+      g.drawImage(image, -MARGIN - camera.x * depth, -MARGIN - camera.y * depth, width + MARGIN * 2, height + MARGIN * 2);
+    };
+    if (far) shift(far, 6, clamp(clock / 1600) * (1 - anyFocus * 0.3));
+    dust.forEach((image, i) => shift(image, [12, 26][i], clamp(clock / 700) * [0.9, 1][i]));
+  };
+
   const draw = (dt: number) => {
     const ease = 1 - Math.exp(-dt / 260);
     camera.x += (target.x - camera.x) * ease;
@@ -170,18 +232,30 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, width, height);
-    const shift = (image: HTMLCanvasElement, depth: number, alpha: number) => {
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(image, -MARGIN - camera.x * depth, -MARGIN - camera.y * depth, width + MARGIN * 2, height + MARGIN * 2);
-    };
     ctx.globalCompositeOperation = "lighter";
-    if (nebula) shift(nebula, 7, clamp(clock / 1600) * (1 - anyFocus * 0.35));
-    dust.forEach((image, i) => shift(image, [5, 12, 26][i], clamp(clock / 700) * (i === 1 ? 0.8 + Math.sin(clock / 900) * 0.2 : 1)));
+    const key = `${camera.x.toFixed(2)},${camera.y.toFixed(2)},${anyFocus.toFixed(2)}`;
+    const still = clock > INTRO_MS && !jobs.length && key === mergedAt;
+    if (still && merged) {
+      ctx.drawImage(merged, 0, 0, width, height);
+    } else {
+      paintBackdrop(ctx);
+      merged = null;
+      // 두 번 이어서 같은 자리면 멈춘 것으로 보고 합쳐 둔다
+      if (still) {
+        merged = layer(width, height, dpr, (g) => {
+          g.globalCompositeOperation = "lighter";
+          paintBackdrop(g);
+        });
+      }
+      mergedAt = key;
+    }
+    ctx.globalAlpha = 1;
 
     // 별자리와 링크(SVG)는 같은 만큼 움직여야 누르는 자리가 맞는다
     const dx = -camera.x * 9;
     const dy = -camera.y * 9;
-    svg.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+    const at = move(dx, dy);
+    if (at !== svgAt) svg.style.transform = ring.style.transform = svgAt = at;
     const px = (i: number) => map.x + stars[i][0] * map.scale + dx;
     const py = (i: number) => map.y + stars[i][1] * map.scale + dy;
     const presence = (id: number) => (id < 0 ? 1 - anyFocus * 0.7 : 1 - anyFocus * 0.7 + focus[id] * 0.7);
@@ -189,7 +263,7 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
     ctx.lineCap = "round";
     for (const [id, path] of paths.entries()) {
       const strength = presence(id);
-      ctx.strokeStyle = color(series[id].hue, 0.82, 0.1);
+      ctx.strokeStyle = lineColors[id];
       ctx.lineWidth = 1 + focus[id] * 0.7;
       ctx.globalAlpha = 0.42 * strength + focus[id] * 0.45;
       ctx.beginPath();
@@ -228,14 +302,7 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
       ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
       if (bright && lit > 0) {
         const ray = (13 + flash * 16 + boost * 5) * lit;
-        ctx.fillStyle = color(id < 0 ? 225 : series[id].hue, 0.97, 0.03);
-        ctx.beginPath();
-        for (let k = 0; k < 16; k++) {
-          const length = k % 2 ? ray * 0.11 : k % 4 ? ray * 0.4 : ray;
-          const angle = (k * Math.PI) / 8;
-          ctx.lineTo(x + Math.sin(angle) * length, y - Math.cos(angle) * length);
-        }
-        ctx.fill();
+        ctx.drawImage(rayOf(id), x - ray, y - ray, ray * 2, ray * 2);
       }
     }
 
@@ -316,6 +383,7 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
     abort.abort();
     seen.disconnect();
     sized.disconnect();
+    ring.remove();
     svg.style.transform = "";
   };
 }

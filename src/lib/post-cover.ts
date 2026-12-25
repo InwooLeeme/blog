@@ -39,15 +39,16 @@ export function renderSeriesSvg(name: string, episodes: number, height = HEIGHT)
 }
 
 /** 표지 그림이 없는 글에 slug마다 다른 별자리를 그린다. 같은 글은 항상 같은 그림이 나온다. */
-export function renderCoverSvg(slug: string): string {
+export function renderCoverSvg(slug: string, height = HEIGHT): string {
   const at = (key: string) => hashUnit(`${slug}:${key}`);
   const count = 5 + Math.floor(at("count") * 3);
   const stars = Array.from({ length: count }, (_, i) => ({
     x: round(48 + ((WIDTH - 96) * (i + 0.15 + at(`x${i}`) * 0.7)) / count),
-    y: round(38 + at(`y${i}`) * (HEIGHT - 92)),
+    // 높이가 달라도 별의 상대 위치는 같아서, 목록의 표지가 글 상단으로 늘어날 때 별이 어긋나지 않는다
+    y: round(((38 + at(`y${i}`) * (HEIGHT - 92)) * height) / HEIGHT),
     r: 2.2 + at(`r${i}`) * 1.6,
   }));
-  return drawSky(at, stars, Math.floor(at("main") * count), HEIGHT);
+  return drawSky(at, stars, Math.floor(at("main") * count), height);
 }
 
 type Star = { x: number; y: number; r: number };

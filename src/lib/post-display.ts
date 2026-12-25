@@ -3,7 +3,7 @@
  * - 글 목록·글 페이지·관련 글 컴포넌트가 공유
  * - fs를 import하지 않아 클라이언트/서버 어디서든 사용 가능
  */
-import type { CoverFit, PostKind, PostMeta } from "./posts";
+import type { PostKind, PostMeta } from "./posts";
 
 const DATE_FORMATTER = new Intl.DateTimeFormat("ko-KR", {
   year: "numeric",
@@ -23,16 +23,6 @@ export function formatPostDate(date: string): string {
 }
 
 /** 여러 글이 공유해 카드에서 반복되는 플레이스홀더 커버 (예: 시리즈 공용 로고) */
-const SHARED_PLACEHOLDER_COVERS = new Set(["/Atcoder_Thumbnail.png"]);
-
-/** 글 상세 커버의 맞춤 방식. 공용 로고 이미지는 기본적으로 잘리지 않게 표시한다. */
-export function getPostCoverFit(meta: PostMeta): CoverFit {
-  if (meta.coverFit) return meta.coverFit;
-  return meta.cover && SHARED_PLACEHOLDER_COVERS.has(meta.cover)
-    ? "contain"
-    : "cover";
-}
-
 /** 회차성 글의 컴팩트 라벨 — 제목에서 시리즈명 접두와 "[BOJ] " 접두를 제거한다.
  *  "Atcoder Weekday Contest 076" (series "AtCoder Weekday Contest") → "076"
  *  "[BOJ] 27958번 사격 연습"                                        → "27958번 사격 연습"
@@ -52,7 +42,7 @@ export function getEpisodeLabel(meta: PostMeta): string {
 
 /** 시리즈 전체가 같은 그림을 쓰는 표지. 카드 목록에서는 글을 구분해 주지 못한다. */
 const SERIES_COVERS = new Set([
-  ...SHARED_PLACEHOLDER_COVERS,
+  "/Atcoder_Thumbnail.png",
   "https://inwooleeme.github.io/assets/projects/LeetCode_Sharing.png",
 ]);
 

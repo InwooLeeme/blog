@@ -45,6 +45,9 @@
   aspect-ratio: 400 / 210;
   background: radial-gradient(110% 120% at 85% 100%, var(--cover-edge), transparent 65%), var(--cover-sky);
 }
+.post-cover--hero { aspect-ratio: 400 / 120; }
+.post-cover--photo { aspect-ratio: 2 / 1; }
+@media (min-width: 40rem) { .post-cover--photo { aspect-ratio: 21 / 9; } }
 .post-cover svg { display: block; width: 100%; height: 100%; }
 .cover-dust { fill: var(--cover-ink); opacity: 0.35; }
 .cover-line { fill: none; stroke: var(--cover-ink); stroke-width: 1; opacity: 0.4; }

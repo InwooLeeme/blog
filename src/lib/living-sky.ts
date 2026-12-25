@@ -53,6 +53,11 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
   const small = window.innerWidth < 640;
   const sprites = series.map((s) => glowSprite(s.hue));
   const plain = glowSprite(225);
+  const grain = layer(128, 128, 1, (g) => {
+    const pixels = g.createImageData(128, 128);
+    for (let i = 3; i < pixels.data.length; i += 4) pixels.data[i] = Math.random() * 14;
+    g.putImageData(pixels, 0, 0);
+  });
   const paths = series.map((_, id) => stars.flatMap((s, i) => (s[3] === id ? [i] : [])));
 
   let width = 0;
@@ -61,12 +66,14 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
   let dpr = 1;
   let nebula: HTMLCanvasElement | null = null;
   let dust: HTMLCanvasElement[] = [];
+  /** 배경은 무거워서 한 프레임에 한 장씩 만든다. 처음에는 투명하게 시작하므로 늦게 떠도 티가 나지 않는다. */
+  let jobs: (() => void)[] = [];
 
   const resize = () => {
     svg.style.transform = "";
     const box = banner.getBoundingClientRect();
     const matrix = svg.getScreenCTM();
-    if (!matrix || !box.width) return;
+    if (!matrix || !box.width || (box.width === width && box.height === height)) return;
     width = box.width;
     height = box.height;
     map = { scale: matrix.a, x: matrix.e - box.left, y: matrix.f - box.top };
@@ -76,7 +83,10 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
 
     const w = width + MARGIN * 2;
     const h = height + MARGIN * 2;
-    const clouds = layer(w, h, 0.25, (g) => {
+    nebula = null;
+    dust = [];
+    let clouds: HTMLCanvasElement;
+    const paintClouds = () => { clouds = layer(w, h, 0.25, (g) => {
       g.globalCompositeOperation = "lighter";
       const cloud = (x: number, y: number, r: number, hue: number, a: number) => {
         const fill = g.createRadialGradient(x, y, 0, x, y, r);
@@ -103,19 +113,21 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
           }
         }
       }
-    });
+    }); };
+    const paintNebula = () => {
     // 작게 그린 구름을 키우면 색 단계가 격자로 보여, 화면 크기로 옮기며 아주 약한 알갱이를 섞는다
     nebula = layer(w, h, 1, (g) => {
       g.imageSmoothingQuality = "high";
       g.filter = "blur(6px)";
       g.drawImage(clouds, 0, 0, w, h);
       g.filter = "none";
-      const pixels = g.getImageData(0, 0, g.canvas.width, g.canvas.height);
-      for (let i = 3; i < pixels.data.length; i += 4) pixels.data[i] = Math.max(0, pixels.data[i] + (Math.random() - 0.5) * 7);
-      g.putImageData(pixels, 0, 0);
+      g.globalCompositeOperation = "destination-out";
+      g.fillStyle = g.createPattern(grain, "repeat")!;
+      g.fillRect(0, 0, w, h);
     });
-    dust = [0, 1, 2].map((depth) =>
-      layer(w, h, dpr, (g) => {
+    };
+    const paintDust = (depth: number) => {
+      dust[depth] = layer(w, h, dpr, (g) => {
         const count = Math.round(((w * h) / 1000) * [1.1, 0.5, 0.11][depth]);
         for (let i = 0; i < count; i++) {
           const at = (key: string) => hashUnit(`dust:${depth}:${i}:${key}`);
@@ -128,8 +140,9 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
           g.arc(i % 2 ? w * (0.25 + t * 0.8) : t * w, band, 0.35 + depth * 0.28 + at("r") * 0.4, 0, 7);
           g.fill();
         }
-      }),
-    );
+      });
+    };
+    jobs = [paintClouds, paintNebula, () => paintDust(0), () => paintDust(1), () => paintDust(2)];
   };
 
   const target = { x: 0, y: 0 };
@@ -259,6 +272,7 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
     if (clock > INTRO_MS + 800 && now > interactive && !meteor && dt < IDLE_FRAME_MS - 2) return;
     last = now;
     clock += Math.min(dt, 64);
+    jobs.shift()?.();
     draw(Math.min(dt, 64));
   };
   const update = () => {
@@ -291,7 +305,7 @@ export function startLivingSky(canvas: HTMLCanvasElement, svg: SVGSVGElement, ba
   document.addEventListener("visibilitychange", update, on);
 
   const seen = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); });
-  const sized = new ResizeObserver(() => { resize(); draw(0); });
+  const sized = new ResizeObserver(() => { resize(); if (visible) draw(0); });
   resize();
   seen.observe(banner);
   sized.observe(banner);

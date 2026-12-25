@@ -42,13 +42,13 @@ test("projects: ko/en 구조가 1:1로 대응한다", () => {
       e.highlights.length,
       `${k.name}: highlights 개수 불일치`,
     );
+    assert.equal(k.metrics?.length, e.metrics?.length, `${k.name}: metrics 개수 불일치`);
     assert.equal(k.tech?.length ?? 0, e.tech?.length ?? 0, `${k.name}: tech 개수 불일치`);
     assert.deepEqual(
       k.links?.map((l) => l.href),
       e.links?.map((l) => l.href),
       `${k.name}: link href 불일치`,
     );
-    assert.equal(k.accent, e.accent, `${k.name}: accent 불일치`);
     assert.equal(k.image, e.image, `${k.name}: image 불일치`);
   });
 });

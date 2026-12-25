@@ -1,10 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Trophy, Medal, PenTool, BadgeCheck, GraduationCap } from "lucide-react";
 import { siteConfig } from "@/lib/site";
 import Reveal from "../Reveal";
-import AboutSummary from "./AboutSummary";
 import AboutHero from "./AboutHero";
 import AnimatedTimeline, { type TimelineItem } from "./AnimatedTimeline";
 import ProjectsSection from "./ProjectsSection";
@@ -21,19 +20,27 @@ function TimelineSection({
   id,
   label,
   icon,
+  hue,
   items,
 }: {
   id: string;
   label: string;
   icon: ReactNode;
+  hue: number;
   items: TimelineItem[];
 }) {
   return (
-    <section id={id} className="scroll-mt-10">
+    <section id={id} className="scroll-mt-10" style={{ "--hue": hue } as CSSProperties}>
       <SectionHeading icon={icon}>{label}</SectionHeading>
       <AnimatedTimeline items={items} />
     </section>
   );
+}
+
+/** "금상 · 설명"처럼 앞에 적힌 상 이름이나 순위를 따로 떼어 강조한다. */
+function splitBadge(text = ""): Pick<TimelineItem, "badge" | "detail"> {
+  const [badge, ...rest] = text.split(" · ");
+  return { badge, detail: rest.join(" · ") };
 }
 
 /** About 본문 — 언어 컨텍스트를 읽어 ko/en 데이터 번들과 섹션 라벨을 전환 */
@@ -56,9 +63,6 @@ export default function AboutPageContent() {
     <div className="mx-auto max-w-5xl px-4 py-10">
       <TocSpy sections={sections} />
       <AboutHero />
-      <Reveal>
-        <AboutSummary />
-      </Reveal>
 
       {/* 목차 */}
       <nav id="about-toc" className="mb-12 rounded-lg border bg-muted/30 p-4">
@@ -86,9 +90,11 @@ export default function AboutPageContent() {
         {/* 2. 기술 스택 — 자체 스크롤 등장 애니메이션을 가짐 */}
         <TechStackSection />
 
+        <div className="about-pair">
         {/* 3. 알고리즘 대회 출제 및 운영 */}
         <TimelineSection
           id="contest-works"
+          hue={200}
           label={t("about.contestWorks")}
           icon={<PenTool className="h-5 w-5" />}
           items={contestWorks.map((c) => ({
@@ -102,18 +108,36 @@ export default function AboutPageContent() {
         {/* 4. 수상 이력 */}
         <TimelineSection
           id="awards"
+          hue={75}
           label={t("about.awards")}
           icon={<Trophy className="h-5 w-5" />}
           items={awards.map((a) => ({
             date: a.date,
             title: a.title,
-            detail: a.detail,
+            ...splitBadge(a.detail),
             link: a.link,
           }))}
         />
 
+        </div>
+
+        <div className="about-pair items-center">
+        {/* 5. 대회 참가 이력 */}
+        <TimelineSection
+          id="competitions"
+          hue={200}
+          label={t("about.competitions")}
+          icon={<Medal className="h-5 w-5" />}
+          items={competitions.map((c) => ({
+            date: c.date,
+            title: c.name,
+            ...splitBadge(c.result),
+            link: c.link,
+          }))}
+        />
+
         {/* solved.ac 프로필 카드 — 클릭 시 프로필로 이동, 티어 변동 시 자동 갱신.
-            첫 화면에 두면 이 카드 이미지가 LCP가 되어 대회 이력 바로 앞으로 옮겼다. */}
+            첫 화면에 두면 이 카드 이미지가 LCP가 되어 대회 이력 옆으로 옮겼다. */}
         <Reveal>
           <div className="flex justify-center">
             <a
@@ -136,23 +160,13 @@ export default function AboutPageContent() {
             </a>
           </div>
         </Reveal>
+        </div>
 
-        {/* 5. 대회 참가 이력 */}
-        <TimelineSection
-          id="competitions"
-          label={t("about.competitions")}
-          icon={<Medal className="h-5 w-5" />}
-          items={competitions.map((c) => ({
-            date: c.date,
-            title: c.name,
-            detail: c.result,
-            link: c.link,
-          }))}
-        />
-
+        <div className="about-pair">
         {/* 6. 학력·활동 */}
         <TimelineSection
           id="education"
+          hue={200}
           label={t("about.education")}
           icon={<GraduationCap className="h-5 w-5" />}
           items={education.map((e) => ({
@@ -166,6 +180,7 @@ export default function AboutPageContent() {
         {/* 7. 자격증 */}
         <TimelineSection
           id="certifications"
+          hue={200}
           label={t("about.certifications")}
           icon={<BadgeCheck className="h-5 w-5" />}
           items={certifications.map((c) => ({
@@ -175,6 +190,8 @@ export default function AboutPageContent() {
             link: c.link,
           }))}
         />
+
+        </div>
 
         {/* 8. 이력서 PDF */}
         <Reveal>

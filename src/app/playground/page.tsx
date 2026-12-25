@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import LegacyEffectRedirect from "./_components/LegacyEffectRedirect";
 
 export const metadata: Metadata = {
-  title: "Playground",
+  title: "플레이그라운드",
   description: "직접 만든 알고리즘 시각화와 그래픽 실험 모음.",
   alternates: { canonical: "/playground" },
 };

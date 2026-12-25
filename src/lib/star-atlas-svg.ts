@@ -105,7 +105,7 @@ export function renderStarAtlasSvg(atlas: StarAtlas): string {
         const gap = latest && c.firstSlug === latest.slug ? 28 : 0;
         const x = nearEdge ? c.labelX - gap : c.labelX - 4;
         const y = c.labelY - (gap ? 12 : 0);
-        return `<text x="${x}" y="${y}" text-anchor="${nearEdge ? "end" : "start"}">${escapeXml(c.name)}</text>`;
+        return `<text x="${x}" y="${y}" text-anchor="${nearEdge ? "end" : "start"}" data-series="${escapeXml(c.name)}">${escapeXml(c.name)}</text>`;
       })
       .join("")}</g>`,
   );
@@ -121,7 +121,7 @@ export function renderStarAtlasSvg(atlas: StarAtlas): string {
 
   // 보이는 별 — 종류별로 path 하나씩
   parts.push(
-    ...bright.map((star) => `<circle cx="${star.x}" cy="${star.y}" r="17" fill="url(#atlas-glow)"/>`),
+    ...bright.map((star) => `<circle cx="${star.x}" cy="${star.y}" r="17" fill="url(#atlas-glow)" class="atlas-star__glow"/>`),
     `<path class="atlas-star__core" d="${circlesPath(dim.map((s) => ({ ...s, r: 2.1 })))}"/>`,
     `<path class="atlas-star__core atlas-star__core--bright" d="${bright.map((s) => starPath({ ...s, r: 16 })).join("") + circlesPath(bright.map((s) => ({ ...s, r: 3.2 })))}"/>`,
   );
@@ -132,7 +132,7 @@ export function renderStarAtlasSvg(atlas: StarAtlas): string {
     `<g>${atlas.stars
       .map(
         (star) =>
-          `<a href="/blog/${encodeURIComponent(star.slug)}" tabindex="-1" class="atlas-star">` +
+          `<a href="/blog/${encodeURIComponent(star.slug)}" tabindex="-1" class="atlas-star"${star.series ? ` data-series="${escapeXml(star.series)}"` : ""}>` +
           `<circle class="atlas-star__hit" cx="${star.x}" cy="${star.y}" r="14"/>${label(star)}</a>`,
       )
       .join("")}</g>`,

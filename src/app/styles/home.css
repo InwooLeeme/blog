@@ -77,6 +77,30 @@
 .dark .series-star { fill: oklch(0.82 0.1 var(--cover-hue)); }
 .series-star--latest { top: 0.5rem; width: 2rem; height: 2rem; }
 
+.series-rail { position: absolute; left: 50%; top: 1.5rem; bottom: -2.75rem; width: 1px; background: var(--border); }
+.series-rail::after { content: ""; position: absolute; inset: 0; background: oklch(0.6 0.11 var(--cover-hue)); transform-origin: top; }
+.series-read { margin-left: 0.25rem; color: oklch(0.46 0.11 var(--cover-hue)); font-weight: 600; }
+.dark .series-read { color: oklch(0.82 0.1 var(--cover-hue)); }
+
+.series-point { transform-box: fill-box; transform-origin: center; }
+.series-point .cover-glow { opacity: 0; transition: opacity 200ms; }
+.series-point:last-of-type .cover-glow { opacity: 0.13; }
+.series-point.is-read .cover-glow { opacity: 0.35; }
+.series-point.is-on .cover-glow { opacity: 0.75; }
+@media (prefers-reduced-motion: no-preference) {
+  /* 들어오면 첫 회차부터 마지막 회차까지 1.4초 동안 그려진다 */
+  .series-line { stroke-dasharray: 1; animation: series-draw 260ms ease-out calc(var(--at) * 1.4s) both; }
+  .series-point { animation: series-light 380ms ease-out calc(var(--at) * 1.4s) both; }
+  @media (scripting: enabled) {
+    .series-star { transition: opacity 320ms ease-out var(--wait, 0ms), scale 420ms cubic-bezier(0.3, 1.5, 0.5, 1) var(--wait, 0ms); }
+    .series-rail::after { transition: scale 480ms ease-out calc(var(--wait, 0ms) + 120ms); }
+    .series-episode:not(.is-lit) .series-star { opacity: 0.25; scale: 0.55; }
+    .series-episode:not(.is-lit) .series-rail::after { scale: 1 0; }
+  }
+}
+@keyframes series-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes series-light { from { opacity: 0; transform: scale(0.2); } }
+
 /* 404 — 별로 그린 4와 4 사이, 비어 있는 0 */
 .lost-sky { --cover-hue: 225; aspect-ratio: 400 / 190; border-radius: 0.75rem; }
 .lost-orbit { fill: none; stroke: var(--cover-ink); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0.55; }

@@ -125,13 +125,13 @@ export const projects: Project[] = [
     accent: "#0891b2",
   },
   {
-    name: "TMI — Rotating Machinery Diagnosis Agent",
-    meta: "2026 · 6-person team project → solo improvements",
+    name: "AI Diagnosis System for Equipment Monitoring",
+    meta: "2026 · 6-person team project",
     highlights: [
-      "Equipment monitoring system for a simulated refinery and petrochemical complex — watches 135 sensors every second and has an AI agent diagnose abnormal alarms",
+      "System that watches equipment sensors in real time and has an AI agent diagnose the cause of abnormal alarms",
       "Owned the sensor data generator and infra/DevOps, and shared the frontend work, including live sensor charts and alarm views",
-      "Built the processor that reads sensor values from Kafka, evaluates alarms, and delivers them to PostgreSQL and Redis — matched all 138 alarms in the source dataset",
-      "Made the pipeline tell an unchanged value from a dead sensor when readings arrive only on change — sensors with a valid hourly aggregate rose from 1 to 133 of 135",
+      "Improved the AI diagnosis a teammate had started — separating faults with similar symptoms, setting rules for choosing the representative alarm, and adding a tool that scores diagnoses against fault cases",
+      "Made the pipeline tell an unchanged value from a dead sensor when readings arrive only on change",
       "Added disk buffering and redelivery so values survive Kafka, Redis, and PostgreSQL outages, verified by triggering real failures",
       "Replaced per-second DB polling with PostgreSQL LISTEN/NOTIFY and skipped LLM calls for diagnoses whose result would not change",
     ],

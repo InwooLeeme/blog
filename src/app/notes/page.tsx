@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { countNotes, getNotesTree } from "@/lib/notes";
-import NotesIndexContent from "../components/notes/NotesIndexContent";
+import Tr from "../components/Tr";
 import NotesCategoryGrid from "../components/notes/NotesCategoryGrid";
 
 export const metadata: Metadata = {
@@ -11,15 +11,14 @@ export const metadata: Metadata = {
 
 export default function NotesIndexPage() {
   const tree = getNotesTree();
-  const categoryCount = tree.filter((node) => node.type === "folder").length;
   const noteCount = countNotes(tree);
 
   return (
     <div>
-      <article className="prose prose-zinc dark:prose-invert prose-main max-w-none">
-        <h1>Notes</h1>
-        <NotesIndexContent categoryCount={categoryCount} noteCount={noteCount} />
-      </article>
+      <header>
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl"><Tr id="nav.notes" /></h1>
+        <p className="mt-2 text-sm text-muted-foreground"><Tr id="notes.intro" params={{ n: noteCount }} /></p>
+      </header>
       <NotesCategoryGrid tree={tree} />
     </div>
   );

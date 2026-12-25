@@ -23,7 +23,7 @@ export default function Playground() {
     <div className="mx-auto w-full max-w-6xl px-4 pt-6 pb-12 md:px-6 lg:px-8">
       <Suspense fallback={null}><LegacyEffectRedirect /></Suspense>
       <header className="mb-8 md:mb-10">
-        <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Playground</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">플레이그라운드</h1>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">직접 만든 알고리즘 시각화와 그래픽 실험을 모았습니다.</p>
       </header>
 

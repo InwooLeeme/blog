@@ -5,7 +5,6 @@ export type IndexedProblem = Problem & { slug: string; postTitle: string; date: 
 export type ProblemFilters = { platform: string | null; tag: string | null; q: string };
 export type ProblemFacet = { value: string; count: number };
 
-export const PRIMARY_TAG_COUNT = 10;
 export const MAX_QUERY_LENGTH = 100;
 
 export function formatProblemTag(tag: string): string {
@@ -83,13 +82,6 @@ export function getProblemFacets(problems: IndexedProblem[], filters: ProblemFil
       .map(({ value }) => ({ value, count: tagCounts.get(value) ?? 0 }))
       .filter(({ value, count }) => count > 0 || value === filters.tag),
   };
-}
-
-/** 접힌 상태에서는 자주 쓰는 태그만 보이되, 고른 태그는 드물어도 남긴다. */
-export function getVisibleTags(tags: ProblemFacet[], selected: string | null, expanded: boolean) {
-  return expanded
-    ? tags
-    : tags.filter((tag, index) => index < PRIMARY_TAG_COUNT || tag.value === selected);
 }
 
 /** 목록에 없는 플랫폼·태그는 무시한다. */

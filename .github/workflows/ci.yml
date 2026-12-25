@@ -86,17 +86,32 @@ jobs:
         run: npm run build
 
       # 러너에 한글 글꼴이 없으면 네모로 그렸다가 웹 글꼴로 바뀌어, 실제 방문자보다 화면이 크게 밀린 값이 나온다.
+      # 패키지 서버가 응답하지 않는 날이 있어 한 번 받은 글꼴을 저장해 두고 다시 쓴다.
+      - name: Restore Korean system fonts
+        id: korean-fonts
+        uses: actions/cache@v5
+        with:
+          path: ~/.local/share/fonts/noto-cjk
+          key: noto-sans-cjk-v1
+
       - name: Install Korean system fonts
+        if: steps.korean-fonts.outputs.cache-hit != 'true'
         run: |
-          fc-list :lang=ko family | sort -u
-          # 패키지 서버가 응답하지 않으면 작업 제한 시간까지 멈추므로 2분마다 끊고 다시 시도한다.
+          # 응답이 없으면 작업 제한 시간까지 멈추므로 2분마다 끊고 다시 시도한다.
           for attempt in 1 2 3; do
             if sudo timeout -k 10 120 sh -c 'dpkg --configure -a && apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends fonts-noto-cjk'; then
+              mkdir -p ~/.local/share/fonts/noto-cjk
+              cp /usr/share/fonts/opentype/noto/NotoSansCJK-*.ttc ~/.local/share/fonts/noto-cjk/
               exit 0
             fi
             echo "::warning::글꼴 설치 ${attempt}번째 시도가 실패했거나 2분을 넘었습니다."
           done
           exit 1
+
+      - name: Check Korean system fonts
+        run: |
+          fc-cache -f
+          fc-list :lang=ko family | sort -u | grep .
 
       # 예산은 lighthouserc.json. 크기(폰트·CSS·JS)와 LCP·CLS·접근성·SEO는 넘으면 실패, 점수·TBT는 경고.
       # 느린 통신은 추정(simulate)하지 않고 실제로 건다(devtools). 추정값은 스크립트와 첫 글자의 순서에 따라 1초 넘게 흔들린다.

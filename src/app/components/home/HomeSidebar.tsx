@@ -42,7 +42,7 @@ export default function HomeSidebar({ posts }: { posts: PostItem[] }) {
       <nav aria-labelledby="home-categories" className="mt-5 lg:mt-8">
         <h2 id="home-categories" className="text-base font-semibold"><Tr id="landing.categories" /></h2>
         <ul className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:mt-2 lg:block lg:overflow-visible lg:px-0">
-          <Category href="/blog" label={<Tr id="landing.allPosts" />} count={posts.length} />
+          <Category href="/blog?kind=all" label={<Tr id="landing.allPosts" />} count={posts.length} />
           {series.map((s) => (
             <Category key={s.series} href={`/blog/series/${encodeURIComponent(s.series)}`} label={s.series} count={s.count} />
           ))}

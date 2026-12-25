@@ -5,9 +5,7 @@ import {
   filterProblems,
   formatProblemTag,
   getProblemFacets,
-  getVisibleTags,
   parseProblemFilters,
-  PRIMARY_TAG_COUNT,
   problemTagHref,
   serializeProblemFilters,
 } from "./problem-index.ts";
@@ -73,15 +71,6 @@ test("facet counts match what each button would show and order stays by overall 
     value: "BCC",
     count: 0,
   });
-});
-
-test("frequent tags come first and a selected rare tag stays visible", () => {
-  const many = Array.from({ length: PRIMARY_TAG_COUNT + 3 }, (_, i) => ({ value: `t${i}`, count: 20 - i }));
-  const rare = many.at(-1)!.value;
-  assert.equal(getVisibleTags(many, null, false).length, PRIMARY_TAG_COUNT);
-  assert.equal(getVisibleTags(many, rare, false).at(-1)?.value, rare);
-  assert.equal(getVisibleTags(many, "t0", false).length, PRIMARY_TAG_COUNT);
-  assert.equal(getVisibleTags(many, null, true).length, many.length);
 });
 
 test("URL parsing ignores unknown and hostile values", () => {

@@ -1,7 +1,8 @@
 'use client';
 
-import { Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
+import ListToolbar from '../../components/ListToolbar';
 import PostRow, { postRowFocus as focus } from '../../components/PostRow';
 import type { PostItem } from '@/lib/posts';
 import { useT } from '../../components/LocaleProvider';
@@ -25,9 +26,7 @@ function FilteredBlog({ posts }: { posts: PostItem[] }) {
 
 function BlogView({ posts, q: query, tag, kind, shown, update }: BlogViewProps) {
   const t = useT();
-  const [expanded, setExpanded] = useState(false);
   const sortedTags = useMemo(() => getKindTags(posts, kind), [posts, kind]);
-  const visibleTags = expanded ? sortedTags : sortedTags.filter((item,index) => index < 5 || item.tag === tag);
   const results = useMemo(() => filterPosts(posts, query, tag, kind), [posts,query,tag,kind]);
   const visibleCount = getVisiblePostCount(shown, results.length);
   const list = useRef<HTMLOListElement>(null);
@@ -63,44 +62,30 @@ function BlogView({ posts, q: query, tag, kind, shown, update }: BlogViewProps) 
     const available = getKindTags(posts, next);
     update({kind: next, tag: available.some(item => item.tag === tag) ? tag : null});
   };
-  const buttonClass = (selected: boolean) => `min-h-11 rounded-sm px-3 text-sm ${focus} ${selected ? 'bg-muted font-semibold text-foreground underline decoration-accent-brand decoration-2 underline-offset-8' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'}`;
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-5 pb-16 pt-8 sm:px-8 sm:pt-12">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 border-b pb-6">
+    <div className="mx-auto w-full max-w-4xl px-5 pb-16 pt-6 sm:px-8 sm:pt-10">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-6 border-b pb-2 sm:pb-3">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t('blog.pageTitle')}</h1>
         <nav aria-label={t('blog.explore')} className="flex gap-6 text-sm">
           <Link href="/blog/series" className={`inline-flex min-h-11 items-center underline-offset-4 hover:underline ${focus}`}>{t('series.title')}</Link>
+          <Link href="/problems" className={`inline-flex min-h-11 items-center underline-offset-4 hover:underline ${focus}`}>{t('problems.title')}</Link>
         </nav>
       </header>
-      <section aria-label={t('blog.filters')} className="space-y-5 py-6">
-        <div>
-          <label htmlFor="blog-search" className="mb-2 block text-sm font-medium">{t('blog.searchLabel')}</label>
-          <input id="blog-search" type="search" value={query} onChange={e => update({q: e.target.value})} placeholder={t('blog.searchPlaceholder')} aria-controls="blog-results" className={`min-h-12 w-full rounded-sm border border-border bg-background px-4 text-base placeholder:text-muted-foreground ${focus}`} />
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-x-4">
-          <fieldset>
-            <legend className="sr-only">{t('blog.kind')}</legend>
-            <div className="flex flex-wrap gap-1">
-              {(['article','solve-log','all'] as const).map(value => <button key={value} type="button" aria-pressed={kind === value} onClick={() => changeKind(value)} className={buttonClass(kind === value)}>{t(value === 'all' ? 'sidebar.all' : value === 'article' ? 'blog.articles' : 'blog.solveLogs')} <span className="ml-1 tabular-nums text-muted-foreground">{filterPosts(posts, '', null, value).length}</span></button>)}
-            </div>
-          </fieldset>
-          <Link href="/problems" className={`inline-flex min-h-11 items-center gap-1 rounded-sm px-3 text-sm underline underline-offset-4 ${focus}`}>{t('problems.title')} <span aria-hidden>→</span></Link>
-        </div>
-        <fieldset>
-          <legend className="mb-1 text-sm font-medium">{t('blog.tags')}</legend>
-          <div className="flex flex-wrap gap-1">
-            <button type="button" aria-pressed={!tag} onClick={() => update({tag: null})} className={buttonClass(!tag)}>{t('sidebar.all')}</button>
-            {visibleTags.map(item => <button type="button" key={item.tag} aria-pressed={tag === item.tag} onClick={() => update({tag: tag === item.tag ? null : item.tag})} className={buttonClass(tag === item.tag)}>{item.tag} <span className="ml-1 tabular-nums text-muted-foreground">{item.count}</span></button>)}
-            {sortedTags.length > 5 && <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className={`min-h-11 px-3 text-sm underline underline-offset-4 ${focus}`}>{t(expanded ? 'blog.tagsLess' : 'blog.tagsAll')}</button>}
-          </div>
-        </fieldset>
-      </section>
       <section aria-label={t('blog.pageTitle')}>
-        <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 border-b pb-2 text-sm text-muted-foreground">
-          <p ref={resultStatus} tabIndex={-1} className="scroll-mt-14 focus-visible:outline-2 focus-visible:outline-ring" role="status" aria-live="polite" aria-atomic="true">{t('blog.resultCount',{n:results.length})}{tag ? ` · ${tag}` : ''} · {t('blog.latestFirst')}</p>
-          {active && <button type="button" onClick={reset} className={`min-h-11 text-foreground underline underline-offset-4 ${focus}`}>{t('blog.reset')}</button>}
-        </div>
+        <ListToolbar
+          resultsId="blog-results"
+          search={{id: 'blog-search', label: t('blog.searchLabel'), placeholder: t('blog.searchPlaceholder'), value: query, onChange: value => update({q: value})}}
+          tabs={{
+            label: t('blog.kind'),
+            selected: kind,
+            onSelect: value => changeKind(value as KindFilter),
+            options: (['article','solve-log','all'] as const).map(value => ({value, label: t(value === 'all' ? 'sidebar.all' : value === 'article' ? 'blog.articles' : 'blog.solveLogs'), count: filterPosts(posts, '', null, value).length})),
+          }}
+          tags={{label: t('blog.tags'), selected: tag, onSelect: value => update({tag: value}), options: sortedTags.map(item => ({value: item.tag, label: item.tag, count: item.count}))}}
+          status={<p ref={resultStatus} tabIndex={-1} className="scroll-mt-14 focus-visible:outline-2 focus-visible:outline-ring" role="status" aria-live="polite" aria-atomic="true">{t('blog.resultCount',{n:results.length})}{tag ? ` · ${tag}` : ''} · {t('blog.latestFirst')}</p>}
+          onReset={active ? reset : undefined}
+        />
         <ol ref={list} id="blog-results" className="divide-y border-b">
           {results.slice(0, visibleCount).map(({slug,meta}) => <li key={slug}>
             <PostRow slug={slug} meta={meta} renderTag={item => <button type="button" key={item} onClick={() => selectPostTag(item)} aria-label={t('blog.filterTag', {tag: item})} aria-controls="blog-results" className={`min-h-11 rounded-sm px-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline ${focus}`}>{item}</button>} />

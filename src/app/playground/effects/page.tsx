@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function EffectsPage() {
   return (
     <div className="mx-auto mt-6 w-full min-w-0 max-w-6xl px-4 pb-12 md:px-6 lg:px-8">
-      <Link href="/playground" className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm text-muted-foreground hover:text-accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><ArrowLeft size={16} aria-hidden="true" />Playground</Link>
+      <Link href="/playground" className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm text-muted-foreground hover:text-accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><ArrowLeft size={16} aria-hidden="true" />플레이그라운드</Link>
       <header className="mt-4 mb-6">
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">그래픽 실험</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">별의 분포와 색이 겹치는 효과. 장면을 선택하면 바로 실행됩니다.</p>

@@ -68,7 +68,7 @@ function BlogView({ posts, q: query, tag, kind, shown, update }: BlogViewProps) 
   return (
     <div className="mx-auto w-full max-w-4xl px-5 pb-16 pt-8 sm:px-8 sm:pt-12">
       <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 border-b pb-6">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t('blog.pageTitle')} <span className="ml-2 text-lg font-normal tabular-nums text-muted-foreground">{posts.length}</span></h1>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t('blog.pageTitle')}</h1>
         <nav aria-label={t('blog.explore')} className="flex gap-6 text-sm">
           <Link href="/blog/series" className={`inline-flex min-h-11 items-center underline-offset-4 hover:underline ${focus}`}>{t('series.title')}</Link>
         </nav>
@@ -82,7 +82,7 @@ function BlogView({ posts, q: query, tag, kind, shown, update }: BlogViewProps) 
           <fieldset>
             <legend className="sr-only">{t('blog.kind')}</legend>
             <div className="flex flex-wrap gap-1">
-              {(['article','solve-log','all'] as const).map(value => <button key={value} type="button" aria-pressed={kind === value} onClick={() => changeKind(value)} className={buttonClass(kind === value)}>{t(value === 'all' ? 'sidebar.all' : value === 'article' ? 'blog.articles' : 'blog.solveLogs')}</button>)}
+              {(['article','solve-log','all'] as const).map(value => <button key={value} type="button" aria-pressed={kind === value} onClick={() => changeKind(value)} className={buttonClass(kind === value)}>{t(value === 'all' ? 'sidebar.all' : value === 'article' ? 'blog.articles' : 'blog.solveLogs')} <span className="ml-1 tabular-nums text-muted-foreground">{filterPosts(posts, '', null, value).length}</span></button>)}
             </div>
           </fieldset>
           <Link href="/problems" className={`inline-flex min-h-11 items-center gap-1 rounded-sm px-3 text-sm underline underline-offset-4 ${focus}`}>{t('problems.title')} <span aria-hidden>→</span></Link>

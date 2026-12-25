@@ -1,11 +1,12 @@
 'use client';
 
-import { Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 import { useT } from '../../components/LocaleProvider';
+import ListToolbar from '../../components/ListToolbar';
 import { postRowFocus as focus } from '../../components/PostRow';
-import { filterProblems, formatProblemTag, getProblemFacets, getVisibleTags, MAX_QUERY_LENGTH, PRIMARY_TAG_COUNT, type IndexedProblem, type ProblemFilters } from '@/lib/problem-index';
+import { filterProblems, formatProblemTag, getProblemFacets, MAX_QUERY_LENGTH, type IndexedProblem, type ProblemFilters } from '@/lib/problem-index';
 import { useProblemFilters } from './use-problem-filters';
 
 const NO_FILTERS: ProblemFilters = { platform: null, tag: null, q: '' };
@@ -29,51 +30,35 @@ function FilteredProblems({ problems }: { problems: IndexedProblem[] }) {
 function ProblemView({ problems, filters, update }: { problems: IndexedProblem[]; filters: ProblemFilters; update: (values: Partial<ProblemFilters>) => void }) {
   const t = useT();
   const { platform, tag, q } = filters;
-  const [expanded, setExpanded] = useState(false);
   const results = useMemo(() => filterProblems(problems, { platform, tag, q }), [problems, platform, tag, q]);
   const facets = useMemo(() => getProblemFacets(problems, { platform, tag, q }), [problems, platform, tag, q]);
-  const visibleTags = getVisibleTags(facets.tags, tag, expanded);
   const resultStatus = useRef<HTMLParagraphElement>(null);
   const active = Boolean(platform || tag || q);
   const reset = () => {
     update({ platform: null, tag: null, q: '' });
     resultStatus.current?.focus({ preventScroll: true });
   };
-  const buttonClass = (selected: boolean) => `min-h-11 rounded-sm px-3 text-sm ${focus} ${selected ? 'bg-muted font-semibold text-foreground underline decoration-accent-brand decoration-2 underline-offset-8' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'}`;
-  const count = (n: number) => <span className="tabular-nums text-muted-foreground">{n}</span>;
 
   return (
-    <div data-problem-explorer className="mx-auto w-full max-w-4xl px-5 pb-16 pt-8 sm:px-8 sm:pt-12">
-      <header className="border-b pb-6">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t('problems.title')} <span className="ml-2 text-lg font-normal tabular-nums text-muted-foreground">{problems.length}</span></h1>
-        <p className="mt-3 text-sm text-muted-foreground">{t('problems.description')}</p>
+    <div data-problem-explorer className="mx-auto w-full max-w-4xl px-5 pb-16 pt-6 sm:px-8 sm:pt-10">
+      <header className="border-b pb-4">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t('problems.title')}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t('problems.description')}</p>
       </header>
-      <section aria-label={t('problems.filters')} className="space-y-5 py-6">
-        <div>
-          <label htmlFor="problem-search" className="mb-2 block text-sm font-medium">{t('problems.searchLabel')}</label>
-          <input id="problem-search" type="search" value={q} maxLength={MAX_QUERY_LENGTH} onChange={e => update({ q: e.target.value })} placeholder={t('problems.searchPlaceholder')} aria-controls="problem-results" className={`min-h-12 w-full rounded-sm border border-border bg-background px-4 text-base placeholder:text-muted-foreground ${focus}`} />
-        </div>
-        <fieldset>
-          <legend className="mb-1 text-sm font-medium">{t('problems.platform')}</legend>
-          <div className="flex flex-wrap gap-1">
-            <button type="button" aria-pressed={!platform} onClick={() => update({ platform: null })} className={buttonClass(!platform)}>{t('sidebar.all')}&ensp;{count(facets.allPlatforms)}</button>
-            {facets.platforms.map(item => <button type="button" key={item.value} aria-pressed={platform === item.value} onClick={() => update({ platform: platform === item.value ? null : item.value })} className={buttonClass(platform === item.value)}>{item.value}&ensp;{count(item.count)}</button>)}
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend className="mb-1 text-sm font-medium">{t('problems.tags')}</legend>
-          <div id="problem-tags" className="flex flex-wrap gap-1">
-            <button type="button" aria-pressed={!tag} onClick={() => update({ tag: null })} className={buttonClass(!tag)}>{t('sidebar.all')}&ensp;{count(facets.allTags)}</button>
-            {visibleTags.map(item => <button type="button" key={item.value} aria-pressed={tag === item.value} onClick={() => update({ tag: tag === item.value ? null : item.value })} className={buttonClass(tag === item.value)}>{formatProblemTag(item.value)}&ensp;{count(item.count)}</button>)}
-            {facets.tags.length > PRIMARY_TAG_COUNT && <button type="button" aria-expanded={expanded} aria-controls="problem-tags" onClick={() => setExpanded(!expanded)} className={`min-h-11 rounded-sm px-3 text-sm underline underline-offset-4 ${focus}`}>{t(expanded ? 'blog.tagsLess' : 'blog.tagsAll')}</button>}
-          </div>
-        </fieldset>
-      </section>
       <section aria-label={t('problems.title')}>
-        <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 border-b pb-2 text-sm text-muted-foreground">
-          <p ref={resultStatus} tabIndex={-1} className="focus-visible:outline-2 focus-visible:outline-ring" role="status" aria-live="polite" aria-atomic="true">{t(results.length === 1 ? 'problems.resultCountOne' : 'problems.resultCount', { n: results.length })} · {t('blog.latestFirst')}</p>
-          {active && <button type="button" onClick={reset} className={`min-h-11 rounded-sm text-foreground underline underline-offset-4 ${focus}`}>{t('blog.reset')}</button>}
-        </div>
+        <ListToolbar
+          resultsId="problem-results"
+          search={{ id: 'problem-search', label: t('problems.searchLabel'), placeholder: t('problems.searchPlaceholder'), value: q, maxLength: MAX_QUERY_LENGTH, onChange: value => update({ q: value }) }}
+          tabs={{
+            label: t('problems.platform'),
+            selected: platform,
+            onSelect: value => update({ platform: value }),
+            options: [{ value: null, label: t('sidebar.all'), count: facets.allPlatforms }, ...facets.platforms.map(item => ({ value: item.value, label: item.value, count: item.count }))],
+          }}
+          tags={{ label: t('problems.tags'), selected: tag, onSelect: value => update({ tag: value }), options: facets.tags.map(item => ({ value: item.value, label: formatProblemTag(item.value), count: item.count })) }}
+          status={<p ref={resultStatus} tabIndex={-1} className="focus-visible:outline-2 focus-visible:outline-ring" role="status" aria-live="polite" aria-atomic="true">{t(results.length === 1 ? 'problems.resultCountOne' : 'problems.resultCount', { n: results.length })}{tag ? ` · ${formatProblemTag(tag)}` : ''} · {t('blog.latestFirst')}</p>}
+          onReset={active ? reset : undefined}
+        />
         <ol id="problem-results" className="divide-y border-b empty:hidden">
           {results.map(problem => (
             <li key={`${problem.slug}#${problem.anchor}|${problem.link}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-3 sm:grid-cols-[6rem_minmax(0,1fr)_auto]">

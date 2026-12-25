@@ -1,74 +1,63 @@
-import { contentCardClass, contentCardInteractionClass } from "@/lib/ui-styles";
-import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { ChevronRight, FileCode2, Folder } from "lucide-react";
-import { countNotes, noteHref, type NotesTreeNode } from "@/lib/notes";
+import { getNoteBySlug, noteHref, type NotesTreeNode } from "@/lib/notes";
+import Tr from "../Tr";
 
-/** 카테고리를 펼쳐 노트 목록을 확인한 뒤 원하는 글로 이동한다. */
+/** 분류마다 바로 보여 줄 노트 수. 넘으면 나머지는 접어 둬서 노트가 늘어도 첫 화면이 길어지지 않는다. */
+const PREVIEW_COUNT = 6;
+
+type NoteFile = Extract<NotesTreeNode, { type: "file" }>;
+
+const flatten = (nodes: NotesTreeNode[]): NoteFile[] =>
+  nodes.flatMap((node) => (node.type === "file" ? [node] : flatten(node.children)));
+
+/** 노트 첫 화면 — 분류별 노트를 한 번에 고를 수 있게 이름과 설명을 함께 보여 준다. */
 export default function NotesCategoryGrid({ tree }: { tree: NotesTreeNode[] }) {
-  const categories = tree.filter(
-    (node): node is Extract<NotesTreeNode, { type: "folder" }> => node.type === "folder",
-  );
-  const rootNotes = tree.filter((node) => node.type === "file");
+  const groups = [
+    ...tree.flatMap((node) => (node.type === "folder" ? [{ name: node.name, notes: flatten(node.children) }] : [])),
+    { name: "", notes: tree.filter((node) => node.type === "file") },
+  ].filter((group) => group.notes.length > 0);
 
   return (
-    <div className="mt-8 grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
-      {categories.map((category) => {
-        const count = countNotes(category.children);
-        if (count === 0) return null;
-
-        return (
-          <details key={category.path} className={cn(contentCardClass, "group/category open:border-foreground/20")}>
-            <summary className={cn(contentCardInteractionClass, "flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-xl p-5 [&::-webkit-details-marker]:hidden sm:p-6")}>
-              <Folder className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
-              <span className="min-w-0 flex-1 break-words font-semibold">
-                {category.name}
-              </span>
-              <span className="rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums text-muted-foreground">
-                {count}
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open/category:rotate-90 motion-reduce:transition-none" aria-hidden />
-            </summary>
-            <div className="border-t px-3 py-2">
-              <NoteLinks nodes={category.children} />
-            </div>
-          </details>
-        );
-      })}
-      {rootNotes.length > 0 ? (
-        <div className={cn(contentCardClass, "p-3 sm:col-span-2")}>
-          <NoteLinks nodes={rootNotes} />
-        </div>
-      ) : null}
+    <div className="mt-8 space-y-10">
+      {groups.map(({ name, notes }) => (
+        <section key={name} aria-labelledby={name ? `notes-${name}` : undefined}>
+          {name ? (
+            <h2 id={`notes-${name}`} className="border-b pb-2 text-lg font-semibold tracking-tight">
+              {name} <span className="ml-1 text-sm font-normal tabular-nums text-muted-foreground">{notes.length}</span>
+            </h2>
+          ) : null}
+          <NoteLinks notes={notes.slice(0, PREVIEW_COUNT)} />
+          {notes.length > PREVIEW_COUNT ? (
+            <details className="group/more">
+              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-sm text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground group-open/more:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                <Tr id="notes.more" params={{ n: notes.length - PREVIEW_COUNT }} />
+              </summary>
+              <NoteLinks notes={notes.slice(PREVIEW_COUNT)} />
+            </details>
+          ) : null}
+        </section>
+      ))}
     </div>
   );
 }
 
-function NoteLinks({ nodes }: { nodes: NotesTreeNode[] }) {
+function NoteLinks({ notes }: { notes: NoteFile[] }) {
   return (
-    <ul className="space-y-1">
-      {nodes.map((node) => (
-        <li key={node.type === "folder" ? node.path : node.slug.join("/")}>
-          {node.type === "folder" ? (
-            countNotes(node.children) > 0 ? (
-              <div className="py-2">
-                <p className="px-3 pb-1 text-xs font-semibold text-muted-foreground">{node.name}</p>
-                <div className="ml-3 border-l pl-2">
-                  <NoteLinks nodes={node.children} />
-                </div>
-              </div>
-            ) : null
-          ) : (
+    <ul className="grid sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
+      {notes.map((note) => {
+        const description = getNoteBySlug(note.slug)?.meta.description;
+        return (
+          <li key={note.slug.join("/")} className="border-b border-border/60">
             <Link
-              href={noteHref(node.slug)}
-              className="flex min-h-11 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors hover:bg-muted hover:text-accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              href={noteHref(note.slug)}
+              className="group/note block min-h-16 rounded-sm py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <FileCode2 className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-              <span className="min-w-0 break-words">{node.name}</span>
+              <span className="block font-medium underline-offset-4 group-hover/note:text-accent-brand group-hover/note:underline">{note.name}</span>
+              {description ? <span className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{description}</span> : null}
             </Link>
-          )}
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ul>
   );
 }

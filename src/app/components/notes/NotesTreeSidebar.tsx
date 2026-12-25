@@ -50,11 +50,14 @@ export default function NotesTreeSidebar({ tree }: Props) {
 
   const totalCount = React.useMemo(() => countFiles(tree), [tree]);
 
+  // 첫 화면은 본문이 같은 목록을 보여 주므로 옆 목록을 두지 않는다
+  if (pathname === "/notes") return null;
+
   const header = (
     <div className="mb-3 flex items-center justify-between gap-2 border-b pb-3">
       <div className="flex items-center gap-2 text-sm font-semibold">
         <ListTree className="h-4 w-4 text-muted-foreground" />
-        <span>Notes</span>
+        <span>{t("nav.notes")}</span>
       </div>
       <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
         {totalCount}

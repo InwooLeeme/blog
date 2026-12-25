@@ -38,6 +38,7 @@ import JsonLd from "@/app/components/JsonLd";
 import { buildBlogPostingJsonLd, buildBreadcrumbJsonLd } from "@/lib/jsonLd";
 import { hasOwnCover } from "@/lib/post-display";
 import PostCover from "@/app/components/PostCover";
+import MarkRead from "@/app/components/series/MarkRead";
 import NormalizedMdxH1 from "@/app/components/mdx/NormalizedMdxH1";
 import { stripRedundantLeadHeading } from "@/lib/mdx-heading";
 // 별 그림이 들어 있어 글 페이지에서만 받는다
@@ -154,6 +155,7 @@ export default async function PostPage({ params }: PageProps) {
               components={components}
             />
           </div>
+          <MarkRead slug={slug} />
           <footer className="mt-10 border-t pt-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <PostTags tags={meta.tags} />

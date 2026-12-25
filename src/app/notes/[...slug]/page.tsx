@@ -24,12 +24,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const note = getNoteBySlug(slug);
-  if (!note) return {};
+  if (!note) notFound();
   const title = note.meta.title ?? slug[slug.length - 1];
   const description = note.meta.description;
   const canonical = `/notes/${slug.join("/")}`;
   return {
-    title: `Notes | ${title}`,
+    title: `${title} 노트`,
     description,
     alternates: { canonical },
     openGraph: {

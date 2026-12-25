@@ -7,7 +7,6 @@ import { extractBodyTags, extractProblems } from "./problems.ts"
 import { estimateReadingMinutes } from "./reading-time.ts"
 import { toTopics } from "./topics.ts"
 
-export type CoverFit = "cover" | "contain"
 export type PostKind = "article" | "solve-log"
 
 export type PostMeta = {
@@ -17,7 +16,6 @@ export type PostMeta = {
   tags?: string[]
   draft?: boolean
   cover?: string
-  coverFit?: CoverFit
   readingTime?: number
   series?: string
   kind?: PostKind

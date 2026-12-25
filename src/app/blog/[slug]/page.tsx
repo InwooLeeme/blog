@@ -36,7 +36,8 @@ import { Steps, Step } from "@/app/components/mdx/Steps";
 import { Definition } from "@/app/components/mdx/Definition";
 import JsonLd from "@/app/components/JsonLd";
 import { buildBlogPostingJsonLd, buildBreadcrumbJsonLd } from "@/lib/jsonLd";
-import { getPostCoverFit } from "@/lib/post-display";
+import { hasOwnCover } from "@/lib/post-display";
+import PostCover from "@/app/components/PostCover";
 import NormalizedMdxH1 from "@/app/components/mdx/NormalizedMdxH1";
 import { stripRedundantLeadHeading } from "@/lib/mdx-heading";
 // 별 그림이 들어 있어 글 페이지에서만 받는다
@@ -108,7 +109,6 @@ export default async function PostPage({ params }: PageProps) {
   const related = getRelatedPosts(slug, 3);
   const relatedNotes = getRelatedNotes(slug, 4);
   const seriesNav = getSeriesNavigation(slug);
-  const coverFit = getPostCoverFit(meta);
   const displayContent = stripRedundantLeadHeading(content, meta);
 
   return (
@@ -122,6 +122,23 @@ export default async function PostPage({ params }: PageProps) {
       <div className="lg:flex lg:gap-8 lg:items-stretch">
         <article id="post-article" className="mx-auto w-full min-w-0 max-w-[46rem] lg:flex-1">
           <Link href="/blog" className="mt-6 inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"><Tr id="blog.pageTitle" /></Link>
+          <PostCover
+            post={{ slug, meta }}
+            sizes="(min-width: 768px) 736px, 100vw"
+            hero
+            className={`mt-2 rounded-xl border ${hasOwnCover(meta) ? "post-cover--photo" : "post-cover--hero"}`}
+          >
+            {meta.cover ? (
+              <MdxImage
+                src={meta.cover}
+                alt={meta.title}
+                className="h-full w-full border-0 object-cover"
+                wrapperClassName="h-full"
+                sizes="(min-width: 768px) 736px, 100vw"
+                priority
+              />
+            ) : null}
+          </PostCover>
           <PostHeader
             title={meta.title}
             date={meta.date}
@@ -129,27 +146,6 @@ export default async function PostPage({ params }: PageProps) {
             summary={meta.summary}
             series={meta.series}
           />
-          {meta.cover ? (
-            <div
-              className={`relative mb-8 h-[clamp(11rem,32vw,20rem)] overflow-hidden rounded-2xl border ${
-                coverFit === "contain" ? "bg-white" : "bg-card"
-              }`}
-              style={{ viewTransitionName: `post-cover-${slug}` }}
-            >
-              <MdxImage
-                src={meta.cover}
-                alt={meta.title}
-                className={`h-full w-full border-0 ${
-                  coverFit === "contain"
-                    ? "object-contain p-8 sm:p-12"
-                    : "object-cover"
-                }`}
-                wrapperClassName="h-full"
-                sizes="(min-width:1024px) 768px, (min-width:768px) 650px, 100vw"
-                priority
-              />
-            </div>
-          ) : null}
           {/* MDX 본문 */}
           <div id="post-body" className="prose prose-zinc dark:prose-invert prose-main">
             <MDXRemote

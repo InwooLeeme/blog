@@ -3,7 +3,6 @@ import { execFileSync } from "node:child_process";
 import test from "node:test";
 import {
   getEpisodeLabel,
-  getPostCoverFit,
   getPostKind,
 } from "./post-display.ts";
 import type { PostMeta } from "./posts.ts";
@@ -15,28 +14,6 @@ function makeMeta(overrides: Partial<PostMeta> = {}): PostMeta {
     ...overrides,
   };
 }
-
-test("getPostCoverFit: honors an explicit coverFit", () => {
-  assert.equal(getPostCoverFit(makeMeta({ coverFit: "contain" })), "contain");
-  assert.equal(
-    getPostCoverFit(
-      makeMeta({ cover: "/Atcoder_Thumbnail.png", coverFit: "cover" }),
-    ),
-    "cover",
-  );
-});
-
-test("getPostCoverFit: treats the shared AtCoder logo as contain", () => {
-  assert.equal(
-    getPostCoverFit(makeMeta({ cover: "/Atcoder_Thumbnail.png" })),
-    "contain",
-  );
-});
-
-test("getPostCoverFit: defaults ordinary covers to cover", () => {
-  assert.equal(getPostCoverFit(makeMeta({ cover: "/photo.png" })), "cover");
-  assert.equal(getPostCoverFit(makeMeta()), "cover");
-});
 
 test("getEpisodeLabel strips the series prefix", () => {
   const shared = makeMeta({

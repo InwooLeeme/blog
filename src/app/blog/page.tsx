@@ -3,7 +3,7 @@ import BlogExplorer from './_components/BlogExplorer';
 import { siteConfig } from '@/lib/site';
 import type { Metadata } from 'next';
 
-const title = '블로그';
+const title = '블로그 글';
 const description = '개발 기록과 알고리즘 풀이 글을 종류와 태그로 찾아봅니다.';
 
 export const metadata: Metadata = {

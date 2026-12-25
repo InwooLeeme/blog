@@ -4,7 +4,7 @@ import NotesIndexContent from "../components/notes/NotesIndexContent";
 import NotesCategoryGrid from "../components/notes/NotesCategoryGrid";
 
 export const metadata: Metadata = {
-  title: "Notes",
+  title: "알고리즘 노트",
   description: "자주 쓰는 알고리즘 구현 코드 모음",
   alternates: { canonical: "/notes" },
 };

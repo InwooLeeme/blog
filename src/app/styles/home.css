@@ -15,7 +15,7 @@
 @media (width < 40rem) {
   .home-banner .atlas-sky { height: 17rem; }
   .home-banner .atlas-constellation-name { display: none; }
-  .home-banner__veil { background: color-mix(in oklab, var(--atlas-sky) 84%, transparent); }
+  .home-banner__veil { background: linear-gradient(90deg, color-mix(in oklab, var(--atlas-sky) 76%, transparent), color-mix(in oklab, var(--atlas-sky) 36%, transparent)); }
 }
 
 /* 좁은 화면은 표지를 왼쪽에 작게 둔다. 크게 두면 첫 화면에 걸린 대표 글 이미지가 LCP가 되어 늦어진다. */

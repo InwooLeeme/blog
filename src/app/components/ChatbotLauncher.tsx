@@ -4,6 +4,8 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTheme } from "next-themes";
+import { cn } from "@/lib/utils";
+import { useFloatingVisible } from "./use-floating-visible";
 
 interface Props {
   /** 챗봇 호스트 origin. 예: https://portfolio-chatbot.vercel.app */
@@ -18,6 +20,10 @@ export function ChatbotLauncher({ host }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const { resolvedTheme } = useTheme();
+  // 좁은 화면에서는 아래로 읽는 동안 숨겨 본문을 가리지 않는다.
+  const visible = useFloatingVisible(120, true);
+  // ScrollToTop 버튼이 보일 때만 그 위로 올라간다.
+  const stacked = useFloatingVisible(400, false);
 
   const origin = useMemo(() => {
     try {
@@ -122,11 +128,14 @@ export function ChatbotLauncher({ host }: Props) {
       </div>
 
       <div
+        className={cn(
+          "transition-[opacity,translate,bottom] duration-300 motion-reduce:transition-none",
+          !visible && !open && "max-lg:pointer-events-none max-lg:translate-y-4 max-lg:opacity-0 max-lg:focus-within:pointer-events-auto max-lg:focus-within:translate-y-0 max-lg:focus-within:opacity-100",
+        )}
         style={{
           position: "fixed",
           right: 20,
-          // 전역 ScrollToTop 버튼(우하단 24px)과 겹치지 않도록 그 위에 쌓는다
-          bottom: 84,
+          bottom: stacked ? 84 : 24,
           zIndex: 2147483002,
           display: "flex",
           alignItems: "center",
@@ -156,9 +165,8 @@ export function ChatbotLauncher({ host }: Props) {
           onClick={toggle}
           aria-label={open ? "챗봇 닫기" : "챗봇 열기"}
           aria-expanded={open}
+          className="size-12 sm:size-14"
           style={{
-            width: 56,
-            height: 56,
             borderRadius: "50%",
             border: 0,
             cursor: "pointer",

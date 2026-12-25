@@ -10,9 +10,9 @@ import IconGithub from "../icon/IconGithub";
 const linkClass =
   "flex min-h-9 items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-function Category({ href, label, count }: { href: string; label: ReactNode; count: number }) {
+function Category({ href, label, count, series }: { href: string; label: ReactNode; count: number; series?: string }) {
   return (
-    <li className="shrink-0">
+    <li className="shrink-0" data-series={series}>
       <Link
         href={href}
         className="flex min-h-10 items-center justify-between gap-3 whitespace-nowrap rounded-full border px-3 text-sm transition-colors hover:text-accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:rounded-none lg:border-0 lg:border-b lg:px-0"
@@ -44,7 +44,7 @@ export default function HomeSidebar({ posts }: { posts: PostItem[] }) {
         <ul className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:mt-2 lg:block lg:overflow-visible lg:px-0">
           <Category href="/blog?kind=all" label={<Tr id="landing.allPosts" />} count={posts.length} />
           {series.map((s) => (
-            <Category key={s.series} href={`/blog/series/${encodeURIComponent(s.series)}`} label={s.series} count={s.count} />
+            <Category key={s.series} href={`/blog/series/${encodeURIComponent(s.series)}`} label={s.series} count={s.count} series={s.series} />
           ))}
         </ul>
       </nav>

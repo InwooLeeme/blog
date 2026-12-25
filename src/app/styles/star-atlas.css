@@ -1,21 +1,5 @@
-/* 홈 성도 히어로 — 라이트는 종이 성도, 다크는 밤하늘 */
+/* 홈 성도 — 그림이므로 라이트 모드에서도 밤하늘 색을 쓴다 */
 .star-atlas {
-  --atlas-sky: oklch(0.968 0.006 255);
-  --atlas-ink: oklch(0.2 0.02 262);
-  --atlas-muted: oklch(0.45 0.02 262);
-  --atlas-star: oklch(0.22 0.03 262);
-  --atlas-dust: oklch(0.35 0.02 262 / 0.35);
-  --atlas-line: oklch(0.4 0.03 262 / 0.38);
-  --atlas-grid: oklch(0.4 0.02 262 / 0.08);
-  --atlas-accent: var(--accent-brand);
-  --atlas-glow: 0.34;
-  background:
-    radial-gradient(120% 90% at 85% 100%, oklch(0.92 0.02 250 / 0.7), transparent 60%),
-    var(--atlas-sky);
-  color: var(--atlas-ink);
-}
-
-.dark .star-atlas {
   --atlas-sky: oklch(0.12 0.018 266);
   --atlas-ink: oklch(0.97 0.006 90);
   --atlas-muted: oklch(0.72 0.015 262);
@@ -23,7 +7,9 @@
   --atlas-dust: oklch(0.85 0.02 262 / 0.5);
   --atlas-line: oklch(0.7 0.05 255 / 0.32);
   --atlas-grid: oklch(1 0 0 / 0.05);
+  --atlas-accent: oklch(0.78 0.12 197);
   --atlas-glow: 0.55;
+  color: var(--atlas-ink);
   background:
     radial-gradient(120% 90% at 85% 100%, oklch(0.22 0.05 262 / 0.75), transparent 60%),
     var(--atlas-sky);
@@ -103,3 +89,23 @@
   .atlas-twinkle,
   .atlas-latest__pulse { animation: none; }
 }
+
+/* 캔버스가 켜지면 별빛과 선은 캔버스가 그리고, SVG는 링크·제목·시리즈 이름만 보여 준다 */
+.living-sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+.star-atlas[data-sky="live"] .living-sky { opacity: 1; }
+.star-atlas[data-sky="live"] :is(.atlas-bg, .atlas-constellation, .atlas-star__core, .atlas-star__glow, .atlas-latest__pulse, .atlas-twinkle) { visibility: hidden; animation: none; }
+.living-sky__ring { position: absolute; width: 0; height: 0; pointer-events: none; }
+.living-sky__ring i {
+  position: absolute;
+  inset: -11px;
+  border: 1.2px solid var(--atlas-accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: atlas-pulse 3.2s ease-out 2.6s infinite;
+  will-change: transform, opacity;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .star-atlas:not([data-sky]) :is(.atlas-constellation, .atlas-star__core, .atlas-star__glow) { opacity: 0.18; }
+}
+.atlas-constellation-name text { transition: fill 200ms; }
+.atlas-constellation-name text:hover { fill: var(--atlas-ink); }

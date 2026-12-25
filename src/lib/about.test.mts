@@ -9,7 +9,7 @@ test("projects: 크롤링 프로젝트를 제외하고 임팩트순으로 정렬
     ko.projects.map((p) => p.name),
     [
       "MCP Assistant",
-      "TMI — 회전기계 진단 에이전트",
+      "설비 모니터링 AI 진단 시스템",
       "AI 포트폴리오 챗봇",
       "분자 독성 예측",
       "SKOJ — SKALA 교육생용 온라인 저지",
@@ -22,7 +22,7 @@ test("projects: 크롤링 프로젝트를 제외하고 임팩트순으로 정렬
     en.projects.map((p) => p.name),
     [
       "MCP Assistant",
-      "TMI — Rotating Machinery Diagnosis Agent",
+      "AI Diagnosis System for Equipment Monitoring",
       "AI Portfolio Chatbot",
       "Molecular Toxicity Prediction",
       "SKOJ — Online Judge for SKALA Trainees",

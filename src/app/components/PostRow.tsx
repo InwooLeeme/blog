@@ -10,7 +10,7 @@ export const postRowFocus =
 
 /**
  * 블로그 목록과 태그 페이지가 함께 쓰는 글 한 줄.
- * 아티클은 제목·요약·날짜·태그를, 풀이 로그는 날짜·제목·출처만 한 줄로 보여 준다.
+ * 아티클은 제목·요약·날짜·태그를, 풀이 로그는 날짜·제목·출처만 한 줄로 보여 준다(좁은 화면은 제목 아래에 날짜와 출처).
  * 태그를 어떻게 다룰지(필터 버튼 / 태그 페이지 링크)는 쓰는 쪽이 renderTag로 정한다.
  */
 export default function PostRow({
@@ -35,11 +35,11 @@ export default function PostRow({
 
   if (compact) {
     return (
-      <article className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-3">
+      <article className="flex flex-wrap items-baseline gap-x-4 py-3">
         <time dateTime={meta.date} className="shrink-0 whitespace-nowrap text-sm tabular-nums text-muted-foreground sm:w-32">
           {formatPostDate(meta.date)}
         </time>
-        <h2 className="min-w-0 flex-1 text-base font-medium leading-snug">{title}</h2>
+        <h2 className="order-first w-full min-w-0 text-base font-medium leading-snug sm:order-none sm:w-auto sm:flex-1">{title}</h2>
         {meta.tags?.slice(0, 1).map(renderTag)}
       </article>
     );

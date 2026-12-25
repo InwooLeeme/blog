@@ -16,7 +16,7 @@ export default function NotesIndexPage() {
 
   return (
     <div>
-      <article className="prose prose-zinc dark:prose-invert prose-main">
+      <article className="prose prose-zinc dark:prose-invert prose-main max-w-none">
         <h1>Notes</h1>
         <NotesIndexContent categoryCount={categoryCount} noteCount={noteCount} />
       </article>

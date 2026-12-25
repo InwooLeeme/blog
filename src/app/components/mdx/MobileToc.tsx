@@ -20,7 +20,7 @@ import { useFloatingVisible } from "../use-floating-visible";
 type Heading = { id: string; text: string; level: number };
 
 /**
- * 모바일/태블릿용 목차
+ * 모바일/태블릿용 목차 — 코드 블록의 복사 버튼을 가리지 않게 왼쪽 아래에 둔다
  */
 export default function MobileToc() {
   const t = useT();
@@ -79,13 +79,13 @@ export default function MobileToc() {
           type="button"
           aria-label={t("toc.open")}
           className={cn(
-            "fixed bottom-20 right-6 z-40 inline-flex h-11 items-center gap-2 rounded-sm border bg-card/95 px-4 text-sm font-medium text-foreground shadow-sm backdrop-blur transition-[opacity,translate,color,border-color] duration-300 hover:border-accent-brand/40 hover:text-accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:hidden",
+            "fixed bottom-6 left-5 z-40 inline-flex h-11 items-center gap-2 rounded-sm border bg-card/95 px-4 text-sm font-medium text-foreground shadow-sm backdrop-blur transition-[opacity,translate,color,border-color] duration-300 hover:border-accent-brand/40 hover:text-accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:hidden",
             // 숨겨도 키보드 포커스가 오면 다시 보이게 한다.
             visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0 focus-visible:pointer-events-auto focus-visible:translate-y-0 focus-visible:opacity-100",
           )}
         >
           <List className="h-5 w-5" />
-          {t("toc.title")}
+          <span className="max-[22.5rem]:hidden">{t("toc.title")}</span>
         </button>
       </SheetTrigger>
       <SheetContent closeLabel={t("detail.closeToc")} side="bottom" className="max-h-[70dvh] gap-0 p-0 pb-[env(safe-area-inset-bottom)] [&>button]:h-11 [&>button]:w-11 [&>button]:top-1"

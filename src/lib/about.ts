@@ -2,12 +2,6 @@
  * About 페이지 데이터.
  */
 
-export const aboutSummary = [
-  "알고리즘 문제 해결을 좋아하고, 그 사고방식을 웹/AI 도구 개발에 적용합니다.",
-  "Next.js 기반 서비스와 MCP/LLM 에이전트 프로젝트를 만들고 있습니다.",
-  "성능 개선, 자동화, 지식 기록에 관심이 많습니다.",
-] as const;
-
 /** 기술 스택 — 카테고리별 묶음 */
 export type TechLevel = "main" | "used" | "learning";
 export type TechItem = { name: string; level: TechLevel };
@@ -169,27 +163,28 @@ export type ProjectLink = {
 export type Project = {
   name: string;
   meta?: string; // 연도·구분 등 작은 메타 텍스트 (링크와 중복되는 URL은 넣지 않음)
-  highlights: string[]; // 불릿 설명
+  metrics?: { label: string; before?: string; after: string }[]; // 측정한 성과
+  highlights: string[]; // 첫 문장은 프로젝트 소개, 나머지는 한 일
   tech?: string[];
   links?: ProjectLink[];
-  image?: string; // 카드 상단 커버 이미지 (없으면 생략)
-  accent?: string; // 카드 시그니처 색 (hex)
+  image?: string; // 카드 표지 이미지 (없으면 생략)
 };
 
 export const projects: Project[] = [
   {
     name: "MCP Assistant",
-    meta: "2025–2026 · 4인 팀 캡스톤 → 개인 업그레이드",
-    highlights: [
-      "MCP 기반 PC 제어 에이전트 — 자연어 명령을 LLM이 해석해 실제 OS 조작 수행",
-      "판단(Agent)과 실행(MCP 서버) 분리 — 서버는 다른 클라이언트에서도 재사용 가능",
-      "프로그램 실행·URL/유튜브 재생·미디어 제어·폴더 열기를 mcp_servers.json 등록만으로 확장, 처리 과정은 SSE로 실시간 스트리밍",
-      "planner·executor·selector 3단계에서 planner 단독 실행으로 단순화 — 순서가 고정된 구간에 매번 LLM을 물을 필요가 없다고 판단, 명령당 Gemini 호출 3회→1회 감소",
-      "McpPool 도입으로 서버 접속·도구 라우팅을 앱 기동 시 1회만 수행하도록 캐싱",
-      "도구 응답이 대화 기록에 누적돼 다음 계획에 지시처럼 오인될 수 있음을 확인, planner 프롬프트에 프롬프트 인젝션 방어 추가",
-      "Tauri + PyInstaller 데스크톱 패키징, 사이드바 기반 대화 기억 기능 추가",
+    meta: "2025 · 4인 팀 캡스톤",
+    metrics: [
+      { label: "응답 시간", before: "약 5초", after: "2초" },
+      { label: "명령당 LLM 호출", before: "3회", after: "2회" },
     ],
-    tech: ["Next.js", "TypeScript", "Tauri", "Rust", "FastAPI", "Python", "AutoGen", "Google Gemini", "yt-dlp"],
+    highlights: [
+      "말로 시키면 PC를 대신 조작하는 비서. 캡스톤에서 AI 에이전트와 로컬 실행 서버를 맡았다.",
+      "명령 하나에 5초가 걸려 단계별 시간을 직접 측정했다. 이미 정한 동작을 실행할 코드를 LLM이 매번 새로 쓰고 있었다.",
+      "그 호출을 없애고 모델을 GPT-4에서 GPT-4.1 nano로 바꿨다. 응답 시간은 두 변경을 합친 값이고, 같은 명령 5회의 평균이다.",
+      "구축 방안을 논문으로 발표해 한국정보기술학회 우수논문상을 받았다.",
+    ],
+    tech: ["Python", "FastAPI", "AutoGen", "OpenAI API", "Whisper"],
     links: [
       {
         label: "GitHub",
@@ -203,33 +198,27 @@ export const projects: Project[] = [
       },
       { label: "구현 기록", href: "/blog/mcp_assistant", type: "post" },
     ],
-    image: "https://inwooleeme.github.io/assets/projects/mcp_assistant_demo.png",
-    accent: "#0891b2",
   },
   {
     name: "설비 모니터링 AI 진단 시스템",
     meta: "2026 · 6인 팀 프로젝트",
     highlights: [
-      "설비 센서 값을 실시간으로 감시하고, 이상 알람의 원인을 AI 에이전트가 진단하는 시스템",
-      "센서 데이터 생성기와 Infra/DevOps를 맡고, 실시간 센서 차트·알람 화면 등 프론트엔드를 팀원과 나눠 구현",
-      "팀원이 만든 AI 진단을 고도화 — 증상이 비슷한 고장 구분, 대표 알람 선택 기준 정리, 고장 사례로 진단을 채점하는 도구 추가",
-      "값이 바뀔 때만 오는 센서 입력에서 '값 유지'와 '센서 끊김'을 구분하도록 개선",
-      "Kafka·Redis·PostgreSQL이 끊겨도 값이 사라지지 않도록 디스크 버퍼와 재전송을 추가하고, 실제 장애를 만들어 검증",
-      "매초 DB를 조회하던 작업을 PostgreSQL LISTEN/NOTIFY로 바꾸고, 결과가 같은 진단에서는 LLM 호출 생략",
+      "설비 센서를 실시간으로 지켜보고, 이상 알람이 울리면 AI 에이전트가 원인을 진단하는 시스템.",
+      "센서 데이터 생성기와 인프라를 맡았다. 프론트엔드는 팀원과 나눠 실시간 센서 차트와 알람 화면을 만들었다.",
+      "팀원이 만든 AI 진단을 고도화했다. 증상이 비슷한 고장을 구분하게 하고, 고장 사례로 진단을 채점하는 도구를 만들었다.",
+      "센서가 값이 바뀔 때만 보내면 '그대로'와 '끊김'이 똑같이 보인다. 둘을 구분하게 고쳤다.",
+      "Kafka·Redis·PostgreSQL이 끊겨도 값이 사라지지 않게 디스크 버퍼와 재전송을 넣고, 실제로 끊어 보며 확인했다.",
     ],
-    tech: ["Python", "Kafka", "PostgreSQL", "Redis", "FastAPI", "React", "TypeScript", "ECharts", "Docker", "Kubernetes", "GitHub Actions"],
-    accent: "#4f46e5",
+    tech: ["Python", "Kafka", "PostgreSQL", "Redis", "FastAPI", "React", "TypeScript", "Docker", "Kubernetes", "GitHub Actions"],
   },
   {
     name: "AI 포트폴리오 챗봇",
     meta: "2026",
     highlights: [
-      "포트폴리오를 대화형으로 소개하는 RAG 챗봇 (LangChain.js + Google Gemini)",
-      "포트폴리오 내용을 벡터로 사전 저장하고, 질문과 관련된 부분을 검색해 답변 생성",
-      "이전 대화를 기억해 후속 질문의 맥락 유지, 답변 스트리밍 및 근거 출처 표시",
-      "질문거리가 없을 때를 위한 추천 질문 제공",
-      "다른 사이트에 임베드 가능한 first-party 로더로 구현 — 사이트 전역 플로팅 버튼으로 모달 오픈",
-      "부모 페이지의 다크/라이트 테마를 postMessage로 수신해 새로고침 없이 실시간 동기화",
+      "내 포트폴리오를 대신 설명하는 챗봇. 이 페이지 오른쪽 아래 버튼으로 열 수 있다.",
+      "포트폴리오 내용을 벡터로 저장해 두고, 질문과 관련된 부분을 찾아 답한다. 답에는 출처를 함께 보여 준다.",
+      "앞선 대화를 기억해 이어지는 질문에도 답하고, 무엇을 물을지 모를 때를 위해 추천 질문을 띄운다.",
+      "다른 사이트에도 붙일 수 있게 로더로 만들었다. 붙인 페이지의 다크·라이트 모드를 따라간다.",
     ],
     tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "LangChain.js", "Google Gemini"],
     links: [
@@ -244,40 +233,47 @@ export const projects: Project[] = [
         type: "external",
       },
     ],
-    accent: "#7c3aed",
   },
   {
     name: "분자 독성 예측",
-    meta: "2026 · 6인 팀 프로젝트",
+    meta: "2026 · 데이터 탐색 5인, 모델링 개인",
+    metrics: [
+      { label: "F1 점수", before: "0.8181", after: "0.8381" },
+      { label: "순위", after: "160명 중 약 34위" },
+    ],
     highlights: [
-      "분자의 구조·물성 데이터로 독성 여부를 분류",
-      "특성과 모델(RF, ExtraTrees, XGBoost, LightGBM)을 비교하고 최종 노트북 작성",
-      "데이터 누수를 막기 위해 scaffold 기반으로 학습·검증 데이터 분할",
-      "RF + ExtraTrees 앙상블로 F1 0.8483",
+      "분자의 구조와 물성으로 독성 여부를 분류하는 과제.",
+      "변수 약 3,000개 중 대부분이 비어 있었다. 변수 그룹을 하나씩 빼며 비교해, 거의 비어 있는 그룹을 제거했다.",
+      "같은 분자가 학습과 검증에 함께 들어가면 점수가 부풀려진다. 팀원들과 상의해 분자 골격(scaffold)을 기준으로 나눴다.",
+      "여러 모델을 같은 조건에서 비교해 점수가 가장 좋은 모델을 골랐다.",
     ],
     tech: ["Random Forest", "ExtraTrees", "XGBoost", "LightGBM"],
-    accent: "#0d9488",
   },
   {
     name: "SKOJ — SKALA 교육생용 온라인 저지",
     meta: "2026 · 공동 개발·문제 출제",
-    highlights: [
-      "SKALA 교육생을 위한 온라인 저지를 공동 개발",
-      "지문·정답 풀이·테스트 데이터·검수를 포함해 약 350문제 출제",
-      "AI를 활용한 워크플로로 문제 생성과 업로드를 자동화해 처리량을 약 2배로 향상",
+    metrics: [
+      { label: "주당 등록 문제", before: "약 50개", after: "평균 350개" },
     ],
-    accent: "#d97706",
+    highlights: [
+      "SKALA 교육생이 문제를 풀고 자동 채점받는 사이트. 공동 개발했고, 출제와 검수는 혼자 맡았다.",
+      "문제 하나를 만드는 데 걸리는 시간은 대부분 지문과 테스트 데이터에 들었다. 지문, 정답 코드, 데이터, 등록을 한 번에 처리하도록 AI로 자동화했다.",
+      "AI가 틀리기 쉬운 DP와 그리디 문제는 직접 풀어 AI의 정답과 비교했다.",
+    ],
   },
   {
     name: "NASDAQ 주가 데이터 시각화",
     meta: "2024–2026 · 4인 팀 프로젝트 → 개인 개선",
+    metrics: [
+      { label: "API 응답", before: "1.99MB", after: "263KB" },
+      { label: "응답 시간", before: "약 2초", after: "0.15~0.49초" },
+      { label: "JS 번들", before: "183KB", after: "99KB" },
+    ],
     highlights: [
-      "나스닥 일봉 11,125개를 캔들스틱으로 시각화하는 웹 서비스 — 데이터베이스 수업 실습으로 시작, React 기반 프론트엔드 담당",
-      "데이터 절단 대신 gzip 압축을 선택 — 핵심 기능을 유지하면서 API 응답 1.99MB→263KB, 응답 시간 약 2초→0.15~0.49초로 개선",
-      "서버리스 콜드 스타트가 남는 메모리 캐시 대신 CDN 엣지 캐싱을 선택, 첫 요청 이후 백엔드를 거치지 않도록 구성",
-      "ApexCharts는 캔들마다 SVG 엘리먼트를 생성해 1만 개 이상에서 구조적으로 느림 → 캔버스 기반 lightweight-charts로 교체, JS 번들 183KB→99KB(gzip) 동반 감소",
-      "코사인·피어슨 유사도로 기준 구간과 닮은 과거 구간을 찾는 패턴 분석 추가",
-      "백엔드를 API 전용으로 분리하고 프론트엔드를 Vercel에 배포",
+      "나스닥 일봉 11,125개를 캔들 차트로 보여 주는 웹 서비스. 데이터베이스 수업 과제로 시작했고 프론트엔드를 맡았다.",
+      "데이터를 잘라 내는 대신 gzip으로 압축하고, 첫 요청 뒤에는 CDN이 응답하게 해 백엔드를 거치지 않는다.",
+      "ApexCharts는 캔들마다 SVG 요소를 만들어 1만 개가 넘으면 느렸다. 캔버스에 그리는 lightweight-charts로 바꿨다.",
+      "코사인·피어슨 유사도로 지금과 닮은 과거 구간을 찾는 기능을 더했다.",
     ],
     tech: ["React", "JavaScript", "lightweight-charts", "FastAPI", "SQLite", "Vercel"],
     links: [
@@ -294,17 +290,18 @@ export const projects: Project[] = [
       { label: "개선 기록", href: "/blog/nasdaq_pattern_chart", type: "post" },
     ],
     image: "https://inwooleeme.github.io/assets/projects/database-nasdaq-page.png",
-    accent: "#059669",
   },
   {
     name: "개발자 소득 분석 파이프라인",
     meta: "2026 · 6인 팀 프로젝트",
+    metrics: [
+      { label: "테스트 R²", before: "0.5563", after: "0.5920" },
+    ],
     highlights: [
-      "Stack Overflow 2024 개발자 설문 원본 65,437건을 전처리해 17,535건으로 \"AI 도구에 우호적인 개발자는 연봉이 다른가\"를 분석한 재현 가능한 End-to-End 파이프라인",
-      "AI 우호 그룹의 평균 연봉이 그 외 그룹보다 $7,103 낮았으며, Welch's t-test에서는 유의했지만 Cohen's d는 -0.114로 효과크기가 작음을 함께 제시",
-      "국가·경력·직군·학력·조직 규모·근무 형태·연령을 포함한 RidgeCV 확장 모델로 테스트 R²를 0.5563에서 0.5920으로 개선하고 인과관계로 단정할 수 없는 한계 명시",
-      "Pandas·Polars의 로딩·필터·집계 성능을 비교하고 shape와 관심 컬럼 결측치 집계의 일치를 확인했으며, 전처리부터 마크다운 리포트 생성까지 0~8단계 모듈로 자동화",
-      "국가·경력·직군·AI 태도 필터와 KPI·Plotly 차트를 제공하는 Dash 대시보드를 구축하고 Docker Compose·Gunicorn 실행 환경 구성",
+      "AI 도구에 우호적인 개발자는 연봉이 다를까? Stack Overflow 2024 설문 65,437건을 17,535건으로 정리해 분석했다.",
+      "우호 그룹의 평균 연봉이 $7,103 낮았다. 통계적으로는 유의했지만 효과크기(Cohen's d -0.114)가 작다는 점도 함께 적었다.",
+      "국가·경력·직군 등을 넣은 RidgeCV 모델로 설명력을 높였고, 인과관계로 볼 수 없다는 한계를 밝혔다.",
+      "전처리부터 리포트 생성까지 자동화하고, 조건별로 살펴보는 Dash 대시보드를 만들었다.",
     ],
     tech: [
       "Python",
@@ -328,17 +325,18 @@ export const projects: Project[] = [
         type: "github",
       },
     ],
-    accent: "#2563eb",
   },
   {
     name: "개인 알고리즘·기술 블로그",
     meta: "2025–현재",
+    metrics: [
+      { label: "Lighthouse 모바일", before: "74점", after: "95점" },
+      { label: "LCP", before: "12.2초", after: "2.9초" },
+      { label: "전송량", before: "1.95MB", after: "361KB" },
+    ],
     highlights: [
-      "Next.js + MDX 기반 알고리즘·개발 블로그 구축",
-      "Lighthouse 모바일 Performance 74→95점 개선 (LCP 12.2초→2.9초, 전송량 1.95MB→361KB)",
-      "캔버스 애니메이션을 병목으로 오진했으나 실제 트레이스 측정으로 전역 폰트 preload가 원인임을 확인해 수정",
-      "다크모드·스크롤 등장·페이지 전환 인터랙션 적용",
-      "Vercel 정적 호스팅",
+      "지금 보고 있는 이 블로그. Next.js와 MDX로 만들었다.",
+      "처음에는 캔버스 애니메이션이 느린 원인이라고 생각했다. 실제로 재 보니 모든 페이지에서 미리 받던 폰트가 문제였다.",
     ],
     tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "MDX"],
     links: [
@@ -348,7 +346,6 @@ export const projects: Project[] = [
       { label: "404 디버깅 기록", href: "/blog/nextjs_dynamic_params_decoding", type: "post" },
     ],
     image: "https://inwooleeme.github.io/assets/projects/BlogThumbnail.png",
-    accent: "#f43f5e",
   },
 ];
 

@@ -3,27 +3,34 @@
 import Image from "next/image";
 import { FileText } from "lucide-react";
 import { siteConfig } from "@/lib/site";
+import { renderSeriesSvg } from "@/lib/post-cover";
 import IconGithub from "../icon/IconGithub";
 import { useT } from "../LocaleProvider";
+
+const SKY = { __html: renderSeriesSvg(siteConfig.author, 8, 230) };
+const BUTTON =
+  "inline-flex h-9 items-center gap-1.5 rounded-md border border-white/25 px-3 text-sm transition hover:border-white/60 hover:bg-white/10";
 
 export default function AboutHero() {
   const t = useT();
   return (
-    <header className="mb-10 flex flex-col items-center py-12 text-center">
+    <header className="post-cover about-hero mb-10">
+      <div className="about-hero__sky" dangerouslySetInnerHTML={SKY} />
+      <div className="about-hero__text">
       <Image
         src="/avatar.png"
         alt={t("about.avatarAlt", { author: siteConfig.author })}
-        width={112}
-        height={112}
+        width={88}
+        height={88}
         priority
-        className="h-28 w-28 rounded-full ring-1 ring-border"
+        className="h-22 w-22 rounded-full ring-1 ring-white/30"
       />
-      <h1 className="mt-5 text-3xl font-bold tracking-tight">{siteConfig.author}</h1>
-      <p className="mt-2 font-semibold text-accent-brand">{t("about.targetRole")}</p>
-      <p className="mt-2 text-lg font-medium text-foreground/80">
+      <h1 className="mt-5 text-3xl font-bold sm:text-4xl tracking-tight">{siteConfig.author}</h1>
+      <p className="mt-2 font-semibold about-hero__role">{t("about.targetRole")}</p>
+      <p className="mt-2 text-lg font-medium">
         {t("about.heroTitle")}
       </p>
-      <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+      <p className="mt-3 max-w-xl text-sm leading-relaxed opacity-85 [word-break:keep-all]">
         {t("about.heroLine1")}
         <br/>
         {t("about.heroLine2")}
@@ -34,7 +41,7 @@ export default function AboutHero() {
           target="_blank"
           rel="noreferrer"
           aria-label="GitHub"
-          className="grid h-9 w-9 place-items-center rounded-md border text-muted-foreground transition hover:border-foreground/40 hover:text-foreground"
+          className={BUTTON}
         >
           <IconGithub width={18} height={18} />
         </a>
@@ -42,17 +49,18 @@ export default function AboutHero() {
           href={siteConfig.solvedacUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-9 items-center rounded-md border px-3 text-sm text-muted-foreground transition hover:border-foreground/40 hover:text-foreground"
+          className={BUTTON}
         >
           solved.ac
         </a>
         <a
           href="#resume"
-          className="inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-sm text-muted-foreground transition hover:border-foreground/40 hover:text-foreground"
+          className={BUTTON}
         >
           <FileText className="h-4 w-4" aria-hidden />
           {t("about.resume")}
         </a>
+      </div>
       </div>
     </header>
   );

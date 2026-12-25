@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { Download, ExternalLink, FileText } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
 import { useT } from "../LocaleProvider";
@@ -15,7 +16,7 @@ const buttonClass =
 export default function ResumeSection() {
   const t = useT();
   return (
-    <section id="resume" className="scroll-mt-10">
+    <section id="resume" className="scroll-mt-10" style={{ "--hue": 200 } as CSSProperties}>
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <SectionHeading icon={<FileText className="h-5 w-5" />}>{t("about.resume")}</SectionHeading>
         <div className="mb-5 flex flex-wrap items-center gap-2">
@@ -37,15 +38,18 @@ export default function ResumeSection() {
         </div>
       </div>
 
-      {/* 모바일 브라우저는 iframe 안의 PDF를 대부분 렌더링하지 못하므로 md 이상에서만 미리보기 */}
-      <div className="hidden overflow-hidden rounded-lg border bg-muted/30 md:block">
+      {/* 모바일 브라우저는 iframe 안의 PDF를 대부분 렌더링하지 못하므로 md 이상에서만, 펼쳤을 때 미리보기 */}
+      <details className="group hidden rounded-lg border bg-muted/30 md:block">
+        <summary className="cursor-pointer px-4 py-3 text-sm text-muted-foreground hover:text-foreground">
+          {t("about.resumePreview")}
+        </summary>
         <iframe
           src={`${RESUME_PATH}#view=FitH`}
           title={t("about.resumePreview")}
           loading="lazy"
-          className="h-[80vh] min-h-[640px] w-full"
+          className="h-[80vh] min-h-[640px] w-full border-t"
         />
-      </div>
+      </details>
       <p className="rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground md:hidden">
         {t("about.resumeMobileHint")}
       </p>

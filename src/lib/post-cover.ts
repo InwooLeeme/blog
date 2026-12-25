@@ -19,6 +19,25 @@ export function getCoverHue(meta: Pick<PostMeta, "series">): number {
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
+/** 시리즈의 별자리. 별 하나가 글 하나이고, 마지막 회차가 가장 밝다. */
+export function renderSeriesSvg(name: string, episodes: number, height = HEIGHT): string {
+  const at = (key: string) => hashUnit(`${name}:${key}`);
+  const step = (WIDTH - 72) / Math.max(episodes - 1, 1);
+  const jitter = Math.min(step * 0.4, 24);
+  const top = 24;
+  const span = height - top * 2;
+  let level = 0.35 + at("start") * 0.3;
+  const stars = Array.from({ length: episodes }, (_, i) => {
+    if (i) level += (level > 0.5 ? -1 : 1) * (0.15 + at(`y${i}`) * 0.4);
+    return {
+      x: round(episodes === 1 ? WIDTH / 2 : 36 + step * i + (at(`x${i}`) - 0.5) * jitter),
+      y: round(top + level * span),
+      r: round(1.9 + at(`r${i}`) * 1.2),
+    };
+  });
+  return drawSky(at, stars, episodes - 1, height);
+}
+
 /** 표지 그림이 없는 글에 slug마다 다른 별자리를 그린다. 같은 글은 항상 같은 그림이 나온다. */
 export function renderCoverSvg(slug: string): string {
   const at = (key: string) => hashUnit(`${slug}:${key}`);
@@ -28,15 +47,20 @@ export function renderCoverSvg(slug: string): string {
     y: round(38 + at(`y${i}`) * (HEIGHT - 92)),
     r: 2.2 + at(`r${i}`) * 1.6,
   }));
-  const main = Math.floor(at("main") * count);
+  return drawSky(at, stars, Math.floor(at("main") * count), HEIGHT);
+}
+
+type Star = { x: number; y: number; r: number };
+
+function drawSky(at: (key: string) => number, stars: Star[], main: number, height: number): string {
   const dust = Array.from({ length: 46 }, (_, i) => ({
     x: round(at(`dx${i}`) * WIDTH),
-    y: round(at(`dy${i}`) * HEIGHT),
+    y: round(at(`dy${i}`) * height),
     r: round(0.4 + at(`dr${i}`) * 0.8),
   }));
   const lit = stars[main];
   return (
-    `<svg viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">` +
+    `<svg viewBox="0 0 ${WIDTH} ${height}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">` +
     `<path class="cover-dust" d="${circlesPath(dust)}"/>` +
     `<path class="cover-line" d="M${stars.map((s) => `${s.x} ${s.y}`).join("L")}"/>` +
     `<circle class="cover-glow" cx="${lit.x}" cy="${lit.y}" r="26"/>` +

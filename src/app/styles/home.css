@@ -58,3 +58,32 @@
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+/* 시리즈 — 별 하나가 글 하나인 별자리 */
+.series-hero { aspect-ratio: auto; border-radius: 0.75rem; color: var(--cover-ink); }
+.series-hero svg { height: auto; }
+.series-star {
+  position: absolute;
+  left: 50%;
+  top: 0.875rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  translate: -50% 0;
+  fill: oklch(0.55 0.12 var(--cover-hue));
+}
+.dark .series-star { fill: oklch(0.82 0.1 var(--cover-hue)); }
+.series-star--latest { top: 0.5rem; width: 2rem; height: 2rem; }
+
+/* 404 — 별로 그린 4와 4 사이, 비어 있는 0 */
+.lost-sky { --cover-hue: 225; aspect-ratio: 400 / 190; border-radius: 0.75rem; }
+.lost-orbit { fill: none; stroke: var(--cover-ink); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0.55; }
+.lost-face {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 34%;
+  height: 44%;
+  color: var(--cover-ink);
+  font-size: clamp(0.75rem, 3.6vw, 1.5rem);
+  white-space: nowrap;
+}

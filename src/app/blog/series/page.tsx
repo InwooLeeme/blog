@@ -1,6 +1,8 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getAllSeries } from "@/lib/posts";
+import { getCoverHue, renderSeriesSvg } from "@/lib/post-cover";
 import { formatPostDate } from "@/lib/post-display";
 import Tr from "@/app/components/Tr";
 import { contentCardClass, contentCardInteractionClass } from "@/lib/ui-styles";
@@ -17,10 +19,7 @@ export default function SeriesIndexPage() {
   return (
     <div className="w-full max-w-6xl mx-auto mt-6 px-4 md:px-6 lg:px-8">
       <header className="mb-8 md:mb-12">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Series
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight md:text-4xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
           <Tr id="series.title" />
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -33,15 +32,22 @@ export default function SeriesIndexPage() {
           <li key={name}>
             <Link
               href={`/blog/series/${encodeURIComponent(name)}`}
-              className={cn(contentCardClass, contentCardInteractionClass, "group flex h-full flex-col gap-2 p-5")}
+              className={cn(contentCardClass, contentCardInteractionClass, "group flex h-full flex-col overflow-hidden")}
             >
-              <h2 className="font-display text-lg font-bold tracking-tight leading-snug group-hover:underline group-hover:underline-offset-4">
-                {name}
-              </h2>
-              <div className="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground">
-                <span><Tr id="series.episodeCount" params={{ n: count }} /></span>
-                <span aria-hidden>·</span>
-                <span><Tr id="series.updated" params={{ date: formatPostDate(latestDate) }} /></span>
+              <div
+                className="post-cover"
+                style={{ "--cover-hue": getCoverHue({ series: name }) } as CSSProperties}
+                dangerouslySetInnerHTML={{ __html: renderSeriesSvg(name, count) }}
+              />
+              <div className="flex flex-1 flex-col gap-2 p-5">
+                <h2 className="font-display text-lg font-bold tracking-tight leading-snug group-hover:underline group-hover:underline-offset-4">
+                  {name}
+                </h2>
+                <div className="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span><Tr id="series.episodeCount" params={{ n: count }} /></span>
+                  <span aria-hidden>·</span>
+                  <span><Tr id="series.updated" params={{ date: formatPostDate(latestDate) }} /></span>
+                </div>
               </div>
             </Link>
           </li>

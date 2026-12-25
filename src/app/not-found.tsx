@@ -4,7 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { renderLostSkySvg } from "@/lib/lost-sky";
 import { useT } from "./components/LocaleProvider";
+
+const LOST_SKY = { __html: renderLostSkySvg() };
 
 const KAOMOJIS = [
   "(^-^*)",
@@ -43,14 +46,17 @@ export default function NotFound() {
 
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-16 text-center">
-      <button
-        type="button"
-        onClick={reroll}
-        aria-label={t("notFound.emojiAria")}
-        className="font-mono text-5xl md:text-6xl select-none transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-brand/50 rounded-md px-4 py-2"
-      >
-        {emoji}
-      </button>
+      <div className="post-cover lost-sky w-full max-w-xl">
+        <div className="h-full" dangerouslySetInnerHTML={LOST_SKY} />
+        <button
+          type="button"
+          onClick={reroll}
+          aria-label={t("notFound.emojiAria")}
+          className="lost-face select-none rounded-full font-mono transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        >
+          {emoji}
+        </button>
+      </div>
 
       <h1 className="mt-8 text-2xl md:text-3xl font-bold tracking-tight">
         {t("notFound.title")}

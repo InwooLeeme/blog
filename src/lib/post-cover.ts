@@ -19,15 +19,13 @@ export function getCoverHue(meta: Pick<PostMeta, "series">): number {
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
-/** 시리즈의 별자리. 별 하나가 글 하나이고, 마지막 회차가 가장 밝다. */
-export function renderSeriesSvg(name: string, episodes: number, height = HEIGHT): string {
-  const at = (key: string) => hashUnit(`${name}:${key}`);
+function seriesStars(at: (key: string) => number, episodes: number, height: number): Star[] {
   const step = (WIDTH - 72) / Math.max(episodes - 1, 1);
   const jitter = Math.min(step * 0.4, 24);
   const top = 24;
   const span = height - top * 2;
   let level = 0.35 + at("start") * 0.3;
-  const stars = Array.from({ length: episodes }, (_, i) => {
+  return Array.from({ length: episodes }, (_, i) => {
     if (i) level += (level > 0.5 ? -1 : 1) * (0.15 + at(`y${i}`) * 0.4);
     return {
       x: round(episodes === 1 ? WIDTH / 2 : 36 + step * i + (at(`x${i}`) - 0.5) * jitter),
@@ -35,7 +33,36 @@ export function renderSeriesSvg(name: string, episodes: number, height = HEIGHT)
       r: round(1.9 + at(`r${i}`) * 1.2),
     };
   });
-  return drawSky(at, stars, episodes - 1, height);
+}
+
+/** 시리즈의 별자리. 별 하나가 글 하나이고, 마지막 회차가 가장 밝다. */
+export function renderSeriesSvg(name: string, episodes: number, height = HEIGHT): string {
+  const at = (key: string) => hashUnit(`${name}:${key}`);
+  return drawSky(at, seriesStars(at, episodes, height), episodes - 1, height);
+}
+
+/** 시리즈 상세의 별자리. 모양은 renderSeriesSvg와 같고, 회차 순서대로 그려지도록 별과 선을 하나씩 나눈다. */
+export function renderSeriesPathSvg(name: string, episodes: number, height: number): string {
+  const at = (key: string) => hashUnit(`${name}:${key}`);
+  const stars = seriesStars(at, episodes, height);
+  const last = episodes - 1;
+  // 회차가 많아도 전체가 같은 시간 안에 그려지게 순서를 0~1로 바꿔 넘긴다
+  const order = (i: number) => `style="--at:${last ? Math.round((i / last) * 1000) / 1000 : 0}"`;
+  const lines = stars
+    .slice(1)
+    .map((s, i) => `<path class="cover-line series-line" pathLength="1" ${order(i)} d="M${stars[i].x} ${stars[i].y}L${s.x} ${s.y}"/>`)
+    .join("");
+  const points = stars
+    .map((s, i) => {
+      const big = i === last;
+      return (
+        `<g class="series-point" data-episode="${i}" ${order(i)}>` +
+        `<circle class="cover-glow" cx="${s.x}" cy="${s.y}" r="${big ? 26 : 11}"/>` +
+        `<path class="cover-star" d="${circlesPath([s])}${big ? starPath({ ...s, r: 20 }) : ""}"/></g>`
+      );
+    })
+    .join("");
+  return skySvg(height, drawDust(at, height) + lines + points);
 }
 
 /** 표지 그림이 없는 글에 slug마다 다른 별자리를 그린다. 같은 글은 항상 같은 그림이 나온다. */
@@ -53,18 +80,25 @@ export function renderCoverSvg(slug: string, height = HEIGHT): string {
 
 type Star = { x: number; y: number; r: number };
 
-function drawSky(at: (key: string) => number, stars: Star[], main: number, height: number): string {
+function drawDust(at: (key: string) => number, height: number): string {
   const dust = Array.from({ length: 46 }, (_, i) => ({
     x: round(at(`dx${i}`) * WIDTH),
     y: round(at(`dy${i}`) * height),
     r: round(0.4 + at(`dr${i}`) * 0.8),
   }));
+  return `<path class="cover-dust" d="${circlesPath(dust)}"/>`;
+}
+
+const skySvg = (height: number, body: string) =>
+  `<svg viewBox="0 0 ${WIDTH} ${height}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${body}</svg>`;
+
+function drawSky(at: (key: string) => number, stars: Star[], main: number, height: number): string {
   const lit = stars[main];
-  return (
-    `<svg viewBox="0 0 ${WIDTH} ${height}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">` +
-    `<path class="cover-dust" d="${circlesPath(dust)}"/>` +
+  return skySvg(
+    height,
+    drawDust(at, height) +
     `<path class="cover-line" d="M${stars.map((s) => `${s.x} ${s.y}`).join("L")}"/>` +
     `<circle class="cover-glow" cx="${lit.x}" cy="${lit.y}" r="26"/>` +
-    `<path class="cover-star" d="${circlesPath(stars.map((s) => ({ ...s, r: round(s.r) })))}${starPath({ ...lit, r: 20 })}"/></svg>`
+    `<path class="cover-star" d="${circlesPath(stars.map((s) => ({ ...s, r: round(s.r) })))}${starPath({ ...lit, r: 20 })}"/>`,
   );
 }

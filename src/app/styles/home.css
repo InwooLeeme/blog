@@ -35,20 +35,15 @@
   .post-masonry .post-cover { aspect-ratio: 400 / var(--cover-height); }
 }
 
-/* 글 표지 */
+/* 글 표지 — 그림이므로 라이트 모드에서도 같은 밤하늘 색을 쓴다 */
 .post-cover {
-  --cover-sky: oklch(0.93 0.035 var(--cover-hue));
-  --cover-edge: oklch(0.86 0.06 var(--cover-hue));
-  --cover-ink: oklch(0.33 0.07 var(--cover-hue));
+  --cover-sky: oklch(0.155 0.025 var(--cover-hue));
+  --cover-edge: oklch(0.34 0.075 var(--cover-hue));
+  --cover-ink: oklch(0.94 0.03 var(--cover-hue));
   position: relative;
   overflow: hidden;
   aspect-ratio: 400 / 210;
   background: radial-gradient(110% 120% at 85% 100%, var(--cover-edge), transparent 65%), var(--cover-sky);
-}
-.dark .post-cover {
-  --cover-sky: oklch(0.155 0.025 var(--cover-hue));
-  --cover-edge: oklch(0.34 0.075 var(--cover-hue));
-  --cover-ink: oklch(0.94 0.03 var(--cover-hue));
 }
 .post-cover svg { display: block; width: 100%; height: 100%; }
 .cover-dust { fill: var(--cover-ink); opacity: 0.35; }

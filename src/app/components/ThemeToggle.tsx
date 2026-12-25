@@ -9,7 +9,7 @@ import { useT } from "./LocaleProvider"
 const RIPPLE_DURATION_MS = 450
 
 type DocumentWithViewTransition = Document & {
-  startViewTransition?: (callback: () => void) => { ready: Promise<void> }
+  startViewTransition?: (callback: () => void) => { ready: Promise<void>; finished: Promise<void> }
 }
 
 /**
@@ -34,7 +34,12 @@ function circularReveal(origin: { x: number; y: number }, apply: () => void) {
   )
 
   // flushSync로 테마 클래스 변경을 동기 적용해야 스냅샷에 반영됨
-  doc.startViewTransition(() => flushSync(apply)).ready.then(() => {
+  const root = document.documentElement
+  root.classList.add("theme-revealing")
+  const transition = doc.startViewTransition(() => flushSync(apply))
+  const settle = () => root.classList.remove("theme-revealing")
+  transition.finished.then(settle, settle)
+  transition.ready.then(() => {
     document.documentElement.animate(
       {
         clipPath: [

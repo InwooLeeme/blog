@@ -4,11 +4,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Calendar } from "lucide-react";
 import { getAllSeries, getPostsBySeries } from "@/lib/posts";
-import { getCoverHue, renderSeriesSvg } from "@/lib/post-cover";
+import { getCoverHue, renderSeriesPathSvg } from "@/lib/post-cover";
 import { starPath } from "@/lib/star-atlas-svg";
 import { formatPostDate } from "@/lib/post-display";
 import { cn } from "@/lib/utils";
 import Tr from "@/app/components/Tr";
+import SeriesReading, { ReadMark } from "@/app/components/series/SeriesReading";
 import { contentCardClass, contentCardInteractionClass } from "@/lib/ui-styles";
 
 export function generateStaticParams() {
@@ -42,9 +43,9 @@ export default async function SeriesDetailPage({
   if (posts.length === 0) return notFound();
 
   return (
-    <div className="w-full max-w-3xl mx-auto mt-6 px-4 md:px-6 lg:px-8" style={{ "--cover-hue": getCoverHue({ series: name }) } as CSSProperties}>
+    <div className="w-full max-w-3xl mx-auto mt-6 px-4 md:px-6 lg:px-8" data-series-page style={{ "--cover-hue": getCoverHue({ series: name }) } as CSSProperties}>
       <header className="post-cover series-hero mb-8">
-        <div dangerouslySetInnerHTML={{ __html: renderSeriesSvg(name, posts.length, 96) }} />
+        <div dangerouslySetInnerHTML={{ __html: renderSeriesPathSvg(name, posts.length, 96) }} />
         <div className="px-5 pb-6 md:px-8 md:pb-8">
           <p className="text-sm font-medium opacity-80">
             <Tr id="series.label" />
@@ -54,6 +55,7 @@ export default async function SeriesDetailPage({
           </h1>
           <p className="mt-2 text-sm opacity-80">
             <Tr id="series.allEpisodes" params={{ n: posts.length }} />
+            <SeriesReading slugs={posts.map((p) => p.slug)} />
           </p>
         </div>
       </header>
@@ -62,12 +64,12 @@ export default async function SeriesDetailPage({
         {posts.map((p, i) => {
           const isLast = i === posts.length - 1;
           return (
-            <li key={p.slug} className={cn("relative flex gap-4", !isLast && "pb-5")}>
+            <li key={p.slug} data-episode={i} className={cn("series-episode relative flex gap-4", !isLast && "pb-5")}>
               <div className="relative w-5 shrink-0">
                 {!isLast && (
                   <span
                     aria-hidden
-                    className="absolute left-1/2 top-3 bottom-0 w-px -translate-x-1/2 bg-border"
+                    className="series-rail"
                   />
                 )}
                 <svg viewBox="0 0 24 24" aria-hidden="true" className={cn("series-star", isLast && "series-star--latest")}>
@@ -96,6 +98,7 @@ export default async function SeriesDetailPage({
                       <Tr id="post.readingTime" params={{ n: p.meta.readingTime }} />
                     </>
                   ) : null}
+                  <ReadMark slug={p.slug} />
                 </div>
               </Link>
             </li>

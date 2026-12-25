@@ -1,8 +1,11 @@
+import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Calendar } from "lucide-react";
 import { getAllSeries, getPostsBySeries } from "@/lib/posts";
+import { getCoverHue, renderSeriesSvg } from "@/lib/post-cover";
+import { starPath } from "@/lib/star-atlas-svg";
 import { formatPostDate } from "@/lib/post-display";
 import { cn } from "@/lib/utils";
 import Tr from "@/app/components/Tr";
@@ -39,17 +42,20 @@ export default async function SeriesDetailPage({
   if (posts.length === 0) return notFound();
 
   return (
-    <div className="w-full max-w-3xl mx-auto mt-6 px-4 md:px-6 lg:px-8">
-      <header className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          <Tr id="series.label" />
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight md:text-4xl">
-          {name}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          <Tr id="series.allEpisodes" params={{ n: posts.length }} />
-        </p>
+    <div className="w-full max-w-3xl mx-auto mt-6 px-4 md:px-6 lg:px-8" style={{ "--cover-hue": getCoverHue({ series: name }) } as CSSProperties}>
+      <header className="post-cover series-hero mb-8">
+        <div dangerouslySetInnerHTML={{ __html: renderSeriesSvg(name, posts.length, 96) }} />
+        <div className="px-5 pb-6 md:px-8 md:pb-8">
+          <p className="text-sm font-medium opacity-80">
+            <Tr id="series.label" />
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight md:text-4xl">
+            {name}
+          </h1>
+          <p className="mt-2 text-sm opacity-80">
+            <Tr id="series.allEpisodes" params={{ n: posts.length }} />
+          </p>
+        </div>
       </header>
 
       <ol className="mt-4">
@@ -64,10 +70,9 @@ export default async function SeriesDetailPage({
                     className="absolute left-1/2 top-3 bottom-0 w-px -translate-x-1/2 bg-border"
                   />
                 )}
-                <span
-                  aria-hidden
-                  className="absolute left-1/2 top-5 -translate-x-1/2 h-2 w-2 rounded-full bg-foreground/40"
-                />
+                <svg viewBox="0 0 24 24" aria-hidden="true" className={cn("series-star", isLast && "series-star--latest")}>
+                  <path d={starPath({ x: 12, y: 12, r: 12 })} />
+                </svg>
               </div>
 
               <Link

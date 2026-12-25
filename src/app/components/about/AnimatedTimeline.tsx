@@ -3,12 +3,16 @@
 import * as React from "react";
 import { ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { starPath } from "@/lib/star-atlas-svg";
 
 const ITEM_DELAY_MS = 160;
+const STAR = starPath({ x: 12, y: 12, r: 12 });
 
 export type TimelineItem = {
   date: string;
   title: string;
+  /** 상 이름이나 순위처럼 눈에 먼저 들어와야 하는 말 */
+  badge?: string;
   detail?: string;
   link?: {
     label: string;
@@ -77,16 +81,19 @@ export default function AnimatedTimeline({ items }: { items: TimelineItem[] }) {
       />
       {items.map((it, i) => (
         <li key={i} className="relative ms-6 pb-6 last:pb-0">
-          {/* 선 위의 점 — 톡 하고 커지며 등장 */}
-          <span
-            aria-hidden
+          {/* 선 위의 별 — 톡 하고 커지며 등장 */}
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
             style={{ transitionDelay: visible ? `${i * ITEM_DELAY_MS}ms` : "0ms" }}
             className={cn(
-              "absolute -start-[29px] mt-1.5 h-2.5 w-2.5 rounded-full bg-foreground/40 ring-4 ring-background",
+              "hue-fill absolute -start-[2.125rem] h-5 w-5",
               "transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none",
               visible ? "scale-100" : "scale-0",
             )}
-          />
+          >
+            <path d={STAR} />
+          </svg>
           {/* 내용 — 살짝 밀려 들어오며 등장 */}
           <div
             style={{ transitionDelay: visible ? `${i * ITEM_DELAY_MS + 80}ms` : "0ms" }}
@@ -95,8 +102,11 @@ export default function AnimatedTimeline({ items }: { items: TimelineItem[] }) {
               visible ? "translate-x-0 opacity-100" : "translate-x-3 opacity-0",
             )}
           >
-            <p className="text-xs font-medium tabular-nums text-muted-foreground">{it.date}</p>
-            <p className="mt-1 font-medium leading-snug">{it.title}</p>
+            <p className="text-xs font-medium tabular-nums hue-text">{it.date}</p>
+            <p className="mt-1 font-medium leading-snug">
+              {it.title}
+              {it.badge ? <span className="hue-badge">{it.badge}</span> : null}
+            </p>
             {it.detail ? (
               <p className="mt-0.5 text-sm text-muted-foreground">{it.detail}</p>
             ) : null}

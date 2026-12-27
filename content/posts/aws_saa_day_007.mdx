@@ -1,0 +1,184 @@
+---
+title: "AWS SAA Day 007: Storage Gateway와 데이터 이전 서비스"
+date: "2026-12-26"
+summary: "Storage Gateway 3종을 온프레미스 프로토콜로 구분하기, DataSync와 Snowball과 Transfer Family의 쓰임, FSx 4종 비교"
+tags: [AWS, SAA, StorageGateway, DataSync, FSx]
+series: "AWS SAA"
+kind: "article"
+draft: false
+---
+
+오늘은 Udemy의 「Ultimate AWS Certified Solutions Architect Associate 2027」 강의에서 섹션 16(AWS Storage Extras)을 들었다.
+
+강의 퀴즈는 17문항 중 9문항만 맞혔다. 지금까지 본 섹션 중 가장 낮은 점수다. 재출제 퀴즈를 두 번 더 풀었는데, **Storage Gateway 종류를 고르는 문제는 세 번 연속 틀렸고** DataSync 문제도 두 번 틀렸다.
+
+틀린 이유는 같았다. 서비스 이름에 "Gateway", "Sync", "Transfer"처럼 비슷한 말이 들어 있어서, 문제의 조건보다 이름이 주는 느낌으로 골랐다. 그래서 이 글은 **온프레미스 쪽이 어떤 프로토콜을 쓰는지**와 **한 번 옮기는지, 계속 쓰는지**로 서비스를 나누는 기준으로 정리했다.
+
+## 1. 퀴즈에서 틀린 문제들
+
+| 문제 상황 | 핵심 단서 | 정답 | 같이 나온 함정 |
+| --- | --- | --- | --- |
+| 테이프 백업용 무한 스토리지, 기존 백업 소프트웨어 유지, iSCSI | 테이프 | **Tape Gateway** | Volume Gateway, Snowball |
+| 수백 TB를 S3로, 네트워크로는 약 3주 | 네트워크로 몇 주 | **Snowball Edge** | S3 멀티파트 업로드, DMS |
+| S3 데이터를 온프레미스에서 NFS·SMB로 접근, AD 인증 | NFS·SMB | **S3 File Gateway** | Volume Gateway, Tape Gateway |
+| FSx for Lustre 중 AZ 안에서 복제되는 장기 스토리지 | 장기, 복제 | **Persistent** | Scratch |
+| 온프레미스 공유 NFS 30TB를 S3로 이전 | NFS 파일 이전 | **DataSync** | Transfer Family, Tape Gateway |
+| S3 데이터셋을 퍼블릭 설정 없이 FTP로 제공 | FTP | **Transfer Family** | EC2에 FTP 서버 설치 |
+| S3 File Gateway의 데이터를 Glacier로 자동 이동 | 스토리지 클래스 이동 | **S3 Lifecycle 규칙** | File Gateway가 직접 Glacier로 전송 |
+| 온프레미스 파일을 정기적으로 AWS에 동기화 | 정기 동기화 | **DataSync** | DMS, EFS |
+
+재출제에서 다시 틀린 문제는 이렇다.
+
+| 문제 상황 | 고른 답 | 정답 | 누적 |
+| --- | --- | --- | --- |
+| 테이프 드라이브만 지원하는 백업 소프트웨어를 바꾸지 않고 AWS에 백업 | S3 File Gateway | Tape Gateway | 세 번째 |
+| Windows 서버가 SMB로 S3에 접근, 온프레미스 AD 인증 | Volume Gateway | S3 File Gateway | 세 번째 |
+| S3의 대량 데이터를 EFS로 이전 | Snowball Edge | DataSync | 처음 |
+| NFS 데이터를 S3로 옮긴 뒤에도 NFS로 계속 접근 | DataSync만 사용 | DataSync + S3 File Gateway | 처음 |
+
+Storage Gateway 문제는 세 종류를 번갈아 골랐다. 테이프 문제에 File Gateway를, SMB 문제에 Volume Gateway를 고른 것을 보면 **각 게이트웨이가 온프레미스에 무엇을 흉내 내는지**를 몰랐다. File Gateway는 파일 서버를, Volume Gateway는 디스크를, Tape Gateway는 테이프 장비를 흉내 낸다.
+
+마지막 문제는 DataSync가 옮기는 일만 한다는 점을 놓쳤다. DataSync로 옮긴 뒤에는 S3에 데이터가 있을 뿐이고, 온프레미스에서 NFS로 마운트해서 쓰려면 S3 File Gateway가 따로 필요하다.
+
+## 2. AWS Snow Family
+
+오프라인 기기를 배송받아 데이터를 담고 AWS로 돌려보내는 서비스다.
+
+| 쓰는 경우 | 내용 |
+| --- | --- |
+| 데이터 이전 | 네트워크가 느리거나 비싸서 전송에 일주일 이상 걸릴 때 |
+| 엣지 컴퓨팅 | 인터넷이 없거나 약한 현장(선박, 광산)에서 데이터를 처리할 때 |
+
+```txt
+Snowball 주문 → 기기 배송 → 데이터 복사 → AWS로 반송 → S3에 업로드 → 기기 데이터 삭제
+```
+
+Snowball은 **Glacier에 바로 넣을 수 없다.** S3에 넣은 뒤 수명 주기 규칙으로 Glacier로 옮긴다.
+
+강의 내용과 현재 상태는 다르다. Snowcone과 이전 세대 Snowball 기기는 단종됐고, Snowball Edge는 2025년 11월 7일부터 새 고객에게 제공되지 않는다. AWS는 새 고객에게 온라인 전송은 DataSync, 엣지 컴퓨팅은 Outposts를 안내한다. 시험용으로는 "네트워크로 몇 주 걸리는 대용량 이전, 인터넷 없는 현장 처리 = Snow"만 기억한다.
+
+## 3. Amazon FSx
+
+FSx는 다른 회사의 고성능 파일 시스템을 AWS가 관리해 주는 서비스다. 네 종류는 **프로토콜**로 구분한다.
+
+| 종류 | 프로토콜 | 특징 | 쓰는 경우 |
+| --- | --- | --- | --- |
+| FSx for Windows File Server | SMB, NTFS | Active Directory 연동, Multi-AZ, Linux EC2에도 마운트 가능 | Windows 파일 공유 |
+| FSx for Lustre | Lustre | 병렬 분산 파일 시스템. S3를 파일 시스템처럼 읽고 결과를 S3에 씀 | HPC, 머신러닝, 영상 처리 |
+| FSx for NetApp ONTAP | NFS, SMB, iSCSI | 호환성이 가장 넓음. 스냅샷, 복제, 압축, 특정 시점 즉시 복제 | 온프레미스 NetApp 이전 |
+| FSx for OpenZFS | NFS | ZFS 파일 시스템. 스냅샷, 압축, 특정 시점 즉시 복제 | 온프레미스 ZFS 이전 |
+
+### FSx for Lustre 배포 방식
+
+| 구분 | Scratch | Persistent |
+| --- | --- | --- |
+| 데이터 복제 | 없음. 서버가 고장 나면 데이터 손실 | 같은 AZ 안에서 복제 |
+| 특징 | 처리량이 높고 저렴 | 장애가 나도 몇 분 안에 복구 |
+| 쓰는 경우 | 임시 저장, 짧은 처리 | 장기 처리, 민감한 데이터 |
+
+## 4. AWS Storage Gateway
+
+온프레미스와 AWS 스토리지를 잇는 하이브리드 서비스다. 재해 복구, 백업, 자주 쓰는 데이터만 온프레미스에 캐시할 때 쓴다. 게이트웨이를 올릴 서버가 없으면 하드웨어 어플라이언스를 살 수 있다.
+
+세 번 틀린 부분이라 **온프레미스 쪽에서 무엇처럼 보이는지**를 맨 앞에 두었다.
+
+| 종류 | 온프레미스에서 보이는 모습 | 프로토콜 | 뒤에 있는 AWS 스토리지 |
+| --- | --- | --- | --- |
+| S3 File Gateway | 파일 서버 | NFS, SMB | S3 (수명 주기 규칙으로 Glacier 이동) |
+| Volume Gateway | 디스크(블록 볼륨) | iSCSI | S3 + EBS 스냅샷 |
+| Tape Gateway | 테이프 라이브러리 | iSCSI (가상 테이프) | S3, Glacier |
+
+Volume Gateway와 Tape Gateway는 둘 다 iSCSI를 써서 프로토콜만으로는 구분되지 않는다. 문제에 "테이프", "기존 백업 소프트웨어"가 나오면 Tape Gateway다.
+
+Volume Gateway에는 두 방식이 있다.
+
+| 방식 | 온프레미스에 두는 데이터 |
+| --- | --- |
+| Cached Volume | 최근에 쓴 데이터만. 전체는 S3에 |
+| Stored Volume | 전체 데이터. S3로는 예약 백업 |
+
+강의에 FSx File Gateway도 나오지만, 지금은 새 고객에게 제공되지 않는다.
+
+## 5. AWS Transfer Family
+
+FTP, FTPS, SFTP로 S3나 EFS에 파일을 올리고 내려받게 해 주는 관리형 서비스다. EC2에 FTP 서버를 직접 띄우지 않아도 된다.
+
+| 항목 | 내용 |
+| --- | --- |
+| 저장소 | S3, EFS |
+| 사용자 인증 | 서비스 자체, 또는 Active Directory·LDAP·Okta 같은 외부 인증 |
+| 요금 | 엔드포인트 시간당 요금 + 전송한 데이터량 |
+
+## 6. AWS DataSync
+
+대용량 데이터를 옮기고 정기적으로 동기화하는 서비스다.
+
+| 방향 | 에이전트 |
+| --- | --- |
+| 온프레미스·다른 클라우드 → AWS (NFS, SMB, HDFS, S3 API) | 필요 |
+| AWS 서비스 간 (S3, EFS, FSx) | 필요 없음 |
+
+| 항목 | 내용 |
+| --- | --- |
+| 대상 | S3(Glacier 포함 모든 클래스), EFS, FSx |
+| 실행 | 실시간이 아니라 예약 실행 (시간별, 일별, 주별) |
+| 메타데이터 | 파일 권한과 메타데이터 유지 (NFS POSIX, SMB) |
+| 대역폭 | 에이전트 하나가 최대 10Gbps. 대역폭 제한 설정 가능 |
+
+```txt
+온프레미스 NFS 서버 → DataSync 에이전트 → (TLS) → DataSync → S3 / EFS / FSx
+```
+
+## 7. 옮기기와 계속 쓰기
+
+이번 섹션에서 가장 많이 헷갈린 것은 "데이터를 옮긴다"와 "온프레미스에서 계속 쓴다"를 구분하는 일이었다.
+
+| 하고 싶은 일 | 서비스 |
+| --- | --- |
+| 네트워크로 옮김 (한 번 또는 정기적으로) | DataSync |
+| 네트워크로는 몇 주 걸려서 기기로 옮김 | Snowball Edge |
+| FTP·SFTP 사용자가 파일을 올림 | Transfer Family |
+| 옮긴 뒤에도 온프레미스에서 NFS·SMB로 계속 씀 | S3 File Gateway |
+| 온프레미스 디스크를 AWS에 백업 | Volume Gateway |
+| 테이프 백업 소프트웨어를 그대로 씀 | Tape Gateway |
+| 데이터베이스 이전 | DMS (이번 섹션 아님) |
+
+## 8. 스토리지 전체 비교
+
+| 서비스 | 종류 | 한 줄 요약 |
+| --- | --- | --- |
+| S3 | 객체 | 객체 저장소 |
+| S3 Glacier | 객체 | 아카이브 |
+| EBS | 블록 | EC2 하나에 붙는 네트워크 스토리지 (io1·io2 Multi-Attach 제외) |
+| Instance Store | 블록 | EC2에 물리적으로 붙은 스토리지. 가장 빠름 |
+| EFS | 파일 | Linux, 여러 AZ, POSIX 파일 시스템 |
+| FSx for Windows | 파일 | Windows 파일 서버 |
+| FSx for Lustre | 파일 | HPC용 Linux 파일 시스템 |
+| FSx for NetApp ONTAP | 파일·블록 | 호환성이 가장 넓음 |
+| FSx for OpenZFS | 파일 | ZFS 파일 시스템 |
+| Storage Gateway | 하이브리드 | 온프레미스와 AWS 연결 |
+| Transfer Family | 전송 | FTP·SFTP 인터페이스 |
+| DataSync | 전송 | 예약 동기화 |
+| Snow Family | 전송 | 오프라인 대용량 이전 |
+
+## 시험 포인트
+
+| 문제에 나오는 말 | 고를 답 |
+| --- | --- |
+| 네트워크로 옮기면 몇 주 걸리는 대용량 데이터 | Snowball Edge |
+| Snowball로 옮긴 데이터를 Glacier에 보관 | S3에 넣고 수명 주기 규칙 |
+| Windows 파일 서버, SMB, Active Directory | FSx for Windows File Server |
+| HPC, 머신러닝, S3 연동 고성능 파일 시스템 | FSx for Lustre |
+| Lustre 장기 보관, 복제 필요 | Persistent |
+| NFS·SMB·iSCSI 모두, NetApp | FSx for NetApp ONTAP |
+| 온프레미스에서 NFS·SMB로 S3 사용 | S3 File Gateway |
+| 온프레미스 iSCSI 볼륨을 S3로 백업 | Volume Gateway |
+| 테이프 백업, 기존 소프트웨어 유지 | Tape Gateway |
+| FTP·SFTP로 S3·EFS에 업로드 | Transfer Family |
+| 권한·메타데이터를 유지하며 이전, 정기 동기화 | DataSync |
+| S3에서 EFS로 대량 이전 | DataSync |
+| NFS 데이터를 옮긴 뒤에도 NFS로 접근 | DataSync + S3 File Gateway |
+
+## 다음에 볼 것
+
+Storage Gateway 3종을 "파일 서버 / 디스크 / 테이프"로 말해 보고, 옮기는 서비스와 계속 쓰는 서비스를 구분해 본다. 그다음 섹션 17에서 SQS, SNS, Kinesis로 애플리케이션을 분리하는 방법을 볼 차례다.

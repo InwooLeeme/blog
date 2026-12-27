@@ -1,0 +1,226 @@
+---
+title: "AWS SAA Day 008: SQS, SNS, Kinesis로 애플리케이션 분리"
+date: "2026-12-27"
+summary: "SQS·SNS·Kinesis를 pull과 push, 데이터 보관으로 구분하기, Visibility Timeout과 SNS + SQS Fan Out, Kinesis 용량 모드"
+tags: [AWS, SAA, SQS, SNS, Kinesis]
+series: "AWS SAA"
+kind: "article"
+draft: false
+---
+
+오늘은 Udemy의 「Ultimate AWS Certified Solutions Architect Associate 2027」 강의에서 섹션 17(Decoupling Applications)을 들었다. SQS, SNS, Kinesis, Amazon MQ를 다루는 섹션이다.
+
+강의 퀴즈는 12문항 중 7문항을 맞혔다. 틀린 문제와 맞힌 문제의 개념을 섞은 재출제 14문항에서는 12문항을 맞혔다. 두 퀴즈 모두에서 틀린 것은 **SNS + SQS Fan Out** 하나였다.
+
+세 서비스 모두 "메시지를 중간에 두고 서비스를 나눈다"는 점이 같아서, 기능 이름보다 **소비자가 가져가는지(pull) 보내 주는지(push)**, **읽은 뒤에도 데이터가 남는지**로 구분하는 기준으로 정리했다.
+
+## 1. 퀴즈에서 틀린 문제들
+
+| 출처 | 문제 상황 | 핵심 단서 | 정답 |
+| --- | --- | --- | --- |
+| 강의 1번 | 트래픽 100배 증가에 대비해 SQS Standard Queue 준비 | SQS 쪽 준비 | **할 일 없음**. SQS는 자동 확장 |
+| 강의 2번 | 1분 안에 처리하는데 같은 메시지가 다른 소비자에게 다시 감 | 중복 수신 | **Visibility Timeout 늘리기** |
+| 강의 4번 | 같은 메시지를 SQS를 쓰는 앱 3개에 전송 | 하나를 여러 큐로 | **SNS + SQS Fan Out** |
+| 강의 8번 | SNS의 구독자가 아닌 것 | 아닌 것 | **Kinesis Data Streams** |
+| 강의 12번 | 예측할 수 없는 캠페인 트래픽(최대 100배)에 쓸 Kinesis 모드 | 예측 불가 | **On-demand** |
+| 재출제 | 이벤트 하나를 세 서비스가 각자의 SQS 큐로 받음 | 하나를 여러 큐로 | **SNS + SQS Fan Out** (두 번째 틀림) |
+| 재출제 | 샤드 4개 스트림에 트래픽이 2배로 늘어 ProvisionedThroughputExceeded | 처리량 초과 | **샤드 추가** |
+
+1번은 "SQS에 용량을 미리 늘려 둔다"는 보기가 그럴듯해 보였다. SQS에는 용량 설정이 없다. 늘려야 하는 것은 메시지를 꺼내 처리하는 EC2(ASG) 쪽이다.
+
+Fan Out은 두 번 모두 "SQS Replication으로 큐를 복제한다"를 골랐다. **SQS에는 복제 기능이 없다.** 메시지 하나를 여러 큐로 보내려면 SNS 토픽에 한 번 발행하고 큐들이 그 토픽을 구독한다.
+
+재출제의 Kinesis 문제는 처음 퀴즈에서는 맞힌 개념인데, 문제 모양이 바뀌자 "앞에 SQS를 버퍼로 둔다"를 골랐다. 두 상황은 병목이 생기는 곳이 다르다.
+
+| 상황 | 병목 | 해결 |
+| --- | --- | --- |
+| 쓰기가 몰려 DB 처리 속도를 넘김 | 데이터베이스 | 앞에 SQS를 두고 큐에서 꺼내 천천히 기록 |
+| Kinesis에서 ProvisionedThroughputExceeded | Kinesis 샤드 | 샤드 추가. 처리량은 샤드 수에 비례 |
+
+## 2. 동기 통신과 비동기 통신
+
+| 방식 | 동작 | 문제 |
+| --- | --- | --- |
+| 동기 | 서비스 A가 B를 직접 호출 | 요청이 갑자기 몰리면 B가 버티지 못함 |
+| 비동기 | 중간에 큐나 토픽을 두고 A와 B를 분리 (Decoupling) | A와 B가 각자 속도로 처리 |
+
+| 모델 | 서비스 |
+| --- | --- |
+| 큐 | SQS |
+| 발행/구독 | SNS |
+| 실시간 스트리밍 | Kinesis |
+
+## 3. Amazon SQS
+
+### Standard Queue
+
+| 항목 | 내용 |
+| --- | --- |
+| 처리량, 메시지 수 | 무제한 |
+| 보관 기간 | 기본 4일, 최대 14일 |
+| 지연 | 10ms 미만 |
+| 메시지 크기 | 강의 기준 256KB. 2025년 8월부터 최대 1MiB |
+| 전달 | **최소 한 번** (중복 가능), **순서 보장 없음** |
+
+```txt
+Producer ─SendMessage→ SQS 큐 ─폴링(최대 10개)→ Consumer → 처리 → DeleteMessage
+```
+
+소비자는 여러 개를 두고 병렬로 처리한다. 큐 길이(`ApproximateNumberOfMessages`)를 CloudWatch 알람으로 보고 ASG로 소비자 수를 늘린다. DB에 바로 쓰지 않고 SQS를 버퍼로 두면 쓰기 요청이 유실되지 않는다.
+
+보안은 전송 중 HTTPS, 저장 시 KMS 암호화, IAM 정책으로 한다. 다른 계정이 접근하거나 S3·SNS가 큐에 쓰게 하려면 **SQS 접근 정책**(S3 버킷 정책과 비슷)을 쓴다.
+
+### Visibility Timeout
+
+소비자가 메시지를 가져가면 그 메시지는 일정 시간(기본 30초) 동안 다른 소비자에게 보이지 않는다. 그 안에 삭제하지 않으면 다시 보여서 다른 소비자가 또 처리할 수 있다. 처리가 오래 걸리면 `ChangeMessageVisibility`로 시간을 늘린다.
+
+| 설정 | 생기는 문제 |
+| --- | --- |
+| 처리 시간보다 짧음 | 같은 메시지를 여러 번 처리 (강의 2번) |
+| 너무 김 | 소비자가 죽었을 때 재처리까지 오래 걸림 |
+
+### Long Polling
+
+큐가 비어 있으면 메시지가 올 때까지 1에서 20초 기다렸다가 받는다. API 호출 수와 비용이 줄고, 메시지를 더 빨리 받는다. 큐 설정이나 API 호출의 `WaitTimeSeconds`로 켠다.
+
+### FIFO Queue
+
+| 항목 | 내용 |
+| --- | --- |
+| 순서 | 보장 (Message Group ID 단위) |
+| 중복 | 제거. 정확히 한 번 처리 |
+| 이름 | `.fifo`로 끝나야 함 |
+| 처리량 | 강의 기준 배치 없이 초당 300개, 배치로 초당 3,000개 |
+
+## 4. Amazon SNS
+
+메시지 하나를 토픽에 발행하면 모든 구독자가 받는 발행/구독(Pub/Sub) 서비스다. 토픽당 구독자 1,250만, 토픽 10만 개까지 만들 수 있다.
+
+### 구독자
+
+| 구분 | 서비스 |
+| --- | --- |
+| 구독자가 될 수 있음 | SQS, Lambda, Amazon Data Firehose, HTTP(S) 엔드포인트, 이메일, SMS, 모바일 푸시 |
+| 구독자가 아님 | **Kinesis Data Streams** (강의 8번) |
+
+Firehose는 구독자인데 Kinesis Data Streams는 아니라서 헷갈리기 쉽다. CloudWatch 알람, ASG, S3 이벤트처럼 SNS로 알림을 보내는 AWS 서비스도 많다.
+
+### SNS + SQS Fan Out
+
+두 번 틀린 부분이다.
+
+```txt
+주문 서비스 → SNS 토픽 ─┬→ SQS (사기 탐지)
+                        ├→ SQS (배송)
+                        └→ SQS (알림)
+```
+
+| 항목 | 내용 |
+| --- | --- |
+| 장점 | 한 번 발행하면 큐마다 따로 저장됨. 유실이 없고 재시도·지연 처리가 됨. 나중에 큐를 더 붙일 수 있음 |
+| 필수 설정 | **SQS 접근 정책에서 SNS가 쓸 수 있게 허용** |
+| 리전 | 다른 리전의 SQS도 구독 가능 |
+| S3 이벤트 | 같은 이벤트 종류·접두사에는 이벤트 규칙을 하나만 둘 수 있으므로, 여러 큐로 보내려면 S3 → SNS → 여러 SQS |
+
+### SNS FIFO와 메시지 필터링
+
+SNS FIFO는 Message Group ID로 순서를 지키고 중복을 제거한다. 순서가 필요한 Fan Out은 SNS FIFO + SQS FIFO로 만든다.
+
+메시지 필터링은 구독마다 JSON 필터 정책을 두고 조건에 맞는 메시지만 받게 한다. 필터가 없는 구독은 모든 메시지를 받는다.
+
+```txt
+주문 SNS 토픽 ─┬→ SQS (필터: state = "Placed")    → 들어온 주문만
+               ├→ SQS (필터: state = "Cancelled") → 취소 주문만
+               └→ SQS (필터 없음)                 → 모든 주문
+```
+
+## 5. Amazon Kinesis Data Streams
+
+클릭 스트림, IoT, 로그 같은 실시간 스트리밍 데이터를 모으고 저장한다.
+
+| 항목 | 내용 |
+| --- | --- |
+| 보관 | 최대 365일. 보관 기간 동안 **다시 읽기(replay)** 가능 |
+| 삭제 | 만료 전에는 지울 수 없음 |
+| 순서 | 같은 파티션 키의 데이터는 순서 보장 |
+| 보안 | IAM, KMS, VPC 엔드포인트, CloudTrail |
+
+### 용량 모드
+
+| 모드 | 내용 | 맞는 트래픽 |
+| --- | --- | --- |
+| Provisioned | 샤드 수를 직접 정함. 샤드당 쓰기 1MB/s(또는 초당 1,000건), 읽기 2MB/s. 샤드 시간당 과금 | 예측 가능, 비용 최적화 |
+| On-demand | 샤드를 관리하지 않음. 최근 30일 최대 처리량에 맞춰 자동 확장. 사용량 과금 | **예측 불가** (강의 12번) |
+
+Provisioned에서 처리량을 넘으면 `ProvisionedThroughputExceeded` 예외가 난다. 해결은 샤드 추가다.
+
+## 6. Amazon Data Firehose
+
+스트리밍 데이터를 목적지에 적재하는 서비스다. 예전 이름은 Kinesis Data Firehose다.
+
+| 항목 | 내용 |
+| --- | --- |
+| 목적지 | S3, Redshift, OpenSearch, Splunk, 외부 서비스, HTTP 엔드포인트 |
+| 운영 | 완전 관리형, 서버리스, 자동 확장 |
+| 속도 | 버퍼에 모았다가 보내므로 **거의 실시간** |
+| 변환 | Lambda로 변환, 실패한 데이터는 S3 백업 버킷으로 |
+| 저장 | 저장하지 않음. 다시 읽기 불가 |
+
+```txt
+로그 · 앱 · Kinesis Data Streams → Firehose (버퍼, Lambda 변환) → S3 / Redshift / OpenSearch
+```
+
+| 구분 | Kinesis Data Streams | Data Firehose |
+| --- | --- | --- |
+| 역할 | 스트리밍 데이터 수집 | 목적지에 적재 |
+| 속도 | 실시간 | 거의 실시간 (버퍼) |
+| 운영 | Provisioned 또는 On-demand | 완전 관리형 |
+| 저장 | 최대 365일 | 저장 안 함 |
+| 다시 읽기 | 가능 | 불가 |
+
+## 7. SQS, SNS, Kinesis 비교
+
+| 구분 | SQS | SNS | Kinesis Data Streams |
+| --- | --- | --- | --- |
+| 모델 | 소비자가 가져감 (pull) | 구독자에게 보냄 (push) | 소비자가 가져감 (pull) |
+| 처리 후 데이터 | 소비자가 삭제 | 저장 안 함. 놓치면 사라짐 | 보관 기간 동안 남음 |
+| 소비자 수 | 제한 없이 늘림 | 토픽당 1,250만 구독자 | 샤드마다 나눠 읽음 |
+| 순서 | FIFO만 보장 | FIFO만 보장 | 샤드(파티션 키) 안에서 보장 |
+| 용량 관리 | 필요 없음 | 필요 없음 | Provisioned는 샤드 지정 |
+
+## 8. Amazon MQ
+
+RabbitMQ와 ActiveMQ를 AWS가 관리해 주는 메시지 브로커다. 온프레미스 앱이 쓰던 표준 프로토콜(MQTT, AMQP, STOMP, OpenWire, WSS)을 그대로 쓰면서 클라우드로 옮길 때 쓴다.
+
+| 항목 | 내용 |
+| --- | --- |
+| 확장 | 서버 기반이라 SQS·SNS처럼 무한히 늘지 않음 |
+| 기능 | 큐와 토픽 모두 제공 |
+| 고가용성 | Multi-AZ로 구성하고 장애 시 대기 브로커로 전환. 저장소는 EFS |
+
+새로 만드는 클라우드 앱이면 SQS·SNS, 기존 앱을 다시 만들지 않고 옮기면 Amazon MQ다.
+
+## 시험 포인트
+
+| 문제에 나오는 말 | 고를 답 |
+| --- | --- |
+| 서비스를 느슨하게 분리, 작업을 큐에 쌓아 처리 | SQS |
+| 트래픽이 크게 늘어남, 큐 준비 | 할 일 없음 (SQS 자동 확장) |
+| 쓰기 요청이 몰려 DB가 못 버팀 | SQS를 버퍼로 |
+| 같은 메시지가 여러 번 처리됨 | Visibility Timeout 늘리기 |
+| 빈 큐에 API 호출이 많음 | Long Polling |
+| 순서 보장, 중복 없이 한 번만 처리 | SQS FIFO |
+| 같은 메시지를 여러 SQS로 | SNS + SQS Fan Out |
+| SNS로 보낸 메시지가 SQS에 안 들어옴 | SQS 접근 정책에서 SNS 허용 |
+| 같은 S3 이벤트를 여러 큐로 | S3 → SNS → 여러 SQS |
+| SNS의 구독자가 아닌 것 | Kinesis Data Streams |
+| 구독자마다 필요한 메시지만 | SNS 메시지 필터링 |
+| 실시간 스트리밍 수집, 다시 읽기 | Kinesis Data Streams |
+| Kinesis 트래픽 예측 불가 | On-demand |
+| ProvisionedThroughputExceeded | 샤드 추가 |
+| 스트리밍 데이터를 S3·Redshift에 거의 실시간 적재 | Amazon Data Firehose |
+| 온프레미스 RabbitMQ·ActiveMQ를 코드 수정 없이 이전 | Amazon MQ |
+
+## 다음에 볼 것
+
+Fan Out을 "SQS에는 복제가 없고, 여러 큐로 보내려면 SNS가 앞에 선다"로 말해 보고, SQS 버퍼와 Kinesis 샤드 추가를 병목 위치로 구분해 본다. 그다음 섹션에서 컨테이너 서비스(ECS, EKS, Fargate, ECR)를 볼 차례다.

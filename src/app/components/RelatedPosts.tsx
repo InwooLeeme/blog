@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import type { PostItem } from "@/lib/posts";
-import { formatPostDate } from "@/lib/post-display";
+import PostDate from "./PostDate";
 import Tr from "./Tr";
 
 interface IRelatedPostsProps {
@@ -27,7 +27,7 @@ export default function RelatedPosts({ posts }: IRelatedPostsProps) {
                             <div className="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground">
 
                                 <time dateTime={p.meta.date}>
-                                    {formatPostDate(p.meta.date)}
+                                    <PostDate date={p.meta.date} />
                                 </time>
                                 {p.meta.readingTime ? (
                                     <>

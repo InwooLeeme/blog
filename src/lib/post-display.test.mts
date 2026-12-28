@@ -35,8 +35,8 @@ test("formatPostDate: UTC보다 느린 시간대에서도 날짜가 밀리지 �
   const script = `
     process.env.TZ = "America/Los_Angeles";
     const { formatPostDate } = await import(${JSON.stringify(new URL("./post-display.ts", import.meta.url).href)});
-    console.log(JSON.stringify([new Intl.DateTimeFormat().resolvedOptions().timeZone, formatPostDate("2026-12-22")]));
+    console.log(JSON.stringify([new Intl.DateTimeFormat().resolvedOptions().timeZone, formatPostDate("2026-12-22"), formatPostDate("2026-12-22", "en")]));
   `;
   const output = execFileSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" });
-  assert.deepEqual(JSON.parse(output), ["America/Los_Angeles", "2026년 12월 22일"]);
+  assert.deepEqual(JSON.parse(output), ["America/Los_Angeles", "2026년 12월 22일", "Dec 22, 2026"]);
 });

@@ -122,6 +122,14 @@ test("getAllPosts: sorted by date descending", () => {
   }
 });
 
+test("getAllPosts: 날짜가 같으면 slug 내림차순", () => {
+  for (let i = 1; i < posts.length; i++) {
+    const [newer, older] = [posts[i - 1], posts[i]];
+    if (newer.meta.date !== older.meta.date) continue;
+    assert.ok(newer.slug.localeCompare(older.slug) > 0, `${newer.slug} -> ${older.slug}`);
+  }
+});
+
 test("getAdjacentPosts: first post has no next, last post has no prev", () => {
   const first = posts[0];
   const last = posts[posts.length - 1];

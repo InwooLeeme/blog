@@ -148,6 +148,9 @@ test("검사 시간 초과: 15분에서 멈추고 머지하지 않는다", async
   const env = setup(t, { checkResults: [NO_CHECKS, checks("pending")] });
   assert.equal((await env.run()).status, "failed");
   assert.equal(env.elapsed(), 15 * 60 * 1000);
+  // Ctrl+C 로 멈출 수 있으므로 이어 할 명령은 대기 전에 나온다.
+  const beforeWaiting = env.output().split("  검사 등록을 기다리는 중")[0];
+  assert.ok(beforeWaiting.includes(`gh pr merge ${PR_URL} --merge`), beforeWaiting);
   assert.deepEqual(env.merges(), []);
   assert.match(env.output(), /15분 안에/);
 });

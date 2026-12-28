@@ -28,6 +28,8 @@ const ko = {
   "detail.seriesContinue": "시리즈 이어 읽기",
 
   "blog.showMore": "글 더 보기",
+  "blog.seriesMore": "{series} 글 {n}편 더 보기",
+  "blog.seriesLess": "{series} 글 {n}편 접기",
   "blog.visibleCount": "전체 {total}개 중 {shown}개 표시",
   "blog.filterTag": "{tag} 태그로 글 필터링",
   "blog.explore": "다른 방식으로 둘러보기",
@@ -189,6 +191,8 @@ const en: Record<MessageId, string> = {
   "detail.seriesContinue": "Continue this series",
 
   "blog.showMore": "Show more posts",
+  "blog.seriesMore": "Show {n} more {series} posts",
+  "blog.seriesLess": "Hide {n} {series} posts",
   "blog.visibleCount": "Showing {shown} of {total} posts",
   "blog.filterTag": "Filter posts by {tag}",
   "blog.explore": "Explore posts",

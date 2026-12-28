@@ -38,7 +38,7 @@
 
 ### SEO / 배포
 - `metadataBase` + OpenGraph / Twitter Card 메타데이터
-- `next-sitemap`으로 빌드 시 `sitemap.xml` / `robots.txt` 생성
+- `src/app/sitemap.ts`, `src/app/robots.ts`로 `sitemap.xml` / `robots.txt` 생성
 - Vercel Analytics
 
 ---
@@ -74,7 +74,7 @@
 │   ├── app/                # App Router
 │   │   ├── blog/           # 블로그 인덱스, 글 페이지, 태그 페이지
 │   │   ├── notes/          # 노트 인덱스, 동적 라우트
-│   │   ├── about/          # GitHub 프로필 README fetch
+│   │   ├── about/          # 소개 페이지 (데이터는 lib/about.ts)
 │   │   ├── components/     # 도메인 컴포넌트 (PostRow, SeriesNavigation 등)
 │   │   ├── opengraph-image.tsx           # 사이트 기본 OG
 │   │   └── blog/[slug]/opengraph-image.tsx  # 글별 동적 OG
@@ -83,7 +83,6 @@
 │       ├── posts.ts        # MDX 글 로드/정렬/필터
 │       ├── notes.ts        # 노트 트리 빌드
 │       └── utils.ts
-├── next-sitemap.config.js
 └── next.config.ts
 ```
 

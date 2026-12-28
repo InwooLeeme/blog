@@ -152,7 +152,7 @@ export default function SearchDialogContent({
                   ? `search-result-${results[activeIndex].item.type}-${results[activeIndex].item.slug}`
                   : undefined
               }
-              className="w-full rounded-lg border bg-background pl-9 pr-10 py-2 text-sm outline-none focus:ring-2 focus:ring-accent-brand"
+              className="w-full rounded-lg border bg-background pl-9 pr-10 py-2 text-sm outline-none focus:ring-2 focus:ring-accent-brand [&::-webkit-search-cancel-button]:appearance-none"
             />
             <DialogPrimitive.Close
               className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground transition hover:text-foreground"

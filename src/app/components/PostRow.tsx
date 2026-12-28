@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { PostMeta } from "@/lib/posts";
-import { formatPostDate } from "@/lib/post-display";
+import PostDate from "./PostDate";
 import { getListSummary } from "@/app/blog/_components/filter-posts";
 import PostCover from "./PostCover";
 import Tr from "./Tr";
@@ -38,7 +38,7 @@ export default function PostRow({
     return (
       <article className="flex flex-wrap items-baseline gap-x-4 py-3">
         <time dateTime={meta.date} className="shrink-0 whitespace-nowrap text-sm tabular-nums text-muted-foreground sm:w-32">
-          {formatPostDate(meta.date)}
+          <PostDate date={meta.date} />
         </time>
         <h2 className="order-first w-full min-w-0 text-base font-medium leading-snug sm:order-none sm:w-auto sm:flex-1">{title}</h2>
         {meta.tags?.slice(0, 1).map(renderTag)}
@@ -62,7 +62,7 @@ export default function PostRow({
         />
       </Link>
       <div className="col-span-2 mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground sm:col-span-1 sm:mt-3">
-        <time dateTime={meta.date}>{formatPostDate(meta.date)}</time>
+        <time dateTime={meta.date}><PostDate date={meta.date} /></time>
         {meta.readingTime && <span><Tr id="post.readingTime" params={{ n: meta.readingTime }} /></span>}
         {meta.tags?.slice(0, 3).map(renderTag)}
       </div>

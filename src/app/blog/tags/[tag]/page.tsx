@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { getAllPosts, getAllTags, getPostItemsByTag } from "@/lib/posts";
 import PostRow, { postRowFocus } from "../../../components/PostRow";
 import Tr from "../../../components/Tr";
+import { shareMetadata } from "@/lib/share-metadata";
 
 export function generateStaticParams() {
   const tags = getAllTags(getAllPosts());
@@ -16,11 +17,15 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Promise<{ tag: string }>; }): Promise<Metadata> {
   const { tag: rawTag } = await params;
   const tag = decodeURIComponent(rawTag);
+  const title = `#${tag}`;
+  const description = `태그 "${tag}"로 분류된 게시글 목록입니다.`;
+  const url = `/blog/tags/${rawTag}`;
   return {
     // 사이트 이름은 layout의 title template이 뒤에 붙인다.
-    title: `#${tag}`,
-    description: `태그 "${tag}"로 분류된 게시글 목록입니다.`,
-    alternates: { canonical: `/blog/tags/${rawTag}` },
+    title,
+    description,
+    alternates: { canonical: url },
+    ...shareMetadata({ title, description, url }),
   };
 }
 

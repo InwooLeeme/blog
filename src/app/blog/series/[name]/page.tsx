@@ -6,9 +6,10 @@ import { Calendar } from "lucide-react";
 import { getAllSeries, getPostsBySeries } from "@/lib/posts";
 import { getCoverHue, renderSeriesPathSvg } from "@/lib/post-cover";
 import { starPath } from "@/lib/star-atlas-svg";
-import { formatPostDate } from "@/lib/post-display";
+import PostDate from "@/app/components/PostDate";
 import { cn } from "@/lib/utils";
 import Tr from "@/app/components/Tr";
+import { shareMetadata } from "@/lib/share-metadata";
 import SeriesReading, { ReadMark } from "@/app/components/series/SeriesReading";
 import { contentCardClass, contentCardInteractionClass } from "@/lib/ui-styles";
 
@@ -25,10 +26,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { name: rawName } = await params;
   const name = decodeURIComponent(rawName);
+  const title = `${name} 시리즈`;
+  const description = `"${name}" 시리즈의 전체 글 목록입니다.`;
+  const url = `/blog/series/${rawName}`;
   return {
-    title: `${name} 시리즈`,
-    description: `"${name}" 시리즈의 전체 글 목록입니다.`,
-    alternates: { canonical: `/blog/series/${rawName}` },
+    title,
+    description,
+    alternates: { canonical: url },
+    ...shareMetadata({ title, description, url }),
   };
 }
 
@@ -91,7 +96,7 @@ export default async function SeriesDetailPage({
                 </div>
                 <div className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Calendar className="h-3.5 w-3.5" aria-hidden />
-                  <time dateTime={p.meta.date}>{formatPostDate(p.meta.date)}</time>
+                  <time dateTime={p.meta.date}><PostDate date={p.meta.date} /></time>
                   {p.meta.readingTime ? (
                     <>
                       <span aria-hidden>·</span>

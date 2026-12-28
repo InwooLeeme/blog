@@ -28,18 +28,19 @@ export default function HomeSidebar({ posts }: { posts: PostItem[] }) {
   const series = getAllSeries().sort((a, b) => b.count - a.count);
   return (
     <aside className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:-m-2 lg:max-h-[calc(100dvh-var(--header-height)-3rem)] lg:w-56 lg:shrink-0 lg:self-start lg:overflow-y-auto lg:p-2 lg:[scrollbar-width:thin]">
-      <div className="flex items-center gap-4 lg:block">
-        <Image src="/avatar.png" alt="" width={112} height={112} className="size-16 rounded-full ring-1 ring-border lg:size-28" />
+      {/* 좁은 화면은 이름과 소개가 배너에, 링크가 메뉴·푸터·소개 페이지에 있어 분류만 남긴다. */}
+      <div className="hidden lg:block">
+        <Image src="/avatar.png" alt="" width={112} height={112} className="size-28 rounded-full ring-1 ring-border" />
         <div className="min-w-0">
-          <p className="text-lg font-bold tracking-tight lg:mt-4">{siteConfig.author}</p>
+          <p className="mt-4 text-lg font-bold tracking-tight">{siteConfig.author}</p>
           <p className="mt-1 text-sm text-muted-foreground"><Tr id="about.targetRole" /></p>
         </div>
       </div>
-      <ul className="mt-3 flex flex-wrap gap-x-5 lg:mt-4 lg:block">
+      <ul className="mt-4 hidden lg:block">
         <li><a href={siteConfig.githubUrl} target="_blank" rel="noreferrer" className={linkClass}><IconGithub width={16} height={16} />GitHub</a></li>
         <li><a href={siteConfig.solvedacUrl} target="_blank" rel="noreferrer" className={linkClass}><Trophy className="size-4" aria-hidden />solved.ac</a></li>
       </ul>
-      <nav aria-labelledby="home-categories" className="mt-5 lg:mt-8">
+      <nav aria-labelledby="home-categories" className="lg:mt-8">
         <h2 id="home-categories" className="text-base font-semibold"><Tr id="landing.categories" /></h2>
         <ul className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:mt-2 lg:block lg:overflow-visible lg:px-0">
           <Category href="/blog?kind=all" label={<Tr id="landing.allPosts" />} count={posts.length} />

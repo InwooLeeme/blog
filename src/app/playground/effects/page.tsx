@@ -2,11 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import PlaygroundStudio from "../_components/PlaygroundStudio";
+import { shareMetadata } from "@/lib/share-metadata";
+
+const title = "그래픽 실험";
+const description = "구상성단과 색방울로 살펴보는 별의 분포, 움직임과 색의 혼합.";
 
 export const metadata: Metadata = {
-  title: "그래픽 실험",
-  description: "구상성단과 색방울로 살펴보는 별의 분포, 움직임과 색의 혼합.",
+  title,
+  description,
   alternates: { canonical: "/playground/effects" },
+  ...shareMetadata({ title, description, url: "/playground/effects" }),
 };
 
 export default function EffectsPage() {

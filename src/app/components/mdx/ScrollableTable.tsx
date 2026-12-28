@@ -18,6 +18,6 @@ export default function ScrollableTable(props: ComponentPropsWithoutRef<'table'>
   }, []);
   return <div className="my-6">
     {overflow && <p className="table-scroll-hint text-xs text-muted-foreground">{t('detail.tableHint')}</p>}
-    <div ref={region} role={overflow ? 'region' : undefined} aria-label={overflow ? t('detail.tableScroll') : undefined} tabIndex={overflow ? 0 : undefined} className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"><table {...props} ref={table} /></div>
+    <div ref={region} role={overflow ? 'group' : undefined} aria-label={overflow ? t('detail.tableScroll') : undefined} tabIndex={overflow ? 0 : undefined} className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"><table {...props} ref={table} /></div>
   </div>;
 }

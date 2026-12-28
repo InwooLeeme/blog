@@ -6,15 +6,15 @@ import ListToolbar from '../../components/ListToolbar';
 import PostRow, { postRowFocus as focus } from '../../components/PostRow';
 import type { PostItem } from '@/lib/posts';
 import { useT } from '../../components/LocaleProvider';
-import { DEFAULT_KIND, filterPosts, getKindTags, getVisiblePostCount, parseBlogFilters, POST_PAGE_SIZE, type BlogFilters, type KindFilter } from './filter-posts';
-import { useBlogLocation } from './use-blog-location';
+import { DEFAULT_KIND, filterPosts, getBlogRows, getKindTags, parseBlogFilters, POST_PAGE_SIZE, type KindFilter } from './filter-posts';
+import { useBlogLocation, type BlogLocation } from './use-blog-location';
 
-type BlogViewProps = BlogFilters & { posts: PostItem[]; update: (values: Partial<BlogFilters>) => void };
+type BlogViewProps = BlogLocation & { posts: PostItem[]; update: (values: Partial<BlogLocation>) => void };
 
 /** 정적 HTML에는 기본 목록(fallback)이 실리고, 클라이언트에서는 첫 렌더부터 주소의 필터를 적용한다. */
 export default function BlogExplorer({ posts }: { posts: PostItem[] }) {
   return (
-    <Suspense fallback={<BlogView posts={posts} {...parseBlogFilters('')} update={() => {}} />}>
+    <Suspense fallback={<BlogView posts={posts} {...parseBlogFilters('')} open={null} update={() => {}} />}>
       <FilteredBlog posts={posts} />
     </Suspense>
   );
@@ -24,25 +24,32 @@ function FilteredBlog({ posts }: { posts: PostItem[] }) {
   return <BlogView posts={posts} {...useBlogLocation()} />;
 }
 
-function BlogView({ posts, q: query, tag, kind, shown, update }: BlogViewProps) {
+function BlogView({ posts, q: query, tag, kind, shown, open, update }: BlogViewProps) {
   const t = useT();
   const sortedTags = useMemo(() => getKindTags(posts, kind), [posts, kind]);
   const results = useMemo(() => filterPosts(posts, query, tag, kind), [posts,query,tag,kind]);
-  const visibleCount = getVisiblePostCount(shown, results.length);
+  const openSeries = open?.split(',') ?? [];
+  const { rows, shownPosts, limit, nextSlug } = getBlogRows(results, { collapse: !query.trim() && !tag, open: openSeries, shown });
   const list = useRef<HTMLOListElement>(null);
   const resultStatus = useRef<HTMLParagraphElement>(null);
-  const pendingFocus = useRef<number | 'results' | null>(null);
+  // 'results' 는 결과 개수 문장, 그 밖의 값은 그 slug 의 글 제목.
+  const pendingFocus = useRef<string | null>(null);
   useLayoutEffect(() => {
     const target = pendingFocus.current;
     pendingFocus.current = null;
     if (target === null) return;
-    const element = target === 'results' ? resultStatus.current : list.current?.children[target]?.querySelector<HTMLAnchorElement>('h2 a');
+    const element = target === 'results' ? resultStatus.current : list.current?.querySelector<HTMLAnchorElement>(`li[data-slug="${CSS.escape(target)}"] h2 a`);
     element?.focus({preventScroll: true});
     element?.scrollIntoView({block: 'start', behavior: 'instant'});
   });
   const showMore = () => {
-    pendingFocus.current = visibleCount;
-    update({shown: String(visibleCount + POST_PAGE_SIZE)});
+    pendingFocus.current = nextSlug;
+    update({shown: String(limit + POST_PAGE_SIZE)});
+  };
+  const toggleSeries = ({ id, expanded, firstHidden }: { id: string; expanded: boolean; firstHidden: string }) => {
+    pendingFocus.current = expanded ? null : firstHidden;
+    const next = expanded ? openSeries.filter(item => item !== id) : [...openSeries, id];
+    update({open: next.join(',') || null});
   };
   const selectPostTag = (value: string) => {
     pendingFocus.current = 'results';
@@ -87,13 +94,16 @@ function BlogView({ posts, q: query, tag, kind, shown, update }: BlogViewProps) 
           onReset={active ? reset : undefined}
         />
         <ol ref={list} id="blog-results" className="divide-y border-b">
-          {results.slice(0, visibleCount).map(({slug,meta}) => <li key={slug}>
+          {rows.map(({post: {slug,meta}, toggle}) => <li key={slug} data-slug={slug}>
             <PostRow slug={slug} meta={meta} renderTag={item => <button type="button" key={item} onClick={() => selectPostTag(item)} aria-label={t('blog.filterTag', {tag: item})} aria-controls="blog-results" className={`min-h-11 rounded-sm px-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline ${focus}`}>{item}</button>} />
+            {toggle && <button type="button" onClick={() => toggleSeries(toggle)} aria-expanded={toggle.expanded} aria-controls="blog-results" className={`mb-2 min-h-11 rounded-sm text-sm underline underline-offset-4 ${focus}`}>
+              {t(toggle.expanded ? 'blog.seriesLess' : 'blog.seriesMore', {series: toggle.series, n: toggle.count})}
+            </button>}
           </li>)}
         </ol>
         {results.length > 0 && <div className="flex flex-col items-center gap-2 py-6">
-          <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-muted-foreground">{t('blog.visibleCount', {shown: visibleCount, total: results.length})}</p>
-          {visibleCount < results.length && <button type="button" onClick={showMore} aria-controls="blog-results" className={`min-h-11 rounded-sm px-5 text-sm underline underline-offset-4 ${focus}`}>{t('blog.showMore')}</button>}
+          <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-muted-foreground">{t('blog.visibleCount', {shown: shownPosts, total: results.length})}</p>
+          {nextSlug && <button type="button" onClick={showMore} aria-controls="blog-results" className={`min-h-11 rounded-sm px-5 text-sm underline underline-offset-4 ${focus}`}>{t('blog.showMore')}</button>}
         </div>}
         {results.length === 0 && <div className="py-16 text-center"><p className="font-medium">{t('blog.noResults')}</p><p className="mt-2 text-sm text-muted-foreground">{t('blog.tryAgain')}</p>
           {allKindCount > 0 && <button type="button" onClick={() => changeKind('all')} className={`mt-4 min-h-11 rounded-sm px-3 text-sm underline underline-offset-4 ${focus}`}>{t('blog.searchAllKinds', {n: allKindCount})}</button>}

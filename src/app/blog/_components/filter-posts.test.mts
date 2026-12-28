@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterPosts, parseBlogFilters, serializeBlogFilters } from './filter-posts.ts';
+import { getBlogRows, filterPosts, parseBlogFilters, serializeBlogFilters } from './filter-posts.ts';
 const posts = [
   {slug:'old',meta:{title:'TCP 기초',date:'2026-01-01',tags:['CS','Network']}},
   {slug:'log',meta:{title:'BFS 풀이',date:'2026-10-28',tags:['CS'],kind:'solve-log' as const}},
@@ -60,4 +60,45 @@ test('주소의 필터는 읽고 다시 적어도 그대로이고 기본값은 �
   assert.deepEqual(parseBlogFilters(search), { q: '다익 a', tag: 'CS', kind: 'all', shown: '30' });
   assert.equal(serializeBlogFilters(search, parseBlogFilters(search)), search);
   assert.equal(serializeBlogFilters(search, parseBlogFilters('')), 'utm=1');
+});
+
+const series = (slug: string, name?: string) => ({ slug, meta: { title: slug, date: '2026-01-01', ...(name ? { series: name } : {}) } });
+const rowsOf = (result: ReturnType<typeof getBlogRows>) => result.rows.map(({ post }) => post.slug);
+
+test('연달아 나오는 같은 시리즈는 최신 2편만 남기고 펼치면 그 자리에 보인다', () => {
+  const posts = [series('a1', 'A'), series('a2', 'A'), series('a3', 'A'), series('a4', 'A'), series('x'), series('a5', 'A')];
+  const closed = getBlogRows(posts, { collapse: true, open: [], shown: null });
+  assert.deepEqual(rowsOf(closed), ['a1', 'a2', 'x', 'a5']);
+  assert.equal(closed.shownPosts, 4);
+  assert.deepEqual(closed.rows[1].toggle, { id: 'a1', series: 'A', count: 2, expanded: false, firstHidden: 'a3' });
+  const opened = getBlogRows(posts, { collapse: true, open: ['a1'], shown: null });
+  assert.deepEqual(rowsOf(opened), ['a1', 'a2', 'a3', 'a4', 'x', 'a5']);
+  assert.equal(opened.shownPosts, 6);
+  assert.equal(opened.rows[1].toggle?.expanded, true);
+});
+
+test('숨길 글이 1편뿐이거나 검색·태그 중이면 접지 않는다', () => {
+  const three = [series('a1', 'A'), series('a2', 'A'), series('a3', 'A')];
+  assert.deepEqual(rowsOf(getBlogRows(three, { collapse: true, open: [], shown: null })), ['a1', 'a2', 'a3']);
+  const four = [...three, series('a4', 'A')];
+  const result = getBlogRows(four, { collapse: false, open: [], shown: null });
+  assert.equal(result.rows.length, 4);
+  assert.ok(result.rows.every((row) => !row.toggle));
+});
+
+test('더 보기는 접힌 글을 세지 않아 첫 화면이 비지 않고 다음 글을 가리킨다', () => {
+  const posts = [
+    ...Array.from({ length: 20 }, (_, i) => series(`a${i}`, 'A')),
+    ...Array.from({ length: 20 }, (_, i) => series(`p${i}`)),
+  ];
+  const first = getBlogRows(posts, { collapse: true, open: [], shown: null });
+  assert.equal(first.rows.length, 15);
+  assert.equal(first.shownPosts, 15);
+  assert.equal(first.nextSlug, 'p13');
+  const opened = getBlogRows(posts, { collapse: true, open: ['a0'], shown: null });
+  assert.equal(opened.shownPosts, 33);
+  assert.equal(opened.nextSlug, 'p13');
+  const all = getBlogRows(posts, { collapse: true, open: [], shown: '30' });
+  assert.equal(all.shownPosts, 22);
+  assert.equal(all.nextSlug, null);
 });

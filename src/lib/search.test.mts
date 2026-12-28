@@ -313,7 +313,7 @@ test("노트가 일치해도 글 검색 결과는 달라지지 않는다", () =>
 });
 
 test("노트 제목을 정식 이름으로 바꾼 뒤에도 예전 이름으로 찾아진다", () => {
-  for (const [query, path] of [["tsp", "DP/tsp"], ["bfsdfs", "graph/BFSDFS"], ["dsu_fast", "DataStructure/dsufast"], ["pbds", "DataStructure/pbds"]]) {
+  for (const [query, path] of [["tsp", "DP/tsp"], ["bfsdfs", "graph/BFSDFS"], ["dsu_fast", "DataStructure/dsufast"], ["pbds", "DataStructure/pbds"], ["Bellman", "graph/Bellman"], ["Toposort", "graph/Toposort"], ["HopcroftKarp", "graph/HopcroftKarp"], ["Fenwick", "DataStructure/Fenwick"], ["Fenwick Kth", "DataStructure/Fenwickkth"]]) {
     assert.ok(searchReal(query).slice(0, 5).some(({ item }) => item.type === "note" && item.slug === path), query);
   }
 });

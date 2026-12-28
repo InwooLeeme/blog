@@ -48,14 +48,19 @@ export default function NotFoundContent() {
     <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-16 text-center">
       <div className="post-cover lost-sky w-full max-w-xl">
         <div className="h-full" dangerouslySetInnerHTML={LOST_SKY} />
+        {/* 보이는 이모지가 버튼 이름과 다르면 label-content-name-mismatch 가 되므로, 그림은 따로 그리고 버튼을 겹쳐 둔다. */}
         <button
           type="button"
           onClick={reroll}
           aria-label={t("notFound.emojiAria")}
-          className="lost-face select-none rounded-full font-mono transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="lost-face peer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        />
+        <span
+          aria-hidden="true"
+          className="lost-face pointer-events-none flex select-none items-center justify-center font-mono transition-transform duration-200 peer-hover:scale-110 peer-active:scale-95"
         >
-          <span aria-hidden="true">{emoji}</span>
-        </button>
+          {emoji}
+        </span>
       </div>
 
       <h1 className="mt-8 text-2xl md:text-3xl font-bold tracking-tight">

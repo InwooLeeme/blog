@@ -73,7 +73,7 @@ export const getPostBySlug = cache((slug: string) => {
 
 /**
 * 모든 게시글을 읽어와 "발행 가능한 목록"으로 정리해 반환합니다.
-* - draft 제외, date 내림차순(최신 먼저) 정렬.
+* - draft 제외, date 내림차순(최신 먼저) 정렬, 날짜가 같으면 slug 내림차순.
 * - cache()로 감싸 동일 요청 내 파일 스캔을 한 번으로 공유합니다.
 * - 프로덕션에서는 결과 배열 자체도 프로세스 전역에 메모이즈해, 정적 페이지마다
 *   반복되는 디렉터리 스캔·정렬을 한 번으로 줄인다.
@@ -89,7 +89,11 @@ export const getAllPosts = cache(() => {
     .filter((p): p is NonNullable<typeof p> => p !== null)
   const result = posts
     .filter((p) => !p.meta.draft)
-    .sort((a, b) => (a.meta.date < b.meta.date ? 1 : -1))
+    .sort((a, b) =>
+      a.meta.date === b.meta.date
+        ? b.slug.localeCompare(a.slug)
+        : a.meta.date < b.meta.date ? 1 : -1,
+    )
 
   if (isProd) cachedAllPosts = result
   return result

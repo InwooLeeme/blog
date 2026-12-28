@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatPostDate } from "@/lib/post-display";
+import PostDate from "@/app/components/PostDate";
 import type { NoteUsage } from "@/lib/related";
 import Tr from "../Tr";
 
@@ -26,7 +26,7 @@ export default function NoteUsages({ usages, total }: { usages: NoteUsage[]; tot
               </span>
               <span className="text-xs text-muted-foreground">
                 {problem ? `${post.meta.title} · ` : null}
-                <time dateTime={post.meta.date}>{formatPostDate(post.meta.date)}</time>
+                <time dateTime={post.meta.date}><PostDate date={post.meta.date} /></time>
               </span>
             </Link>
           </li>

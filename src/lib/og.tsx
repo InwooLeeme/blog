@@ -1,9 +1,9 @@
 import { cache } from "react";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { OG_IMAGE_CONTENT_TYPE, OG_IMAGE_SIZE } from "./og-cover";
 
-export const OG_IMAGE_SIZE = { width: 1200, height: 630 };
-export const OG_IMAGE_CONTENT_TYPE = "image/png";
+export { OG_IMAGE_SIZE, OG_IMAGE_CONTENT_TYPE };
 
 const loadFont = cache((weight: 700 | 500) => {
   const filename = `Pretendard-${weight === 700 ? "Bold" : "Medium"}.otf`;

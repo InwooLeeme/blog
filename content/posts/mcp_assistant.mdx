@@ -4,7 +4,7 @@ date: "2026-07-04"
 summary: "음성을 빼고 판단과 실행을 나눈 PC 제어 에이전트, Gemini 호출을 3번에서 1번으로 줄인 기록"
 tags: [개발, 프로젝트]
 draft: false
-cover: "https://inwooleeme.github.io/assets/projects/mcp_assistant_page.JPG"
+cover: "/projects/mcp_assistant_page.JPG"
 ---
 
 프로젝트 레포는 [여기](https://github.com/InwooLeeme/mcp-assistant)서 볼 수 있다.
@@ -31,17 +31,17 @@ cover: "https://inwooleeme.github.io/assets/projects/mcp_assistant_page.JPG"
 
 음성을 뺀 다음에 프로젝트 구조 자체를 다시 짰다. 에이전트 팀을 새로 짰고 디자인도 내가 요새 자주 쓰는 클로드와 비슷한 느낌을 가지게 새로 디자인했다. 그래서 아래와 같이 텍스트를 기반으로 한 깔끔한 디자인을 가지게 되었다.
 
-![MCP assistant 화면](https://inwooleeme.github.io/assets/projects/mcp_assistant_page.JPG)
+![MCP assistant 화면](/projects/mcp_assistant_page.JPG)
 
 그리고 다시 작성한 아키텍쳐는 아래와 같다.
 
-![MCP assistant 아키텍처](https://inwooleeme.github.io/assets/projects/architecture.png)
+![MCP assistant 아키텍처](/projects/architecture.png)
 
 클라이언트가 명령 입력창에서 문장을 보내면 Agent 백엔드의 API가 이를 받는다. planner가 어떤 도구를 어떤 순서로 부를지 계획을 세우면, 파이썬 코드가 그 계획을 순서대로 MCP 서버에 넘겨 실행한다. 실행 결과는 SSE를 타고 다시 클라이언트로 흘러간다.
 
 아래는 성공적으로 작업을 수행한 모습이다 (+_+)
 
-![실행 화면](https://inwooleeme.github.io/assets/projects/mcp_assistant_result.png)
+![실행 화면](/projects/mcp_assistant_result.jpg)
 
 ## 구조: 판단과 실행을 나눈다
 

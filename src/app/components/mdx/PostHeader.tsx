@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatPostDate } from "@/lib/post-display";
+import PostDate from "@/app/components/PostDate";
 import Tr from "../Tr";
 
 interface IHeaderProps {
@@ -24,7 +24,7 @@ export default function PostHeader({title, date, readingTime, summary, series}: 
             {summary ? (
                 <p className="mt-3 mb-4 text-base leading-7 text-foreground/75">{summary}</p>
             ) : null}
-            <p className="mt-0 mb-8 text-sm text-muted-foreground flex flex-wrap items-center gap-1.5"><time dateTime={date}>{formatPostDate(date)}</time>{readingTime ? <> · <Tr id="post.readingTime" params={{ n: readingTime }} /></> : null}</p>
+            <p className="mt-0 mb-8 text-sm text-muted-foreground flex flex-wrap items-center gap-1.5"><time dateTime={date}><PostDate date={date} /></time>{readingTime ? <> · <Tr id="post.readingTime" params={{ n: readingTime }} /></> : null}</p>
             <hr className="my-6" />
         </header>
     )

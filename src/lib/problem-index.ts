@@ -1,4 +1,4 @@
-import { extractProblems, type Problem } from "./problems.ts";
+import { extractProblems, normalizeProblemTag, type Problem } from "./problems.ts";
 import type { PostItem } from "./posts.ts";
 
 export type IndexedProblem = Problem & { slug: string; postTitle: string; date: string };
@@ -6,6 +6,7 @@ export type ProblemFilters = { platform: string | null; tag: string | null; q: s
 export type ProblemFacet = { value: string; count: number };
 
 export const MAX_QUERY_LENGTH = 100;
+export const PROBLEM_PAGE_SIZE = 30;
 
 export function formatProblemTag(tag: string): string {
   return tag.replace(/_/g, " ");
@@ -21,8 +22,15 @@ export function collectProblems(posts: PostItem[]): IndexedProblem[] {
     .filter((post) => !post.meta.draft)
     .sort((a, b) => b.meta.date.localeCompare(a.meta.date) || a.slug.localeCompare(b.slug))
     .flatMap(({ slug, meta, content = "" }) => {
+      const listed: Problem[] = (meta.problems ?? []).map(({ platform, title, link = "", tags = [], anchor = "" }) => ({
+        platform,
+        title,
+        tags: tags.map(normalizeProblemTag),
+        link,
+        anchor,
+      }));
       const cards = new Map(
-        extractProblems(content).map((problem) => [JSON.stringify(problem), problem]),
+        [...extractProblems(content), ...listed].map((problem) => [JSON.stringify(problem), problem]),
       );
       return [...cards.values()].map((problem) => ({
         ...problem,

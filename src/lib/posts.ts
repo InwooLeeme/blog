@@ -19,6 +19,8 @@ export type PostMeta = {
   readingTime?: number
   series?: string
   kind?: PostKind
+  /** <ProblemMeta> 카드 없이 풀이를 적은 글의 문제 목록. 문제 모아보기만 읽는다(관련 글·검색 순위에는 쓰지 않는다). */
+  problems?: { platform: string; title: string; link?: string; tags?: string[]; anchor?: string }[]
 }
 
 export type PostItem = {

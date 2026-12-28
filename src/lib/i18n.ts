@@ -28,6 +28,8 @@ const ko = {
   "detail.seriesContinue": "시리즈 이어 읽기",
 
   "blog.showMore": "글 더 보기",
+  "blog.seriesMore": "{series} 글 {n}편 더 보기",
+  "blog.seriesLess": "{series} 글 {n}편 접기",
   "blog.visibleCount": "전체 {total}개 중 {shown}개 표시",
   "blog.filterTag": "{tag} 태그로 글 필터링",
   "blog.explore": "다른 방식으로 둘러보기",
@@ -51,6 +53,8 @@ const ko = {
   "problems.resultCount": "{n}개의 문제",
   "problems.resultCountOne": "{n}개의 문제",
   "problems.noResults": "조건에 맞는 문제가 없습니다.",
+  "problems.showMore": "문제 더 보기",
+  "problems.visibleCount": "전체 {total}개 중 {shown}개 표시",
   "problems.original": "원문",
   "problems.originalLabel": "원문: {title} (새 탭에서 열기)",
 
@@ -189,6 +193,8 @@ const en: Record<MessageId, string> = {
   "detail.seriesContinue": "Continue this series",
 
   "blog.showMore": "Show more posts",
+  "blog.seriesMore": "Show {n} more {series} posts",
+  "blog.seriesLess": "Hide {n} {series} posts",
   "blog.visibleCount": "Showing {shown} of {total} posts",
   "blog.filterTag": "Filter posts by {tag}",
   "blog.explore": "Explore posts",
@@ -212,6 +218,8 @@ const en: Record<MessageId, string> = {
   "problems.resultCount": "{n} problems",
   "problems.resultCountOne": "{n} problem",
   "problems.noResults": "No problems match your filters.",
+  "problems.showMore": "Show more problems",
+  "problems.visibleCount": "Showing {shown} of {total} problems",
   "problems.original": "Original",
   "problems.originalLabel": "Original problem: {title} (opens in a new tab)",
 

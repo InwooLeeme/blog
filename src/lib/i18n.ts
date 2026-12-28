@@ -53,6 +53,8 @@ const ko = {
   "problems.resultCount": "{n}개의 문제",
   "problems.resultCountOne": "{n}개의 문제",
   "problems.noResults": "조건에 맞는 문제가 없습니다.",
+  "problems.showMore": "문제 더 보기",
+  "problems.visibleCount": "전체 {total}개 중 {shown}개 표시",
   "problems.original": "원문",
   "problems.originalLabel": "원문: {title} (새 탭에서 열기)",
 
@@ -216,6 +218,8 @@ const en: Record<MessageId, string> = {
   "problems.resultCount": "{n} problems",
   "problems.resultCountOne": "{n} problem",
   "problems.noResults": "No problems match your filters.",
+  "problems.showMore": "Show more problems",
+  "problems.visibleCount": "Showing {shown} of {total} problems",
   "problems.original": "Original",
   "problems.originalLabel": "Original problem: {title} (opens in a new tab)",
 

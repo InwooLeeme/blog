@@ -6,10 +6,11 @@ import { ExternalLink } from 'lucide-react';
 import { useT } from '../../components/LocaleProvider';
 import ListToolbar from '../../components/ListToolbar';
 import { postRowFocus as focus } from '../../components/PostRow';
-import { filterProblems, formatProblemTag, getProblemFacets, MAX_QUERY_LENGTH, type IndexedProblem, type ProblemFilters } from '@/lib/problem-index';
-import { useProblemFilters } from './use-problem-filters';
+import { filterProblems, formatProblemTag, getProblemFacets, MAX_QUERY_LENGTH, PROBLEM_PAGE_SIZE, type IndexedProblem } from '@/lib/problem-index';
+import { getVisiblePostCount } from '../../blog/_components/filter-posts';
+import { useProblemFilters, type ProblemLocation } from './use-problem-filters';
 
-const NO_FILTERS: ProblemFilters = { platform: null, tag: null, q: '' };
+const NO_FILTERS: ProblemLocation = { platform: null, tag: null, q: '', shown: null };
 
 /** 정적 HTML에는 전체 목록(fallback)이 실리고, 클라이언트에서는 첫 렌더부터 주소의 필터를 적용한다. */
 export default function ProblemExplorer({ problems }: { problems: IndexedProblem[] }) {
@@ -27,12 +28,27 @@ function FilteredProblems({ problems }: { problems: IndexedProblem[] }) {
   return <ProblemView problems={problems} filters={filters} update={update} />;
 }
 
-function ProblemView({ problems, filters, update }: { problems: IndexedProblem[]; filters: ProblemFilters; update: (values: Partial<ProblemFilters>) => void }) {
+function ProblemView({ problems, filters, update }: { problems: IndexedProblem[]; filters: ProblemLocation; update: (values: Partial<ProblemLocation>) => void }) {
   const t = useT();
-  const { platform, tag, q } = filters;
+  const { platform, tag, q, shown } = filters;
   const results = useMemo(() => filterProblems(problems, { platform, tag, q }), [problems, platform, tag, q]);
   const facets = useMemo(() => getProblemFacets(problems, { platform, tag, q }), [problems, platform, tag, q]);
   const resultStatus = useRef<HTMLParagraphElement>(null);
+  const visibleCount = getVisiblePostCount(shown, results.length, PROBLEM_PAGE_SIZE);
+  const list = useRef<HTMLOListElement>(null);
+  const pendingFocus = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const target = pendingFocus.current;
+    pendingFocus.current = null;
+    if (target === null) return;
+    const element = list.current?.children[target]?.querySelector<HTMLAnchorElement>('h2 a');
+    element?.focus({ preventScroll: true });
+    element?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
+  const showMore = () => {
+    pendingFocus.current = visibleCount;
+    update({ shown: String(visibleCount + PROBLEM_PAGE_SIZE) });
+  };
   const active = Boolean(platform || tag || q);
   const reset = () => {
     update({ platform: null, tag: null, q: '' });
@@ -59,13 +75,13 @@ function ProblemView({ problems, filters, update }: { problems: IndexedProblem[]
           status={<p ref={resultStatus} tabIndex={-1} className="focus-visible:outline-2 focus-visible:outline-ring" role="status" aria-live="polite" aria-atomic="true">{t(results.length === 1 ? 'problems.resultCountOne' : 'problems.resultCount', { n: results.length })}{tag ? ` · ${formatProblemTag(tag)}` : ''} · {t('blog.latestFirst')}</p>}
           onReset={active ? reset : undefined}
         />
-        <ol id="problem-results" className="divide-y border-b empty:hidden">
-          {results.map(problem => (
+        <ol ref={list} id="problem-results" className="divide-y border-b empty:hidden">
+          {results.slice(0, visibleCount).map(problem => (
             <li key={`${problem.slug}#${problem.anchor}|${problem.link}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-3 sm:grid-cols-[6rem_minmax(0,1fr)_auto]">
               <span className="col-span-2 text-xs font-medium text-muted-foreground sm:col-span-1 sm:flex sm:min-h-11 sm:items-center">{problem.platform}</span>
               <div className="min-w-0">
                 <h2 className="text-base font-medium leading-snug tracking-normal wrap-anywhere">
-                  <Link href={`/blog/${problem.slug}#${problem.anchor}`} prefetch={false} className={`block w-fit rounded-sm py-[0.6875rem] underline-offset-4 hover:underline ${focus}`}>{problem.title}</Link>
+                  <Link href={`/blog/${problem.slug}${problem.anchor ? `#${problem.anchor}` : ''}`} prefetch={false} className={`block w-fit scroll-mt-14 rounded-sm py-[0.6875rem] underline-offset-4 hover:underline ${focus}`}>{problem.title}</Link>
                 </h2>
                 {problem.tags.length > 0 && <ul aria-label={t('problems.tags')} className="flex flex-wrap gap-x-3 text-sm text-foreground/80">
                   {problem.tags.map(item => <li key={item}>{formatProblemTag(item)}</li>)}
@@ -78,6 +94,10 @@ function ProblemView({ problems, filters, update }: { problems: IndexedProblem[]
             </li>
           ))}
         </ol>
+        {results.length > 0 && <div className="flex flex-col items-center gap-2 py-6">
+          <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-muted-foreground">{t('problems.visibleCount', { shown: visibleCount, total: results.length })}</p>
+          {visibleCount < results.length && <button type="button" onClick={showMore} aria-controls="problem-results" className={`min-h-11 rounded-sm px-5 text-sm underline underline-offset-4 ${focus}`}>{t('problems.showMore')}</button>}
+        </div>}
         {results.length === 0 && <div className="py-16 text-center">
           <p className="font-medium">{t('problems.noResults')}</p>
           <p className="mt-2 text-sm text-muted-foreground">{t('blog.tryAgain')}</p>

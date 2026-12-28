@@ -249,6 +249,9 @@ export async function publishPost({
 
     log(`\nPR: ${prUrl}`);
     log("필수 검사를 기다립니다(최대 15분). 중간에 Ctrl+C 로 멈춰도 글과 PR은 남습니다.");
+    // Ctrl+C 는 아래 catch 를 거치지 않으므로 이어 할 명령을 기다리기 전에 보여 준다.
+    log(`멈추면 '${branch}' 브랜치에 남습니다. 이어서 할 명령:`);
+    mergePr(prUrl).forEach((line) => log(line));
     await waitForChecks({ gh, prUrl, log, sleep, now });
 
     done = "검사는 통과했지만 머지를 확인하지 못했습니다.";

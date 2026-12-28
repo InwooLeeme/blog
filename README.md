@@ -240,7 +240,26 @@ int main() {
 <Complexity time="O(N log N)" space="O(N)" />
 ```
 
-### 4. 노트 추가
+### 4. 발행
+
+`main`은 PR과 필수 검사를 거쳐야 하므로 `npm run publish`가 그 과정을 대신합니다. [GitHub CLI](https://cli.github.com)가 필요하며 처음 한 번만 준비합니다.
+
+```bash
+winget install --id GitHub.cli   # Windows. 설치 후 새 터미널을 엽니다
+gh auth login
+```
+
+`main`에서 `npm run publish`를 실행해 초안을 고르고 `y`를 입력하면 아래 순서로 진행합니다.
+
+1. `post/<slug>` 브랜치에서 `draft: false`로 바꾸고 그 글만 커밋해 push
+2. PR 생성 후 필수 검사를 최대 15분 대기
+3. 통과하면 `main`에 머지하고 로컬 `main`을 최신으로 맞춤 → Vercel 배포가 끝나면 글이 보임
+
+- 로컬 `main`이 `origin/main`과 다르거나 스테이징된 다른 파일이 있으면 시작하지 않습니다.
+- 글에 쓴 이미지는 함께 올리지 않습니다. 커밋하지 않은 파일 목록이 나오면 빠진 이미지가 있는지 확인하세요.
+- 검사가 실패하면 머지하지 않고 PR 주소와 다음에 할 일을 알려 줍니다.
+
+### 5. 노트 추가
 
 `content/notes/카테고리/제목.mdx` 형식. 폴더가 그대로 사이드바 카테고리가 됩니다.
 

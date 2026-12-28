@@ -1,4 +1,4 @@
-import { siteConfig } from "./site";
+import { siteConfig } from "./site.ts";
 import type { PostMeta } from "./posts";
 
 const SITE = siteConfig.url; // 끝에 슬래시 없음
@@ -8,7 +8,7 @@ export function buildBlogPostingJsonLd(slug: string, meta: PostMeta) {
   const url = `${SITE}/blog/${slug}`;
   // 이미지: cover 우선, 없으면 동적 OG 라우트 (둘 다 절대 URL)
   const image = meta.cover
-    ? `${SITE}${meta.cover}`
+    ? new URL(meta.cover, SITE).href
     : `${SITE}/blog/${slug}/opengraph-image`;
   const author = { "@type": "Person", name: siteConfig.author, url: SITE };
 

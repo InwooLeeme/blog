@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -95,6 +95,145 @@ function assertUntouched(env) {
   assert.deepEqual(env.pushes(), []);
   assert.deepEqual(env.ghCalls.filter(([a]) => a === "pr"), []);
 }
+
+/** 안내에 나온 명령 줄. */
+const commandLines = (text) => text.split("\n").filter((line) => /^  (git|gh|winget) /.test(line)).map((line) => line.trim());
+
+/** 안내한 명령을 적힌 순서대로, 줄 그대로 셸에서 실행한다. gh 는 머지만 흉내 낸다. */
+function follow(env, text) {
+  for (const line of commandLines(text)) {
+    if (line.startsWith("gh pr merge ")) mergeOnServer(env);
+    else if (line.startsWith("git ")) execSync(line, { cwd: env.work, stdio: "pipe" });
+  }
+}
+
+/** 명령이 들어간 줄에는 명령만 있어야 한다. */
+function assertCopyable(text) {
+  // "gh pr 실패: …" 는 실패한 명령을 알리는 보고 줄이라 안내가 아니다.
+  const mentions = text.split("\n").filter((l) => /(^|[\s:])(git|gh|winget) [a-z-]+/.test(l) && !/(git|gh) [a-z -]+ 실패: /.test(l));
+  for (const line of mentions) {
+    assert.match(line, /^  (git|gh|winget) /, line);
+    assert.doesNotMatch(line.replace(/"[^"]*"/g, '""'), /[()<>가-힣]/, line);
+  }
+}
+
+/** 다시 실행한 것처럼 새 출력만 돌려준다. */
+async function rerun(env) {
+  const before = env.output().length;
+  const result = await env.run();
+  return { result, text: env.output().slice(before) };
+}
+
+test("post 브랜치에서 다시 실행하면 이어 갈 명령을 안내하고, 따르면 글이 남는다", async (t) => {
+  const env = setup(t, { checkResults: [checks("fail")] });
+  assert.equal((await env.run()).status, "failed");
+  const fixed = env.read() + "\n고친 문장\n";
+  fs.writeFileSync(path.join(env.work, REL), fixed);
+
+  const { result, text } = await rerun(env);
+  assert.equal(result.status, "stopped");
+  assert.match(text, /이 브랜치에 있습니다/);
+  assert.equal(env.branch(), BRANCH);
+  assert.equal(env.read(), fixed);
+  assertCopyable(text);
+  const order = ["gh pr list", "git add", "git commit", "git push", "gh pr create", "gh pr checks", "gh pr merge", "git switch main", "git pull"];
+  assert.equal(commandLines(text).length, order.length, text);
+  commandLines(text).forEach((line, i) => assert.ok(line.startsWith(order[i]), line));
+
+  follow(env, text);
+  assert.equal(env.branch(), "main");
+  assert.equal(env.read(), fixed);
+  assert.equal(raw(env.work, "rev-parse", "main"), env.remoteMain());
+});
+
+test("main 에 초안이 없고 발행하던 post 브랜치가 있으면 알려 주고, 옮기면 글이 있다", async (t) => {
+  const env = setup(t, { checkResults: [checks("fail")] });
+  await env.run();
+  raw(env.work, "switch", "-q", "main");
+
+  const { result, text } = await rerun(env);
+  assert.equal(result.status, "stopped");
+  assert.match(text, /브랜치에 있을 수 있습니다/);
+  assertCopyable(text);
+  assert.deepEqual(commandLines(text), [`git switch ${BRANCH}`]);
+  follow(env, text);
+  assert.equal(env.read(), undraft(DRAFT));
+});
+
+test("main 에 초안이 없고 로컬 main 이 앞서면 백업 안내를 보여 주고, 따르면 글이 남는다", async (t) => {
+  const env = setup(t);
+  // 예전 명령이 draft:false 커밋만 남기고 push 에 실패한 상태
+  fs.writeFileSync(path.join(env.work, REL), undraft(DRAFT));
+  raw(env.work, "add", REL);
+  raw(env.work, "commit", "-q", "-m", "post : 새 글");
+
+  const { result, text } = await rerun(env);
+  assert.equal(result.status, "stopped");
+  assert.match(text, /origin\/main 에 없는 커밋이 1개/);
+  assertCopyable(text);
+  follow(env, text);
+  assert.equal(raw(env.work, "rev-parse", "main"), env.remoteMain());
+  assert.equal(env.read(), undraft(DRAFT));
+});
+
+test("앞선 main 의 파일에 커밋하지 않은 수정이 있으면 먼저 커밋하게 안내하고, 따르면 수정이 남는다", async (t) => {
+  const env = setup(t);
+  fs.writeFileSync(path.join(env.work, REL), undraft(DRAFT));
+  raw(env.work, "add", REL);
+  raw(env.work, "rm", "-q", "README.md");
+  raw(env.work, "commit", "-q", "-m", "로컬 커밋");
+  const edited = undraft(DRAFT) + "\n커밋하지 않은 문장\n";
+  fs.writeFileSync(path.join(env.work, REL), edited);
+  fs.writeFileSync(path.join(env.work, "README.md"), "다시 만든 파일\n");
+  // 다른 초안이 있어야 발행 흐름의 '앞선 경우' 안내까지 간다.
+  fs.writeFileSync(path.join(env.work, "content/posts/other.mdx"), DRAFT);
+  assert.throws(() => raw(env.work, "reset", "--keep", "origin/main"));
+
+  const { result, text } = await rerun(env);
+  assert.equal(result.status, "stopped");
+  assertCopyable(text);
+  assert.doesNotMatch(text, /--hard|stash/);
+  follow(env, text);
+  assert.equal(raw(env.work, "rev-parse", "main"), env.remoteMain());
+  assert.equal(env.read(), edited);
+  const backup = raw(env.work, "branch", "--list", "backup/*", "--format=%(refname:short)");
+  assert.equal(raw(env.work, "show", `${backup}:README.md`), "다시 만든 파일");
+});
+
+test("원격에 브랜치가 남아 있으면 PR 확인 뒤에만 지우게 안내하고 직접 지우지 않는다", async (t) => {
+  const env = setup(t);
+  raw(env.server, "push", "-q", "origin", `main:refs/heads/${BRANCH}`);
+  await env.run();
+  const text = env.output();
+  assertCopyable(text);
+  assert.match(text, /머지된 것을 확인한 경우에만/);
+  assert.match(text, /열려 있으면/);
+  assert.ok(text.indexOf(`gh pr list --state all --head ${BRANCH}`) < text.indexOf(`git push origin --delete ${BRANCH}`));
+  assert.deepEqual(env.pushes(), []);
+  assert.notEqual(raw(env.origin, "branch", "--list", BRANCH), "");
+});
+
+test("안내하는 명령 줄에는 설명이 붙지 않는다", async (t) => {
+  const scenarios = [
+    [{ gh: { "auth status": () => fail("not logged in") } }],
+    [{ gh: { "auth status": () => createRunner("no-such-gh-command", ".")([]) } }],
+    [{ gh: { "pr create": () => fail("network error") } }],
+    [{ gh: { "pr merge": () => fail("not mergeable"), "pr view": () => ok("OPEN\n") } }],
+    [{ checkResults: [checks("fail")] }],
+    [{}, (env) => raw(env.work, "branch", BRANCH)],
+    [{}, (env) => { fs.writeFileSync(path.join(env.work, "a.txt"), "a"); raw(env.work, "add", "a.txt"); }],
+    [{}, (env) => raw(env.work, "remote", "set-url", "--push", "origin", path.join(env.work, "없는 저장소"))],
+    [{}, (env) => raw(env.work, "config", "user.name", "")],
+    [{}, (env) => raw(env.work, "switch", "-q", "-c", "feature")],
+  ];
+  for (const [options, prepare] of scenarios) {
+    const env = setup(t, options);
+    prepare?.(env);
+    assert.notEqual((await env.run()).status, "published", env.output());
+    assert.ok(commandLines(env.output()).length > 0, env.output());
+    assertCopyable(env.output());
+  }
+});
 
 test("undraft: frontmatter 의 draft 줄만 바꾸고 CRLF와 본문을 유지한다", () => {
   assert.equal(undraft(DRAFT), DRAFT.replace("draft: true", "draft: false"));

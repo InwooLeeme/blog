@@ -51,6 +51,10 @@ export function undraft(text) {
   );
 }
 
+// 안내하는 명령은 줄 전체를 복사해 PowerShell·cmd·bash 에서 실행할 수 있어야 한다. 설명은 다른 줄에 쓴다.
+const quote = (value) => (/^[\w./-]+$/.test(value) ? value : `"${value}"`);
+const RETURN_TO_MAIN = ["  git switch main", "  git pull --no-rebase --ff-only origin main"];
+
 function prBody(title, rel) {
   return `## 변경 전
 
@@ -93,19 +97,98 @@ export async function publishPost({
     lines.forEach((line) => log(line));
     return { status: "stopped" };
   };
+  // -z: 한글 파일 이름이 \353… 으로 바뀌지 않게 한다. --no-renames: 이름 변경도 한 항목에 경로 하나로 받는다.
+  const list = (...args) => mustGit(...args).split("\0").filter(Boolean);
+  const countMain = () => mustGit("rev-list", "--left-right", "--count", "main...origin/main").split(/\s+/).map(Number);
+
+  /** 로컬 main 이 앞선 경우의 안내. 커밋을 백업 브랜치에 남기고 main 을 맞추는 명령이다. */
+  const mainAheadLines = (ahead, behind) => {
+    const backup = `backup/main-${mustGit("rev-parse", "--short", "main")}`;
+    // reset --keep 은 main 과 origin/main 이 다른 파일에 커밋하지 않은 수정이 있으면 거부한다.
+    const differs = new Set(list("diff", "--name-only", "--no-renames", "-z", "origin/main", "main"));
+    const untracked = list("ls-files", "--others", "--exclude-standard", "-z").filter((file) => differs.has(file));
+    const dirty = [
+      ...new Set([...list("diff", "--name-only", "--no-renames", "-z", "HEAD"), ...untracked]),
+    ].filter((file) => differs.has(file));
+    const posts = list("diff", "--name-only", "--no-renames", "--diff-filter=AM", "-z", "origin/main...main", "--", "content/posts");
+    return [
+      `로컬 main 에 origin/main 에 없는 커밋이 ${ahead}개 있습니다${behind ? ` (뒤처진 커밋 ${behind}개)` : ""}. 아무것도 바꾸지 않았습니다.`,
+      mustGit("log", "--oneline", "origin/main..main"),
+      "커밋을 다른 브랜치에 남긴 뒤 main 을 맞추고 다시 실행하세요. 한 줄씩 실행하고, 실패하면 멈추세요.",
+      ...(dirty.length > 0
+        ? [
+            "아래 파일에는 커밋하지 않은 수정도 있어 먼저 커밋해 백업 브랜치에 함께 남깁니다.",
+            ...untracked.map((file) => `  git add -- "${file}"`),
+            `  git commit -m "backup: 커밋하지 않은 수정 보관" -- ${dirty.map((file) => `"${file}"`).join(" ")}`,
+          ]
+        : []),
+      `  git branch ${backup}`,
+      "  git reset --keep origin/main",
+      ...(posts.length > 0
+        ? [
+            "그 커밋에 있던 글이 필요하면 아래 명령으로 가져온 뒤 draft: true 로 바꾸세요.",
+            ...posts.map((file) => `  git restore --source=${backup} -- "${file}"`),
+          ]
+        : []),
+    ];
+  };
+
+  /** post/<slug> 브랜치에서 다시 실행한 경우의 안내. 글을 두고 main 으로 돌아가라고 하지 않는다. */
+  const postBranchLines = (current) => {
+    const branch = quote(current);
+    const rel = `content/posts/${current.slice("post/".length)}.mdx`;
+    if (mustGit("rev-list", "--count", `main..${current}`) === "0") {
+      return [
+        `현재 브랜치는 '${current}' 이고 main 에 없는 커밋이 없습니다.`,
+        `"${rel}" 을 아직 발행하지 않았다면 draft: true 인지 확인한 뒤 main 으로 돌아가 다시 실행하세요.`,
+        "  git switch main",
+      ];
+    }
+    return [
+      `현재 브랜치는 '${current}' 이고 발행하던 글은 이 브랜치에 있습니다. 아래 명령으로 이어 가세요.`,
+      "PR 상태를 확인합니다. 이미 머지됐으면 마지막의 main 복귀 두 줄만 실행하세요.",
+      `  gh pr list --state all --head ${branch}`,
+      "검사 실패 때문에 글을 고쳤다면 커밋합니다. 고치지 않았으면 이 두 줄은 건너뜁니다.",
+      `  git add -- "${rel}"`,
+      `  git commit -m "docs: 글 수정" -- "${rel}"`,
+      `  git push -u origin ${branch}`,
+      "위 목록에 PR이 없을 때만 만듭니다.",
+      `  gh pr create --base main --head ${branch} --fill`,
+      `  gh pr checks ${branch} --required --watch`,
+      "검사가 통과한 것을 확인한 뒤 머지합니다.",
+      `  gh pr merge ${branch} --merge`,
+      ...RETURN_TO_MAIN,
+    ];
+  };
+
+  /** main 에 초안이 없을 때. 발행하다 만 글이 어디 있는지 알려 준다. */
+  const noDraftLines = () => {
+    const message = "발행할 draft 글이 없습니다. (frontmatter 의 draft: true 인 글)";
+    git(["fetch", "origin", "main"]); // 실패해도(오프라인) 마지막으로 받아 둔 origin/main 과 비교한다.
+    const [ahead, behind] = countMain();
+    if (ahead > 0) return [message, ...mainAheadLines(ahead, behind)];
+    const branches = mustGit("for-each-ref", "--no-merged=origin/main", "--format=%(refname:short)", "refs/heads/post/")
+      .split("\n")
+      .filter(Boolean);
+    if (branches.length === 0) return [message];
+    return [
+      message,
+      "발행하던 글은 아래 브랜치에 있을 수 있습니다. 브랜치로 옮긴 뒤 npm run publish 를 실행하면 이어 가는 방법을 안내합니다.",
+      ...branches.map((name) => `  git switch ${quote(name)}`),
+    ];
+  };
 
   let target, title, rel, branch;
   try {
     // 글 발행은 main 에서만 — 피처 브랜치에 글 커밋을 섞지 않도록 막는다.
     const current = mustGit("rev-parse", "--abbrev-ref", "HEAD");
+    if (current.startsWith("post/")) return stop(...postBranchLines(current));
     if (current !== "main") {
-      return stop(`현재 브랜치는 '${current}' 입니다. 발행은 main 에서 하세요: git switch main`);
+      return stop(`현재 브랜치는 '${current}' 입니다. 발행은 main 에서 하세요.`, "  git switch main");
     }
 
     const drafts = listDrafts(path.join(cwd, "content", "posts"));
-    if (drafts.length === 0) {
-      return stop("발행할 draft 글이 없습니다. (frontmatter 의 draft: true 인 글)");
-    }
+    if (drafts.length === 0) return stop(...noDraftLines());
 
     log("\n발행할 draft 글:");
     drafts.forEach((p, i) => log(`  ${i + 1}. ${readField(p.text, "title") || p.file}  (${p.file})`));
@@ -127,31 +210,24 @@ export async function publishPost({
     if (auth.missing) {
       return stop(
         "GitHub CLI(gh)를 찾지 못했습니다. 아무것도 바꾸지 않았습니다.",
-        "  설치: winget install --id GitHub.cli  (다른 방법: https://cli.github.com)",
-        "  새 터미널을 열고 로그인: gh auth login",
+        "GitHub CLI를 설치합니다. 다른 설치 방법은 https://cli.github.com 에 있습니다.",
+        "  winget install --id GitHub.cli",
+        "새 터미널을 열고 로그인합니다.",
+        "  gh auth login",
       );
     }
     if (auth.status !== 0) {
       return stop(
         "GitHub CLI(gh) 로그인을 확인하지 못했습니다. 아무것도 바꾸지 않았습니다.",
         (auth.stderr || auth.stdout).trim(),
-        "  로그인: gh auth login",
+        "로그인합니다.",
+        "  gh auth login",
       );
     }
 
     mustGit("fetch", "origin", "main");
-    const [ahead, behind] = mustGit("rev-list", "--left-right", "--count", "main...origin/main").split(/\s+/).map(Number);
-    if (ahead > 0) {
-      const backup = `backup/main-${mustGit("rev-parse", "--short", "main")}`;
-      return stop(
-        `로컬 main 에 origin/main 에 없는 커밋이 ${ahead}개 있습니다${behind ? ` (뒤처진 커밋 ${behind}개)` : ""}. 아무것도 바꾸지 않았습니다.`,
-        mustGit("log", "--oneline", "origin/main..main"),
-        "커밋을 다른 브랜치에 남긴 뒤 main 을 맞추고 다시 실행하세요. 한 줄씩 실행하고, 실패하면 멈추세요.",
-        `  git branch ${backup}`,
-        "  git reset --keep origin/main",
-        `그 커밋에 있던 글이 필요하면 가져온 뒤 draft: true 로 바꾸세요: git restore --source=${backup} -- content/posts/<파일>.mdx`,
-      );
-    }
+    const [ahead, behind] = countMain();
+    if (ahead > 0) return stop(...mainAheadLines(ahead, behind));
     if (behind > 0) {
       return stop(
         `로컬 main 이 origin/main 보다 커밋 ${behind}개 뒤처져 있습니다. 아무것도 바꾸지 않았습니다.`,
@@ -159,28 +235,35 @@ export async function publishPost({
       );
     }
 
-    // -z: 한글 파일 이름이 \\353… 으로 바뀌지 않게 한다. --no-renames: 이름 변경도 한 항목에 경로 하나로 받는다.
-    const list = (...args) => mustGit(...args).split("\0").filter(Boolean);
     const staged = list("diff", "--cached", "--name-only", "--no-renames", "-z").filter((file) => file !== rel);
     if (staged.length > 0) {
       return stop(
         "이미 스테이징된 다른 파일이 있습니다. 아무것도 바꾸지 않았습니다.",
         ...staged.map((file) => `  ${file}`),
-        "스테이징을 풀고 다시 실행하세요. 파일 내용은 그대로 남습니다: git restore --staged .",
+        "스테이징을 풀고 다시 실행하세요. 파일 내용은 그대로 남습니다.",
+        "  git restore --staged .",
       );
     }
 
     if (git(["show-ref", "--verify", "--quiet", `refs/heads/${branch}`]).status === 0) {
       return stop(
         `로컬에 '${branch}' 브랜치가 이미 있습니다. 아무것도 바꾸지 않았습니다.`,
-        `  내용 확인: git log main..${branch}`,
-        `  필요 없으면 이름을 바꿔 보관: git branch -m ${branch} old/${branch}`,
+        "내용을 확인합니다.",
+        `  git log main..${quote(branch)}`,
+        "필요 없으면 이름을 바꿔 보관합니다.",
+        `  git branch -m ${quote(branch)} ${quote(`old/${branch}`)}`,
       );
     }
     if (mustGit("ls-remote", "--heads", "origin", `refs/heads/${branch}`)) {
       return stop(
         `원격에 '${branch}' 브랜치가 이미 있습니다. 아무것도 바꾸지 않았습니다.`,
-        `  이 브랜치의 PR 확인: gh pr list --state all --head ${branch}`,
+        "먼저 이 브랜치의 PR 상태를 확인하세요.",
+        `  gh pr list --state all --head ${quote(branch)}`,
+        "PR이 열려 있으면 브랜치를 지우지 말고 그 PR을 이어 가세요. 검사가 통과한 것을 확인한 뒤 머지합니다.",
+        `  gh pr checks ${quote(branch)} --required --watch`,
+        `  gh pr merge ${quote(branch)} --merge`,
+        "PR이 머지된 것을 확인한 경우에만 원격 브랜치를 지우고 다시 실행하세요.",
+        `  git push origin --delete ${quote(branch)}`,
       );
     }
 
@@ -208,7 +291,7 @@ export async function publishPost({
     return stop(error.message, "발행 전에 멈췄습니다. 파일과 브랜치는 바꾸지 않았습니다.");
   }
 
-  const finish = ["  git switch main", "  git pull --no-rebase --ff-only origin main"];
+  const finish = RETURN_TO_MAIN;
   let done = "바뀐 것이 없습니다.";
   let next = ["원인을 해결한 뒤 npm run publish 를 다시 실행하세요."];
   let prUrl;
@@ -217,23 +300,29 @@ export async function publishPost({
     done = `'${branch}' 브랜치를 만들었고 아직 커밋하지 않았습니다. 글은 작업 폴더에 그대로 있습니다.`;
     next = [
       "원인을 해결한 뒤 아래 순서로 되돌리고 npm run publish 를 다시 실행하세요.",
-      `  git restore --staged -- "${rel}"  (스테이징된 것이 없으면 건너뜁니다)`,
-      `  ${rel} 의 draft 를 true 로 바꾸기`,
+      "스테이징한 것을 풉니다. 스테이징된 것이 없으면 이 줄은 건너뜁니다.",
+      `  git restore --staged -- "${rel}"`,
+      `"${rel}" 의 draft 를 true 로 바꾼 뒤 아래를 실행하세요.`,
       "  git switch main",
-      `  git branch -d ${branch}`,
+      `  git branch -d ${quote(branch)}`,
     ];
     fs.writeFileSync(target.full, undraft(target.text), "utf8");
     mustGit("add", "--", rel);
     mustGit("commit", "-m", `docs: ${title} 글 추가`, "--", rel);
     const head = mustGit("rev-parse", "HEAD");
     done = `글을 '${branch}' 브랜치에 커밋했습니다. 원격에는 올리지 못했습니다.`;
-    const createPr = `  gh pr create --base main --head ${branch} --fill`;
-    const mergePr = (pr) => [`  gh pr checks ${pr} --required --watch`, `  gh pr merge ${pr} --merge  (검사가 통과한 뒤)`, ...finish];
-    next = ["원인을 해결한 뒤 이어서 실행하세요.", `  git push -u origin ${branch}`, createPr, ...mergePr(branch)];
+    const createPr = `  gh pr create --base main --head ${quote(branch)} --fill`;
+    const mergePr = (pr) => [
+      `  gh pr checks ${pr} --required --watch`,
+      "검사가 통과한 것을 확인한 뒤 머지합니다.",
+      `  gh pr merge ${pr} --merge`,
+      ...finish,
+    ];
+    next = ["원인을 해결한 뒤 이어서 실행하세요.", `  git push -u origin ${quote(branch)}`, createPr, ...mergePr(quote(branch))];
 
     mustGit("push", "-u", "origin", branch);
     done = `글을 '${branch}' 브랜치로 push 했습니다. PR 생성은 확인하지 못했습니다.`;
-    next = ["PR이 없으면 만들고 이어서 실행하세요.", `  gh pr list --head ${branch}`, createPr, ...mergePr(branch)];
+    next = ["PR이 없으면 만들고 이어서 실행하세요.", `  gh pr list --head ${quote(branch)}`, createPr, ...mergePr(quote(branch))];
 
     const created = mustGh(
       "pr", "create", "--base", "main", "--head", branch,

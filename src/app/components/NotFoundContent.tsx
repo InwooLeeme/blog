@@ -54,7 +54,7 @@ export default function NotFoundContent() {
           aria-label={t("notFound.emojiAria")}
           className="lost-face select-none rounded-full font-mono transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
-          {emoji}
+          <span aria-hidden="true">{emoji}</span>
         </button>
       </div>
 
@@ -65,12 +65,17 @@ export default function NotFoundContent() {
         {t("notFound.desc")}
       </p>
 
-      <Button asChild className="mt-8">
-        <Link href="/">
-          <Home className="h-4 w-4" />
-          {t("notFound.home")}
-        </Link>
-      </Button>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <Button asChild>
+          <Link href="/">
+            <Home className="h-4 w-4" />
+            {t("notFound.home")}
+          </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/blog">{t("blog.pageTitle")}</Link>
+        </Button>
+      </div>
     </div>
   );
 }

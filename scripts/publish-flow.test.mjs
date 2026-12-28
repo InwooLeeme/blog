@@ -130,6 +130,18 @@ test("성공: 검사가 늦게 등록돼도 기다렸다가 머지하고 main �
   for (const heading of ["변경 전", "변경 후", "머지하면 바뀌는 것"]) assert.match(body, new RegExp(`## ${heading}`));
 });
 
+test("pull.rebase=true 이고 커밋하지 않은 수정이 있어도 머지 후 main 을 갱신한다", async (t) => {
+  const env = setup(t);
+  raw(env.work, "config", "pull.rebase", "true");
+  fs.writeFileSync(path.join(env.work, "README.md"), "수정 중\n");
+
+  assert.deepEqual(await env.run(), { status: "published", prUrl: PR_URL }, env.output());
+
+  assert.equal(env.branch(), "main");
+  assert.equal(raw(env.work, "rev-parse", "main"), env.remoteMain());
+  assert.equal(fs.readFileSync(path.join(env.work, "README.md"), "utf8"), "수정 중\n");
+});
+
 for (const bucket of ["fail", "cancel"]) {
   test(`검사 실패(${bucket}): 머지하지 않고 PR 주소와 상태를 알린다`, async (t) => {
     const env = setup(t, { checkResults: [checks("pending"), checks(bucket)] });
@@ -191,7 +203,7 @@ test("로컬 main 이 뒤처지면 pull 명령을 알리고 끝낸다", async (t
   raw(env.server, "push", "-q", "origin", "main");
   assert.equal((await env.run()).status, "stopped");
   assertUntouched(env);
-  assert.match(env.output(), /git pull --ff-only/);
+  assert.match(env.output(), /git pull --no-rebase --ff-only origin main/);
 });
 
 test("스테이징된 다른 파일이 있으면 끝낸다", async (t) => {

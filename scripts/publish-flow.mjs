@@ -155,7 +155,7 @@ export async function publishPost({
     if (behind > 0) {
       return stop(
         `로컬 main 이 origin/main 보다 커밋 ${behind}개 뒤처져 있습니다. 아무것도 바꾸지 않았습니다.`,
-        "  git pull --ff-only origin main",
+        "  git pull --no-rebase --ff-only origin main",
       );
     }
 
@@ -208,7 +208,7 @@ export async function publishPost({
     return stop(error.message, "발행 전에 멈췄습니다. 파일과 브랜치는 바꾸지 않았습니다.");
   }
 
-  const finish = ["  git switch main", "  git pull --ff-only origin main"];
+  const finish = ["  git switch main", "  git pull --no-rebase --ff-only origin main"];
   let done = "바뀐 것이 없습니다.";
   let next = ["원인을 해결한 뒤 npm run publish 를 다시 실행하세요."];
   let prUrl;
@@ -265,7 +265,7 @@ export async function publishPost({
     done = "PR을 main 에 머지했습니다. 글은 발행됐고, 로컬 main 만 최신으로 맞추지 못했습니다.";
     next = ["원인을 해결한 뒤 실행하세요.", ...finish];
     mustGit("switch", "main");
-    mustGit("pull", "--ff-only", "origin", "main");
+    mustGit("pull", "--no-rebase", "--ff-only", "origin", "main");
   } catch (error) {
     const current = git(["rev-parse", "--abbrev-ref", "HEAD"]).stdout.trim() || "확인하지 못함";
     log(`\n발행을 끝내지 못했습니다: ${error.message}`);

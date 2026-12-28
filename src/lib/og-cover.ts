@@ -1,4 +1,7 @@
 // opengraph-image 는 메타에 1200×630 PNG 라고 적는다. 그 표기와 어긋나 잘리는 표지는 공유 이미지로 쓰지 않는다.
+export const OG_IMAGE_SIZE = { width: 1200, height: 630 };
+export const OG_IMAGE_CONTENT_TYPE = "image/png";
+
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 /** 1200:630 에서 벗어나도 되는 비율 */
 const RATIO_TOLERANCE = 0.02;

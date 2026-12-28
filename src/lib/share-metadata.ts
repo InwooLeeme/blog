@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE_CONTENT_TYPE, OG_IMAGE_SIZE } from "./og-cover.ts";
 import { siteConfig } from "./site.ts";
 
 /**
@@ -15,8 +16,10 @@ export function shareMetadata({
   url: string;
   type?: "website" | "article";
 }): Pick<Metadata, "openGraph" | "twitter"> {
+  // app/opengraph-image 가 layout 기본값으로 붙이던 크기·형식·설명을 그대로 적는다.
+  const image = { url: "/opengraph-image", ...OG_IMAGE_SIZE, type: OG_IMAGE_CONTENT_TYPE, alt: siteConfig.name };
   return {
-    openGraph: { type, siteName: siteConfig.name, locale: "ko_KR", title, description, url, images: "/opengraph-image" },
+    openGraph: { type, siteName: siteConfig.name, locale: "ko_KR", title, description, url, images: image },
     twitter: { card: "summary_large_image", title, description },
   };
 }

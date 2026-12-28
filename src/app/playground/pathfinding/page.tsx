@@ -2,11 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import PathfindingPlayground from "./_components/PathfindingPlayground";
+import { shareMetadata } from "@/lib/share-metadata";
+
+const title = "경로 탐색";
+const description = "같은 지도에서 BFS, Dijkstra, A*의 탐색 과정과 최단 경로를 비교합니다.";
 
 export const metadata: Metadata = {
-  title: "경로 탐색",
-  description: "같은 지도에서 BFS, Dijkstra, A*의 탐색 과정과 최단 경로를 비교합니다.",
+  title,
+  description,
   alternates: { canonical: "/playground/pathfinding" },
+  ...shareMetadata({ title, description, url: "/playground/pathfinding" }),
 };
 
 export default function PathfindingPage() {

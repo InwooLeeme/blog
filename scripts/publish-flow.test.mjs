@@ -56,6 +56,7 @@ function setup(t, { checkResults = [checks("pass")], gh: overrides = {}, answers
     read: () => fs.readFileSync(path.join(work, REL), "utf8"),
     branch: () => raw(work, "rev-parse", "--abbrev-ref", "HEAD"),
     remoteMain: () => raw(origin, "rev-parse", "main"),
+    answerAgain: () => { questions.length = 0; },
     pushes: () => gitCalls.filter(([name]) => name === "push"),
     merges: () => ghCalls.filter(([a, b]) => a === "pr" && b === "merge"),
     run: () => publishPost({
@@ -136,7 +137,7 @@ test("post 브랜치에서 다시 실행하면 이어 갈 명령을 안내하고
   assert.equal(env.branch(), BRANCH);
   assert.equal(env.read(), fixed);
   assertCopyable(text);
-  const order = ["gh pr list", "git add", "git commit", "git push", "gh pr create", "gh pr checks", "gh pr merge", "git switch main", "git pull"];
+  const order = ["gh pr list", "gh pr reopen", "git add", "git commit", "git push", "gh pr create", "gh pr checks", "gh pr merge", "git switch main", "git pull"];
   assert.equal(commandLines(text).length, order.length, text);
   commandLines(text).forEach((line, i) => assert.ok(line.startsWith(order[i]), line));
 
@@ -233,6 +234,126 @@ test("안내하는 명령 줄에는 설명이 붙지 않는다", async (t) => {
     assert.ok(commandLines(env.output()).length > 0, env.output());
     assertCopyable(env.output());
   }
+});
+
+/** 원격 main 에 글을 올려 로컬과 공유하거나(pull), 원격에서만 바꾼다. */
+function pushFromServer(env, file, text) {
+  raw(env.server, "pull", "-q", "--no-rebase", "origin", "main");
+  fs.mkdirSync(path.dirname(path.join(env.server, file)), { recursive: true });
+  fs.writeFileSync(path.join(env.server, file), text);
+  raw(env.server, "add", "--", file);
+  raw(env.server, "commit", "-q", "-m", "원격 수정");
+  raw(env.server, "push", "-q", "origin", "main");
+}
+
+const backupBranch = (env) => raw(env.work, "branch", "--list", "backup/*", "--format=%(refname:short)");
+const POST_P = "content/posts/p.mdx";
+const P = "---\ntitle: P\ndraft: false\n---\n\n첫 줄\n\n둘째 줄\n\n셋째 줄\n";
+
+/** P 를 원격과 로컬이 함께 가진 상태에서 원격만 P 를 고친다. */
+function sharedPost(env) {
+  pushFromServer(env, POST_P, P);
+  raw(env.work, "pull", "-q", "--no-rebase", "origin", "main");
+  pushFromServer(env, POST_P, P.replace("첫 줄", "원격이 고친 줄"));
+}
+
+for (const committed of [false, true]) {
+  const name = committed ? "로컬 커밋에서" : "커밋하지 않고";
+  test(`원격에서도 바뀐 글을 ${name} 고쳤으면 덮어쓰지 않고 비교하게 안내한다`, async (t) => {
+    const env = setup(t);
+    sharedPost(env);
+    const mine = P.replace("셋째 줄", "내가 고친 줄");
+    fs.writeFileSync(path.join(env.work, POST_P), mine);
+    if (committed) raw(env.work, "commit", "-q", "-m", "글 수정", "--", POST_P);
+    else raw(env.work, "commit", "-q", "--allow-empty", "-m", "무관한 커밋");
+
+    assert.equal((await env.run()).status, "stopped");
+    const text = env.output();
+    assertCopyable(text);
+    const backup = `backup/main-`;
+    assert.ok(commandLines(text).some((line) => line.startsWith(`git diff origin/main ${backup}`) && line.endsWith(`-- "${POST_P}"`)), text);
+    assert.doesNotMatch(text, /git restore --source/);
+    assert.match(text, /내 수정은 backup\/main-\S+ 브랜치에 있습니다/);
+
+    follow(env, text);
+    assert.equal(raw(env.work, "rev-parse", "main"), env.remoteMain());
+    assert.equal(fs.readFileSync(path.join(env.work, POST_P), "utf8"), P.replace("첫 줄", "원격이 고친 줄"));
+    assert.equal(raw(env.work, "show", `${backupBranch(env)}:${POST_P}`), mine.trim());
+  });
+}
+
+test("원격에서 새로 추가된 같은 이름의 글은 비교하게 안내한다", async (t) => {
+  const env = setup(t);
+  pushFromServer(env, POST_P, P.replace("첫 줄", "원격 글"));
+  raw(env.work, "commit", "-q", "--allow-empty", "-m", "무관한 커밋");
+  fs.writeFileSync(path.join(env.work, POST_P), P);
+
+  await env.run();
+  const text = env.output();
+  assertCopyable(text);
+  assert.match(text, /git diff origin\/main backup\/main-/);
+  assert.doesNotMatch(text, /git restore --source/);
+  follow(env, text);
+  assert.equal(raw(env.work, "show", `${backupBranch(env)}:${POST_P}`), P.trim());
+});
+
+test("커밋 전에 실패한 뒤 다시 실행하면 draft 상태를 알려 주고, 따르면 다시 발행된다", async (t) => {
+  const env = setup(t);
+  raw(env.work, "config", "user.name", "");
+  assert.equal((await env.run()).status, "failed");
+  assert.equal(env.branch(), BRANCH);
+
+  const { result, text } = await rerun(env);
+  assert.equal(result.status, "stopped");
+  assertCopyable(text);
+  assert.match(text, /지금 draft: false 입니다/);
+  assert.deepEqual(commandLines(text), [`git restore --staged -- "${REL}"`, "git switch main", `git branch -d ${BRANCH}`]);
+
+  // 설명대로 draft 를 되돌리고 원인을 해결한다.
+  fs.writeFileSync(path.join(env.work, REL), DRAFT);
+  raw(env.work, "config", "user.name", "Test");
+  follow(env, text);
+  assert.equal(env.branch(), "main");
+  assert.equal(env.read(), DRAFT);
+  assert.equal(raw(env.work, "branch", "--list", BRANCH), "");
+
+  env.answerAgain();
+  assert.equal((await env.run()).status, "published", env.output());
+  assert.equal(env.read(), undraft(DRAFT));
+});
+
+test("빈 post 브랜치에서 초안이 그대로면 스테이징 해제와 draft 변경을 안내하지 않는다", async (t) => {
+  const env = setup(t);
+  raw(env.work, "switch", "-q", "-c", BRANCH);
+  await env.run();
+  assert.doesNotMatch(env.output(), /draft: false|restore/);
+  assert.deepEqual(commandLines(env.output()), ["git switch main", `git branch -d ${BRANCH}`]);
+});
+
+test("PR이 머지 없이 닫힌 경우 다시 열어 잇게 안내한다", async (t) => {
+  const onBranch = setup(t, { checkResults: [checks("fail")] });
+  await onBranch.run();
+  const { text } = await rerun(onBranch);
+  assert.match(text, /머지 없이 닫혔으면[^\n]*\n  gh pr reopen post\/my_post\n/);
+
+  const remote = setup(t);
+  raw(remote.server, "push", "-q", "origin", `main:refs/heads/${BRANCH}`);
+  await remote.run();
+  assert.match(remote.output(), /머지 없이 닫혔으면[^\n]*\n  gh pr reopen post\/my_post\n/);
+  assert.match(remote.output(), /머지된 것을 확인한 경우에만[^\n]*\n  git push origin --delete/);
+});
+
+test("브랜치 이름으로 쓸 수 없는 파일 이름은 확인 질문 전에 멈춘다", async (t) => {
+  const env = setup(t);
+  const spaced = path.join(env.work, "content/posts/my post.mdx");
+  fs.renameSync(path.join(env.work, REL), spaced);
+  assert.equal((await env.run()).status, "stopped");
+  assert.match(env.output(), /파일 이름을 바꾼 뒤/);
+  assert.equal(env.questions.length, 1);
+  assert.equal(fs.readFileSync(spaced, "utf8"), DRAFT);
+  assert.equal(env.branch(), "main");
+  assert.deepEqual(env.pushes(), []);
+  assert.deepEqual(env.ghCalls, []);
 });
 
 test("undraft: frontmatter 의 draft 줄만 바꾸고 CRLF와 본문을 유지한다", () => {

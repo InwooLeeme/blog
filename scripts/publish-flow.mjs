@@ -110,7 +110,19 @@ export async function publishPost({
     const dirty = [
       ...new Set([...list("diff", "--name-only", "--no-renames", "-z", "HEAD"), ...untracked]),
     ].filter((file) => differs.has(file));
-    const posts = list("diff", "--name-only", "--no-renames", "--diff-filter=AM", "-z", "origin/main...main", "--", "content/posts");
+    // 백업 브랜치에 남는 글 가운데 origin/main 과 다른 것. 로컬 커밋의 글과, 위에서 함께 커밋하는 글이다.
+    const changedPosts = (range, ...filter) =>
+      list("diff", "--name-only", "--no-renames", ...filter, "-z", range, "--", "content/posts");
+    const posts = [
+      ...new Set([
+        ...changedPosts("origin/main...main", "--diff-filter=AM"),
+        ...dirty.filter((file) => file.startsWith("content/posts/") && fs.existsSync(path.join(cwd, file))),
+      ]),
+    ].filter((file) => differs.has(file));
+    // 원격에서도 바뀐 글을 통째로 덮어쓰면 원격의 수정이 되돌려진다.
+    const remote = new Set(changedPosts("main...origin/main"));
+    const restorable = posts.filter((file) => !remote.has(file));
+    const conflicting = posts.filter((file) => remote.has(file));
     return [
       `로컬 main 에 origin/main 에 없는 커밋이 ${ahead}개 있습니다${behind ? ` (뒤처진 커밋 ${behind}개)` : ""}. 아무것도 바꾸지 않았습니다.`,
       mustGit("log", "--oneline", "origin/main..main"),
@@ -124,12 +136,36 @@ export async function publishPost({
         : []),
       `  git branch ${backup}`,
       "  git reset --keep origin/main",
-      ...(posts.length > 0
+      ...(restorable.length > 0
         ? [
-            "그 커밋에 있던 글이 필요하면 아래 명령으로 가져온 뒤 draft: true 로 바꾸세요.",
-            ...posts.map((file) => `  git restore --source=${backup} -- "${file}"`),
+            "백업한 글이 필요하면 아래 명령으로 가져온 뒤 draft: true 로 바꾸세요.",
+            ...restorable.map((file) => `  git restore --source=${backup} -- "${file}"`),
           ]
         : []),
+      ...(conflicting.length > 0
+        ? [
+            `아래 글은 원격에서도 바뀌었습니다. 내 수정은 ${backup} 브랜치에 있습니다.`,
+            "통째로 가져오면 원격의 수정이 되돌려지니, 비교해서 필요한 내용만 직접 옮기세요. '-' 줄이 원격, '+' 줄이 내 것입니다.",
+            ...conflicting.map((file) => `  git diff origin/main ${backup} -- "${file}"`),
+          ]
+        : []),
+    ];
+  };
+
+  /** 커밋하기 전에 멈춘 post 브랜치. 글을 초안으로 되돌리고 빈 브랜치를 지우면 다시 발행할 수 있다. */
+  const emptyBranchLines = (current, rel) => {
+    const full = path.join(cwd, rel);
+    const text = fs.existsSync(full) ? fs.readFileSync(full, "utf8") : "";
+    const uncommitted = list("status", "--porcelain", "-z", "--", rel).length > 0;
+    const undrafted = uncommitted && text !== "" && readField(text, "draft") !== "true";
+    const staged = list("diff", "--cached", "--name-only", "-z", "--", rel).length > 0;
+    return [
+      `현재 브랜치는 '${current}' 이고 main 에 없는 커밋이 없습니다.`,
+      ...(undrafted ? [`"${rel}" 은 지금 draft: false 입니다. 파일을 열어 draft: true 로 바꾼 뒤 아래를 실행하세요.`] : []),
+      ...(staged ? ["스테이징한 것을 풉니다. 파일 내용은 그대로 남습니다.", `  git restore --staged -- "${rel}"`] : []),
+      "main 으로 돌아가 빈 브랜치를 지운 뒤 npm run publish 를 다시 실행하세요.",
+      "  git switch main",
+      `  git branch -d ${quote(current)}`,
     ];
   };
 
@@ -137,22 +173,18 @@ export async function publishPost({
   const postBranchLines = (current) => {
     const branch = quote(current);
     const rel = `content/posts/${current.slice("post/".length)}.mdx`;
-    if (mustGit("rev-list", "--count", `main..${current}`) === "0") {
-      return [
-        `현재 브랜치는 '${current}' 이고 main 에 없는 커밋이 없습니다.`,
-        `"${rel}" 을 아직 발행하지 않았다면 draft: true 인지 확인한 뒤 main 으로 돌아가 다시 실행하세요.`,
-        "  git switch main",
-      ];
-    }
+    if (mustGit("rev-list", "--count", `main..${current}`) === "0") return emptyBranchLines(current, rel);
     return [
       `현재 브랜치는 '${current}' 이고 발행하던 글은 이 브랜치에 있습니다. 아래 명령으로 이어 가세요.`,
       "PR 상태를 확인합니다. 이미 머지됐으면 마지막의 main 복귀 두 줄만 실행하세요.",
       `  gh pr list --state all --head ${branch}`,
+      "PR이 머지 없이 닫혔으면 다시 엽니다. 열려 있으면 건너뜁니다.",
+      `  gh pr reopen ${branch}`,
       "검사 실패 때문에 글을 고쳤다면 커밋합니다. 고치지 않았으면 이 두 줄은 건너뜁니다.",
       `  git add -- "${rel}"`,
       `  git commit -m "docs: 글 수정" -- "${rel}"`,
       `  git push -u origin ${branch}`,
-      "위 목록에 PR이 없을 때만 만듭니다.",
+      "PR이 없거나 다시 열리지 않을 때만 새로 만듭니다.",
       `  gh pr create --base main --head ${branch} --fill`,
       `  gh pr checks ${branch} --required --watch`,
       "검사가 통과한 것을 확인한 뒤 머지합니다.",
@@ -205,6 +237,12 @@ export async function publishPost({
     title = readField(target.text, "title") || slug;
     rel = `content/posts/${target.file}`;
     branch = `post/${slug}`;
+    if (git(["check-ref-format", "--branch", branch]).status !== 0) {
+      return stop(
+        `파일 이름 "${target.file}"에는 git 브랜치 이름에 쓸 수 없는 글자(공백 등)가 있습니다. 아무것도 바꾸지 않았습니다.`,
+        "content/posts 의 파일 이름을 바꾼 뒤 다시 실행하세요. 공백은 _ 로 바꾸면 됩니다. 파일 이름은 글 주소가 됩니다.",
+      );
+    }
 
     const auth = gh(["auth", "status", "--hostname", "github.com"]);
     if (auth.missing) {
@@ -259,6 +297,8 @@ export async function publishPost({
         `원격에 '${branch}' 브랜치가 이미 있습니다. 아무것도 바꾸지 않았습니다.`,
         "먼저 이 브랜치의 PR 상태를 확인하세요.",
         `  gh pr list --state all --head ${quote(branch)}`,
+        "PR이 머지 없이 닫혔으면 브랜치를 지우지 말고 다시 엽니다. 열려 있으면 건너뜁니다.",
+        `  gh pr reopen ${quote(branch)}`,
         "PR이 열려 있으면 브랜치를 지우지 말고 그 PR을 이어 가세요. 검사가 통과한 것을 확인한 뒤 머지합니다.",
         `  gh pr checks ${quote(branch)} --required --watch`,
         `  gh pr merge ${quote(branch)} --merge`,

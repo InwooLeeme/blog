@@ -10,6 +10,7 @@ import MdxImage from "@/app/components/mdx/MdxImage";
 import { Rank } from "@/app/components/mdx/Rank";
 import JsonLd from "@/app/components/JsonLd";
 import NoteUsages from "@/app/components/notes/NoteUsages";
+import { shareMetadata } from "@/lib/share-metadata";
 import { getNoteUsages } from "@/lib/related";
 import { buildNoteArticleJsonLd, buildNoteBreadcrumbJsonLd } from "@/lib/jsonLd";
 
@@ -32,17 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: `${title} 노트`,
     description,
     alternates: { canonical },
-    openGraph: {
-      type: "article",
-      title,
-      description,
-      url: canonical,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
+    ...shareMetadata({ title, description, url: canonical, type: "article" }),
   };
 }
 

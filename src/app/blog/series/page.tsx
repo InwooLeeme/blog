@@ -5,12 +5,18 @@ import { getAllSeries } from "@/lib/posts";
 import { getCoverHue, renderSeriesSvg } from "@/lib/post-cover";
 import { formatPostDate } from "@/lib/post-display";
 import Tr from "@/app/components/Tr";
+import { shareMetadata } from "@/lib/share-metadata";
 import { contentCardClass, contentCardInteractionClass } from "@/lib/ui-styles";
 import { cn } from "@/lib/utils";
 
+const title = "시리즈";
+const description = "이어지는 글을 시리즈별로 모았습니다.";
+
 export const metadata: Metadata = {
-  title: "시리즈",
+  title,
+  description,
   alternates: { canonical: "/blog/series" },
+  ...shareMetadata({ title, description, url: "/blog/series" }),
 };
 
 export default function SeriesIndexPage() {

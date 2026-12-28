@@ -9,6 +9,7 @@ import { starPath } from "@/lib/star-atlas-svg";
 import { formatPostDate } from "@/lib/post-display";
 import { cn } from "@/lib/utils";
 import Tr from "@/app/components/Tr";
+import { shareMetadata } from "@/lib/share-metadata";
 import SeriesReading, { ReadMark } from "@/app/components/series/SeriesReading";
 import { contentCardClass, contentCardInteractionClass } from "@/lib/ui-styles";
 
@@ -25,10 +26,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { name: rawName } = await params;
   const name = decodeURIComponent(rawName);
+  const title = `${name} 시리즈`;
+  const description = `"${name}" 시리즈의 전체 글 목록입니다.`;
+  const url = `/blog/series/${rawName}`;
   return {
-    title: `${name} 시리즈`,
-    description: `"${name}" 시리즈의 전체 글 목록입니다.`,
-    alternates: { canonical: `/blog/series/${rawName}` },
+    title,
+    description,
+    alternates: { canonical: url },
+    ...shareMetadata({ title, description, url }),
   };
 }
 

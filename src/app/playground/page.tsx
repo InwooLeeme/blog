@@ -4,11 +4,16 @@ import { Suspense } from "react";
 import { contentCardClass, contentCardInteractionClass } from "@/lib/ui-styles";
 import { cn } from "@/lib/utils";
 import LegacyEffectRedirect from "./_components/LegacyEffectRedirect";
+import { shareMetadata } from "@/lib/share-metadata";
+
+const title = "플레이그라운드";
+const description = "직접 만든 알고리즘 시각화와 그래픽 실험 모음.";
 
 export const metadata: Metadata = {
-  title: "플레이그라운드",
-  description: "직접 만든 알고리즘 시각화와 그래픽 실험 모음.",
+  title,
+  description,
   alternates: { canonical: "/playground" },
+  ...shareMetadata({ title, description, url: "/playground" }),
 };
 
 const experimentClass = cn(

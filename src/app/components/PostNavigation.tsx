@@ -2,12 +2,14 @@
 import { useT } from "./LocaleProvider";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import type { PostItem } from "@/lib/posts";
 import Tr from "./Tr";
 
+/** 클라이언트 컴포넌트라 넘긴 값이 HTML에 실린다. 화면에 쓰는 것만 받는다. */
+type NavPost = { slug: string; title: string } | null;
+
 interface IPostNavigationProps {
-    prev: PostItem | null;
-    next: PostItem | null;
+    prev: NavPost;
+    next: NavPost;
 }
 
 export default function PostNavigation({ prev, next }: IPostNavigationProps) {
@@ -28,7 +30,7 @@ export default function PostNavigation({ prev, next }: IPostNavigationProps) {
                         <Tr id="detail.older" />
                     </span>
                     <span className="font-bold leading-snug line-clamp-2 group-hover:underline group-hover:underline-offset-4">
-                        {prev.meta.title}
+                        {prev.title}
                     </span>
                 </Link>
             ) : (
@@ -43,7 +45,7 @@ export default function PostNavigation({ prev, next }: IPostNavigationProps) {
                         <Tr id="detail.newer" />
                     </span>
                     <span className="font-bold leading-snug line-clamp-2 group-hover:underline group-hover:underline-offset-4">
-                        {next.meta.title}
+                        {next.title}
                     </span>
                 </Link>
             ) : (

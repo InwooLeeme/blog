@@ -24,6 +24,10 @@ export const metadata: Metadata = {
 
 export default function BlogIndexPage() {
   // 문제 목록은 이 화면에서 쓰지 않으므로 브라우저로 보내지 않는다.
-  const posts = getAllPosts().map(({ slug, meta }) => ({ slug, meta: { ...meta, problems: undefined } }));
+  const posts = getAllPosts().map(({ slug, meta }) => {
+    const listMeta = { ...meta };
+    delete listMeta.problems;
+    return { slug, meta: listMeta };
+  });
   return <BlogExplorer posts={posts} />;
 }

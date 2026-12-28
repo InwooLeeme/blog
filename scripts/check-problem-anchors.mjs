@@ -18,3 +18,14 @@ for (const file of readdirSync(posts).filter((name) => name.endsWith(".mdx"))) {
 }
 assert.ok(checked > 0);
 console.log(`Problem anchors: ${checked} verified`);
+
+// 문제 목록은 모아보기와 검색만 쓴다. 다른 화면의 HTML·RSC 에 frontmatter 가 실려 가지 않아야 한다.
+const built = new URL("../.next/server/app/", import.meta.url);
+const screens = readdirSync(built, { recursive: true })
+  .map((name) => name.replaceAll("\\", "/"))
+  .filter((name) => /\.(html|rsc)$/.test(name) && !/^problems[./]/.test(name));
+for (const name of screens) {
+  const body = readFileSync(new URL(name.split("/").map(encodeURIComponent).join("/"), built), "utf8");
+  assert.ok(!/\\?"problems\\?":/.test(body), `${name}: problems 목록이 실려 있습니다`);
+}
+console.log(`Problem lists: ${screens.length} files clean`);

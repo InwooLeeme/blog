@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getAllSeries } from "@/lib/posts";
 import { getCoverHue, renderSeriesSvg } from "@/lib/post-cover";
-import { formatPostDate } from "@/lib/post-display";
+import { UpdatedDate } from "@/app/components/PostDate";
 import Tr from "@/app/components/Tr";
 import { shareMetadata } from "@/lib/share-metadata";
 import { contentCardClass, contentCardInteractionClass } from "@/lib/ui-styles";
@@ -52,7 +52,7 @@ export default function SeriesIndexPage() {
                 <div className="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground">
                   <span><Tr id="series.episodeCount" params={{ n: count }} /></span>
                   <span aria-hidden>·</span>
-                  <span><Tr id="series.updated" params={{ date: formatPostDate(latestDate) }} /></span>
+                  <span><UpdatedDate date={latestDate} /></span>
                 </div>
               </div>
             </Link>

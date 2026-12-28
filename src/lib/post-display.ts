@@ -3,23 +3,22 @@
  * - 글 목록·글 페이지·관련 글 컴포넌트가 공유
  * - fs를 import하지 않아 클라이언트/서버 어디서든 사용 가능
  */
+import type { Locale } from "./i18n";
 import type { PostKind, PostMeta } from "./posts";
 
-const DATE_FORMATTER = new Intl.DateTimeFormat("ko-KR", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-  timeZone: "UTC",
-});
+const DATE_FORMATTERS: Record<Locale, Intl.DateTimeFormat> = {
+  ko: new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }),
+  en: new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }),
+};
 
 /** 시리즈 소속과 독립적인 콘텐츠 분류. 종류가 없는 기존 글은 아티클로 다룬다. */
 export function getPostKind(meta: Pick<PostMeta, "kind">): PostKind {
   return meta.kind ?? "article";
 }
 
-/** ISO 날짜 문자열을 표기용으로 포맷 — 예: "2026년 6월 4일" */
-export function formatPostDate(date: string): string {
-  return DATE_FORMATTER.format(new Date(date));
+/** ISO 날짜 문자열을 표기용으로 포맷 — 예: "2026년 6월 4일", 영어 화면은 "Jun 4, 2026" */
+export function formatPostDate(date: string, locale: Locale = "ko"): string {
+  return DATE_FORMATTERS[locale].format(new Date(date));
 }
 
 /** 여러 글이 공유해 카드에서 반복되는 플레이스홀더 커버 (예: 시리즈 공용 로고) */

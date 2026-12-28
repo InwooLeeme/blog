@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { PostItem } from "@/lib/posts";
-import { formatPostDate } from "@/lib/post-display";
+import PostDate from "../PostDate";
 import PostCover from "../PostCover";
 
 export default function PostCard({ post: { slug, meta }, sizes, compact = false }: { post: PostItem; sizes: string; compact?: boolean }) {
@@ -18,7 +18,7 @@ export default function PostCard({ post: { slug, meta }, sizes, compact = false 
           <p className="post-card__summary mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{meta.summary}</p>
         ) : null}
         <time dateTime={meta.date} className="mt-auto pt-3 text-xs tabular-nums text-muted-foreground">
-          {formatPostDate(meta.date)}
+          <PostDate date={meta.date} />
         </time>
       </div>
     </Link>

@@ -137,7 +137,7 @@ export function SearchTrigger({ compact = false }: { compact?: boolean }) {
     <Button
       variant="ghost"
       size="icon"
-      aria-label={t("search.open")}
+      aria-label={compact ? t("search.open") : undefined}
       aria-keyshortcuts="Meta+K Control+K"
       aria-haspopup="dialog"
       onPointerEnter={() => void searchDialogLoader.warm()}

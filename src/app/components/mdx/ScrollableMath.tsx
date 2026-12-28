@@ -23,7 +23,7 @@ export default function ScrollableMath(props: ComponentPropsWithoutRef<'span'>) 
   return <span className="math-block">
     {overflow && <span id={hintId} className="math-scroll-hint text-xs text-muted-foreground">{t('detail.mathHint')}</span>}
     <span {...props} ref={region}
-      role={overflow ? 'region' : undefined}
+      role={overflow ? 'group' : undefined}
       aria-label={overflow ? t('detail.mathScroll') : undefined}
       aria-describedby={overflow ? hintId : undefined}
       tabIndex={overflow ? 0 : undefined} />

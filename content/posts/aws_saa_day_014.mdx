@@ -1,0 +1,120 @@
+---
+title: "AWS SAA Day 014: 머신러닝 서비스"
+date: "2026-12-29"
+summary: "AI 서비스를 입력과 출력으로 구분하기, Transcribe·Polly·Lex 방향 구분, Transcribe PII 제거, Polly Lexicons와 SSML"
+tags: [AWS, SAA, 머신러닝]
+series: "AWS SAA"
+kind: "article"
+draft: false
+---
+
+오늘은 Udemy의 「Ultimate AWS Certified Solutions Architect Associate 2027」 강의에서 섹션 23(Machine Learning)을 들었다. 서비스마다 강의가 짧고, 시험에서도 이름과 용도만 구분하면 되는 섹션이다.
+
+그런데 강의 퀴즈는 13문항 중 8문항만 맞혔다. 재출제 10문항에서도 7문항을 맞혔다. 틀린 문제는 거의 다 **Transcribe, Polly, Lex를 서로 바꿔 고른 경우**였다. 특히 텍스트를 음성으로 바꾸는 문제에서 Transcribe를 두 번 골랐다.
+
+세 서비스 모두 음성을 다루니 이름만으로는 구분되지 않는다. 그래서 이 글은 모든 서비스를 **입력 → 출력**으로 적고, 방향이 반대인 쌍을 따로 묶었다.
+
+## 1. 퀴즈에서 틀린 문제들
+
+| 출처 | 문제 상황 | 정답 | 고른 답 또는 함정 |
+| --- | --- | --- | --- |
+| 강의 1번 | Transcribe가 텍스트를 자연스러운 음성으로 바꾼다 (참·거짓) | **거짓**. 텍스트 → 음성은 Polly | |
+| 강의 2번 | 음성을 텍스트로 바꾸고 고객 의도를 인식하는 챗봇 | **Lex** | Transcribe |
+| 강의 8번 | 음성을 텍스트로 바꾸는 서비스 | **Transcribe** | Connect, Translate, Polly |
+| 강의 11번 | 통화 녹음에서 PII 제거 | **Transcribe** | Polly, Rekognition, Translate |
+| 강의 12번 | 발음 사용자 지정과 강조·속삭임 기능의 이름 | **Pronunciation Lexicons, SSML** | 순서를 바꾼 보기, SAML |
+| 재출제 | 기사 본문을 자연스러운 음성으로 읽어 주기 | **Polly** (두 번째 틀림) | Transcribe |
+| 재출제 | 음성·채팅 챗봇과 고객 의도 파악 | **Lex** | Comprehend |
+| 재출제 | 통화를 텍스트로 바꾸며 PII 가리기 | **Transcribe** | Rekognition |
+
+1번과 재출제 첫 문제는 같은 실수다. "음성 → 텍스트 = Transcribe"(8번)는 재출제에서 맞혔는데, 반대 방향을 묻자 또 Transcribe를 골랐다. 한쪽 방향만 외우고 있었다.
+
+챗봇 문제는 처음에 Transcribe, 재출제에서 Comprehend를 골랐다. Transcribe는 받아쓰기만 하고, Comprehend는 텍스트를 분석만 한다. **대화하며 의도를 파악하는 챗봇은 Lex**다.
+
+PII 문제는 처음에 Polly, 재출제에서 Rekognition을 골랐다. 통화는 음성이므로 음성을 다루는 Transcribe다. Rekognition은 이미지와 영상만 다룬다.
+
+## 2. 입력과 출력
+
+| 서비스 | 입력 → 출력 | 문제에 나오는 말 |
+| --- | --- | --- |
+| Rekognition | 이미지·영상 → 객체·사람·텍스트·장면 | 얼굴 분석, 유명인 인식, 부적절한 콘텐츠 탐지 |
+| Transcribe | **음성 → 텍스트** | 자막, 통화 녹취, 통화에서 PII 제거 |
+| Polly | **텍스트 → 음성** | 사람처럼 자연스러운 음성 |
+| Translate | 텍스트 → 다른 언어 텍스트 | 문서 번역, 현지화 |
+| Lex | 음성·텍스트 → 의도 | 챗봇, 음성 인식 + 의도 인식 |
+| Connect | 전화 → 고객 센터 | 클라우드 콜센터 |
+| Comprehend | 텍스트 → 언어·핵심 구·감정·주제 | NLP, 감정 분석, 글을 주제별로 묶기 |
+| Comprehend Medical | 의료 텍스트 → 의료 정보·PHI | 의사 노트, 임상 보고서, HIPAA |
+| SageMaker | 데이터 → 직접 만든 ML 모델 | 모델 구축·학습·배포 |
+| Kendra | 문서 → 자연어 검색 결과 | ML 기반 문서 검색 |
+| Personalize | 사용자 행동 → 추천 | 맞춤형 추천 |
+| Textract | 스캔 문서 → 텍스트·표·양식 | 손글씨, 신분증, 영수증 |
+
+## 3. 헷갈리는 쌍
+
+| 비교 | 구분 |
+| --- | --- |
+| Transcribe vs Polly | Transcribe는 음성을 **글로**, Polly는 글을 **음성으로** |
+| Transcribe vs Lex | Transcribe는 받아쓰기만, Lex는 받아쓰고 **의도까지** 파악해 대화 |
+| Lex vs Comprehend | Lex는 대화(챗봇), Comprehend는 이미 있는 텍스트를 분석 |
+| Comprehend vs Translate | Comprehend는 내용 분석, Translate는 언어 변환 |
+| Kendra vs OpenSearch | Kendra는 ML로 문서에서 질문의 답을 찾음, OpenSearch는 필드·키워드 검색 |
+| Rekognition vs Textract | Rekognition은 사진 속 사물·얼굴, Textract는 문서 속 글자·표 |
+
+## 4. 시험에 나오는 세부 기능
+
+### Rekognition 콘텐츠 조정
+
+부적절한 이미지·영상을 자동으로 찾는다. 표시할 항목의 **최소 신뢰도 임계값**을 정할 수 있고, Amazon Augmented AI(A2I)로 사람이 직접 검토하게 할 수 있다.
+
+```txt
+업로드 → Rekognition (신뢰도 임계값 이상이면 표시) → A2I로 사람이 확인
+```
+
+### Transcribe
+
+| 기능 | 내용 |
+| --- | --- |
+| 음성 인식 | 딥러닝 음성 인식(ASR)으로 음성을 텍스트로 |
+| **PII 제거 (Redaction)** | 통화 내용에서 개인 식별 정보를 자동으로 지움 |
+| 언어 식별 | 여러 언어가 섞인 음성의 언어를 자동으로 찾음 |
+
+### Polly
+
+| 기능 | 하는 일 | 예 |
+| --- | --- | --- |
+| **Pronunciation Lexicons** | 단어의 **발음**을 바꿈 | "AWS"를 "Amazon Web Services"로 읽음 |
+| **SSML** | **말하는 방식**을 조절 | 강조, 숨소리, 속삭임, 쉬기 |
+
+퀴즈 12번은 두 이름의 순서를 바꾼 보기와 SAML을 섞었다. "발음은 Lexicons, 말투는 SSML" 순서로 기억한다. SAML은 로그인 표준이라 관계없다.
+
+### Lex와 Connect
+
+```txt
+고객 전화 → Connect (콜센터) → Lex (의도 파악: "예약하고 싶다") → Lambda → CRM에 예약
+```
+
+## 시험 포인트
+
+| 문제에 나오는 말 | 고를 답 |
+| --- | --- |
+| 텍스트를 자연스러운 음성으로 | Polly |
+| 음성을 텍스트로, 자막 | Transcribe |
+| 통화 녹음에서 PII 제거 | Transcribe |
+| 챗봇, 음성 인식 + 의도 인식 | Lex |
+| 클라우드 콜센터 | Connect |
+| 텍스트 감정 분석, 주제별 분류 | Comprehend |
+| 의료 텍스트, PHI, HIPAA | Comprehend Medical |
+| 문서 번역 | Translate |
+| 얼굴·사물 인식, 부적절한 이미지 탐지 | Rekognition |
+| 부적절한 콘텐츠를 사람이 검토 | Rekognition + A2I |
+| 스캔 문서·영수증에서 글자와 표 추출 | Textract |
+| 문서에서 자연어 질문의 답 찾기 | Kendra |
+| 사용자 행동 기반 추천 | Personalize |
+| ML 모델을 직접 만들고 학습 | SageMaker |
+| 단어 발음 바꾸기 | Polly Pronunciation Lexicons |
+| 강조, 속삭임, 숨소리 | Polly SSML |
+
+## 다음에 볼 것
+
+Transcribe와 Polly를 반대 방향으로 한 번씩 말해 보고, "챗봇 = Lex", "통화 PII = Transcribe"를 확인한다. 그다음 섹션 24에서 CloudWatch, CloudTrail, Config 같은 모니터링 서비스를 볼 차례다.

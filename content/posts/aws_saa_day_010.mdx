@@ -1,0 +1,191 @@
+---
+title: "AWS SAA Day 010: Lambda, DynamoDB, API Gateway, Cognito"
+date: "2026-12-28"
+summary: "Lambda 15분 한도와 VPC 연결, DynamoDB 용량 모드와 DAX·Streams·Global Tables, API Gateway 엔드포인트 3종, Cognito User Pools와 Identity Pools"
+tags: [AWS, SAA, Lambda, DynamoDB, 서버리스]
+series: "AWS SAA"
+kind: "article"
+draft: false
+---
+
+오늘은 Udemy의 「Ultimate AWS Certified Solutions Architect Associate 2027」 강의에서 섹션 19(Serverless Overviews)를 들었다. 강의 앞에 "SA 시험은 서버리스를 가볍게 다루므로 이 정도면 충분하다"는 안내가 있는 섹션이다.
+
+그런데 강의 퀴즈는 17문항 중 9문항밖에 못 맞혔다. 틀린 문제와 맞힌 문제를 섞은 재출제 20문항에서는 16문항을 맞혔다. 두 번 이상 틀린 것은 **DynamoDB는 서버를 준비하지 않는다**는 것과 **Edge-Optimized API Gateway의 위치**였다. Edge-Optimized는 오후 재출제까지 세 번 틀렸고, 저녁 종합 퀴즈에서 처음 맞혔다.
+
+틀린 문제는 대부분 **한도 숫자**와 **서비스가 실제로 어디에 있는지**를 묻는 문제였다. 그래서 이 글은 한도 표와 엔드포인트 구조를 앞쪽에 두었다.
+
+## 1. 퀴즈에서 틀린 문제들
+
+| 출처 | 문제 상황 | 정답 | 같이 나온 함정 |
+| --- | --- | --- | --- |
+| 강의 1번 | 1시간 걸리는 처리를 Lambda에서 돌렸더니 3초 timeout | **EC2 등 다른 곳에서 실행** | 타임아웃 25분 (최대 15분), 메모리 10GB |
+| 강의 2번 | DynamoDB 테이블 전에 EC2를 프로비저닝해야 하나 | **아니다 (False)** | |
+| 강의 3번 | 10 RCU·10 WCU 테이블에서 읽기만 늘리기 | **RCU만 늘림** | 둘 다 늘림, WCU 줄임 |
+| 강의 4번 | 인기 상품 읽기 급증으로 ProvisionedThroughputExceededException | **DAX** | RCU를 아주 높게, 다른 DB로 이전 |
+| 강의 7번 | Edge-Optimized API Gateway는 모든 엣지 로케이션에 있다 | **아니다 (False)** | |
+| 강의 10번 | DynamoDB 항목 최대 크기 | **400KB** | 1MB, 500KB, 400MB |
+| 강의 13번 | DynamoDB 데이터를 JSON으로 S3에 가장 싸게 내보내기 | **Export to S3** | Lambda로 직접 변환, Transfer Family, DataSync |
+| 강의 17번 | 모바일 앱 사용자별 S3 폴더 + Facebook 로그인 | **Cognito** | IAM, IAM Identity Center |
+| 재출제 | VPC 안에서만 호출하는 비공개 API | **Private** 엔드포인트 | Regional |
+| 재출제 | 서버리스 API를 만들 때 API Gateway에 붙이는 것 | **Lambda** | EC2만 가능 |
+
+강의 2번은 "테이블이 실행될 EC2"라는 말에 끌려 True를 골랐다. 재출제에서도 같은 보기를 골랐다. DynamoDB는 **서버리스**라서 테이블만 만들면 된다.
+
+강의 7번도 재출제에서 같은 보기를 골랐다. Edge-Optimized는 **요청만** CloudFront 엣지를 거쳐 들어오고, API Gateway 자체는 **리전 하나**에 있다.
+
+## 2. AWS Lambda
+
+서버 없이 함수를 실행한다. 요청 수와 실행 시간(할당 메모리 기준)만큼 돈을 내고, 호출이 없으면 비용이 없다. 메모리를 늘리면 CPU와 네트워크도 함께 늘어난다. 컨테이너 이미지로도 배포할 수 있다(Lambda Runtime API를 구현해야 함).
+
+### 한도 (리전별)
+
+| 항목 | 한도 |
+| --- | --- |
+| 메모리 | 128MB에서 10GB |
+| 최대 실행 시간 | **15분** |
+| 환경 변수 | 4KB |
+| 임시 디스크 (/tmp) | 512MB에서 10GB |
+| 동시 실행 | 1,000 (늘릴 수 있음) |
+| 배포 크기 | 압축 50MB, 압축 해제 250MB |
+
+15분을 넘는 작업은 Lambda로 못 한다. 메모리를 늘려도 실행 시간 한도는 그대로다. EC2나 ECS·Fargate로 옮긴다.
+
+### Lambda in VPC
+
+기본 Lambda는 VPC 밖에서 실행되어 프라이빗 서브넷의 RDS·ElastiCache에 닿지 못한다. VPC ID, 서브넷, 보안 그룹을 지정하면 Lambda가 서브넷에 ENI를 만들어 접근한다.
+
+Lambda가 많이 동시에 뜨면 RDS 연결이 넘친다. 이때는 **RDS Proxy**를 앞에 둔다. RDS Proxy는 퍼블릭으로 열리지 않으므로 Lambda도 VPC에 둬야 한다.
+
+### 그 밖의 기능
+
+| 기능 | 내용 |
+| --- | --- |
+| SnapStart | 미리 초기화한 스냅샷에서 시작해 시작 지연을 줄임 (Java, Python, .NET) |
+| RDS·Aurora에서 Lambda 호출 | DB 안의 데이터 변경을 Lambda로 처리 (RDS for PostgreSQL, Aurora MySQL). DB에서 나가는 연결과 IAM 권한 필요 |
+| RDS Event Notifications | DB 인스턴스 상태(생성, 중지, 시작)만 알림. **데이터 변경은 알려 주지 않음** |
+
+```txt
+S3 업로드 → Lambda → 썸네일 생성 → S3 저장, 메타데이터는 DynamoDB
+EventBridge 스케줄 (매 1시간) → Lambda 실행 (서버리스 Cron)
+```
+
+## 3. CloudFront Functions와 Lambda@Edge
+
+둘 다 CloudFront 엣지에서 코드를 실행해 요청과 응답을 바꾼다.
+
+| 구분 | CloudFront Functions | Lambda@Edge |
+| --- | --- | --- |
+| 언어 | JavaScript | Node.js, Python |
+| 규모 | 초당 수백만 건 | 초당 수천 건 |
+| 실행 시간 | 1ms 미만 | 강의 기준 5에서 10초 |
+| 네트워크·파일 접근 | 불가 | 가능 |
+| 다루는 요청 | Viewer 요청·응답 | Viewer와 Origin 요청·응답 |
+| 쓰는 경우 | 헤더 조작, URL 변경, 요청 검증, 쿠키 | 외부 서비스나 라이브러리가 필요한 작업, 본문 접근 |
+
+## 4. DynamoDB
+
+완전 관리형 NoSQL이고 **서버리스**다. 여러 AZ에 복제되고, 초당 수백만 요청을 한 자릿수 ms로 처리한다. 테이블은 기본 키(Primary Key)와 항목(Item), 속성(Attribute)으로 이뤄지고, 속성은 나중에 추가할 수 있다. **항목 하나는 최대 400KB**라서 큰 데이터는 S3에 두고 참조만 저장한다.
+
+### 용량 모드
+
+| 구분 | Provisioned | On-Demand |
+| --- | --- | --- |
+| 설정 | RCU·WCU를 직접 지정. **둘은 따로 조절** | 설정 없음, 자동 확장 |
+| 요금 | 프로비저닝한 양에 시간당 | 요청 수 (더 비쌈) |
+| 맞는 경우 | 트래픽을 예측할 수 있음 | 예측할 수 없음, 갑자기 급증 |
+
+Provisioned도 Auto Scaling으로 RCU·WCU를 자동 조절할 수 있다.
+
+### 기능
+
+| 기능 | 내용 |
+| --- | --- |
+| DAX | DynamoDB 전용 인메모리 캐시. 코드 수정 없이 읽기 지연을 마이크로초로. 기본 TTL 5분 |
+| Streams | 항목 생성·수정·삭제를 순서대로 기록, Lambda로 처리. 24시간 보관. 더 길게는 Kinesis Data Streams |
+| Global Tables | 여러 리전에서 읽기·쓰기 모두 가능 (Active-Active). **Streams를 켜야 함** |
+| TTL | 지정한 시각이 지나면 항목 자동 삭제 (세션 데이터) |
+| 백업 | PITR(최근 35일 안 원하는 시점), 온디맨드 백업. 복원하면 새 테이블 |
+| Export to S3 | PITR 필요. **읽기 용량을 쓰지 않음**. DynamoDB JSON 또는 ION. Athena로 분석 |
+| Import from S3 | CSV, DynamoDB JSON, ION을 새 테이블로. 쓰기 용량을 쓰지 않음 |
+| 테이블 클래스 | Standard, Standard-IA |
+
+DAX와 ElastiCache는 캐시하는 대상이 다르다.
+
+| 캐시할 것 | 서비스 |
+| --- | --- |
+| DynamoDB의 개별 항목, 쿼리 결과 | DAX |
+| 앱에서 계산한 집계 결과 | ElastiCache |
+
+## 5. API Gateway
+
+서버리스 REST API를 만드는 완전 관리형 서비스다. Lambda, HTTP 엔드포인트(온프레미스, ALB), AWS 서비스 API(Step Functions, SQS 등)를 백엔드로 붙인다. 버전 관리, 환경(dev, prod), 인증, API 키, 요청 제한, 응답 캐시, WebSocket을 지원한다.
+
+```txt
+클라이언트 → API Gateway (REST) → Lambda → DynamoDB
+```
+
+### 엔드포인트 유형
+
+세 번 틀린 부분이다.
+
+| 유형 | 누가 호출 | 구조 |
+| --- | --- | --- |
+| Edge-Optimized (기본) | 전 세계 클라이언트 | **요청만** CloudFront 엣지를 거침. API Gateway는 **한 리전**에 있음 |
+| Regional | 같은 리전 클라이언트 | CloudFront를 거치지 않음. 직접 CloudFront를 앞에 둘 수 있음 |
+| Private | **VPC 안에서만** | Interface VPC 엔드포인트, 리소스 정책으로 접근 제어 |
+
+### 보안
+
+| 항목 | 내용 |
+| --- | --- |
+| 인증 | IAM 역할(내부 앱), Cognito(외부 사용자), Lambda Authorizer(직접 만든 인증) |
+| 사용자 도메인 HTTPS | ACM 인증서. Edge-Optimized는 **us-east-1**, Regional은 API Gateway와 같은 리전 |
+| DNS | Route 53에 CNAME 또는 Alias |
+
+## 6. Step Functions
+
+여러 Lambda와 AWS 서비스를 잇는 서버리스 워크플로(상태 기계)다. 순차·병렬 실행, 조건 분기, 타임아웃, 오류 처리를 지원하고 EC2, ECS, 온프레미스 서버, SQS와도 연동한다. **사람의 승인 단계**를 넣을 수 있다는 점이 시험에 나온다.
+
+## 7. Cognito
+
+웹·모바일 앱 **사용자**에게 신원을 주는 서비스다. IAM 사용자는 앱 사용자용이 아니고, IAM Identity Center는 직원용이다.
+
+| 구분 | User Pools | Identity Pools |
+| --- | --- | --- |
+| 역할 | 로그인 (회원가입, 로그인, 토큰 발급) | AWS 임시 자격 증명 발급 |
+| 기능 | 사용자 이름·비밀번호, 비밀번호 재설정, 이메일·전화 인증, MFA, 소셜 로그인 | 로그인한 사용자가 S3·DynamoDB를 직접 호출 |
+| 연동 | API Gateway, ALB와 바로 연동 | IAM 정책으로 권한 제어 |
+
+```txt
+앱 → User Pools로 로그인 → 토큰
+앱 → 토큰을 Identity Pools에 주고 임시 자격 증명 받음 → S3의 자기 폴더에 직접 업로드
+```
+
+IAM 정책 조건으로 사용자별 접근을 제한할 수 있다. 자기 S3 폴더만 쓰게 하거나, DynamoDB를 행 단위로 막는다.
+
+## 시험 포인트
+
+| 문제에 나오는 말 | 고를 답 |
+| --- | --- |
+| 작업이 15분을 넘음 | Lambda 불가. EC2, ECS·Fargate |
+| Lambda가 프라이빗 RDS에 접근 | Lambda를 VPC에 연결 |
+| Lambda가 RDS 연결을 너무 많이 엶 | RDS Proxy |
+| DynamoDB 테이블 전에 서버 준비 | 필요 없음 (서버리스) |
+| 읽기 트래픽만 늘어남 | RCU만 늘림 |
+| 같은 항목 읽기 급증, ProvisionedThroughputExceededException | DAX |
+| DynamoDB 항목 최대 크기 | 400KB |
+| 읽기 용량을 쓰지 않고 S3로 내보내기 | Export to S3 (PITR 필요) |
+| 항목 변경마다 Lambda 실행 | DynamoDB Streams |
+| 여러 리전에서 읽기·쓰기 | Global Tables (Streams 필요) |
+| 세션 데이터 자동 삭제 | DynamoDB TTL |
+| 서버리스 REST API | API Gateway + Lambda |
+| Edge-Optimized API Gateway의 위치 | 한 리전. 요청만 엣지를 거침 |
+| VPC 안에서만 호출하는 API | Private 엔드포인트 |
+| Edge-Optimized에 사용자 도메인 인증서 | us-east-1의 ACM 인증서 |
+| 여러 단계 워크플로, 사람 승인 | Step Functions |
+| 앱 사용자 로그인, 소셜 로그인 | Cognito User Pools |
+| 앱 사용자가 S3에 직접 업로드 | Cognito Identity Pools |
+
+## 다음에 볼 것
+
+Edge-Optimized, Regional, Private을 "누가 호출하는지"로 말해 보고, DynamoDB 기능 표를 보지 않고 DAX·Streams·Global Tables·Export to S3를 설명해 본다. 그다음 섹션 20에서 이 서비스들을 묶은 아키텍처를 볼 차례다.

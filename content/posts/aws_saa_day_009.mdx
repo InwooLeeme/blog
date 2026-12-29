@@ -1,0 +1,141 @@
+---
+title: "AWS SAA Day 009: ECS, Fargate, ECR, EKS"
+date: "2026-12-27"
+summary: "ECS의 EC2와 Fargate 시작 유형 구분하기, Instance Profile과 Task Role의 차이, 태스크 확장과 EC2 확장, EKS 노드 종류"
+tags: [AWS, SAA, ECS, EKS, Fargate]
+series: "AWS SAA"
+kind: "article"
+draft: false
+---
+
+오늘은 Udemy의 「Ultimate AWS Certified Solutions Architect Associate 2027」 강의에서 섹션 18(Containers on AWS)을 들었다.
+
+팀 프로젝트에서 EKS와 ECR, GitHub Actions 배포를 직접 해 봐서 EKS와 ECR은 처음 보는 내용이 거의 없었다. 그래서 시간은 처음 보는 **ECS**에 썼다. 강의 퀴즈 7문항은 점수를 따로 남기지 않았다. 다음 날 섹션 4부터 21까지 섞은 종합 퀴즈에서 Fargate 문제를 하나 틀렸다.
+
+이 섹션은 **누가 서버를 관리하는지**와 **IAM 역할을 누가 쓰는지** 두 가지만 구분하면 대부분 풀린다.
+
+## 1. 퀴즈에 나온 문제와 종합 퀴즈 오답
+
+강의 퀴즈 7문항은 이런 개념을 물었다.
+
+| 문제 상황 | 정답 |
+| --- | --- |
+| 인프라를 관리하지 않고 컨테이너만 실행 | **ECS on Fargate** |
+| ECS 시작 유형 두 가지 | **EC2 Launch Type, Fargate Launch Type** |
+| ECS 태스크가 S3에 파일을 올려야 함 | **ECS Task Role** 수정 |
+| 여러 컨테이너가 같은 WordPress 파일을 공유 | **EFS** 마운트 |
+| DynamoDB를 쓰는 앱 옆에 S3를 쓰는 앱을 추가했더니 권한 오류 | 새 앱용 **Task Role** 생성 |
+| Docker Hub 대신 ECS와 통합된 이미지 저장소 | **ECR** |
+| EKS 노드 종류가 아닌 것 | **AWS Lambda** |
+
+종합 퀴즈에서 틀린 문제는 하나다.
+
+| 문제 상황 | 고른 답 | 정답 |
+| --- | --- | --- |
+| Docker 컨테이너를 EC2 관리 없이 실행 | ECS EC2 시작 유형 | **ECS Fargate** |
+
+"ECS"라는 이름만 보고 골랐다. 문제의 조건은 **EC2를 관리하지 않는다**였다. "관리 부담 최소", "서버 관리 없음"이 나오면 Fargate다.
+
+## 2. ECS 시작 유형
+
+| 구분 | EC2 Launch Type | Fargate Launch Type |
+| --- | --- | --- |
+| 서버 | EC2 인스턴스를 직접 만들고 관리 | 서버 관리 없음 (서버리스) |
+| 동작 | 각 EC2에서 ECS Agent가 돌며 클러스터에 등록 | 태스크 정의만 만들면 CPU·메모리에 맞춰 실행 |
+| 확장 | 태스크와 함께 EC2 수도 늘려야 함 | 태스크 수만 늘림 |
+
+## 3. ECS의 IAM 역할
+
+두 역할은 **쓰는 주체**가 다르다.
+
+| 역할 | 쓰는 주체 | 하는 일 |
+| --- | --- | --- |
+| EC2 Instance Profile | ECS Agent (EC2 Launch Type만) | ECS 서비스 호출, CloudWatch 로그 전송, ECR에서 이미지 가져오기, Secrets Manager·SSM 참조 |
+| ECS Task Role | 태스크(컨테이너) | 앱이 호출하는 AWS API (S3, DynamoDB 등) |
+
+```txt
+EC2 인스턴스 (Instance Profile : ECS Agent용)
+  ├ 태스크 A (Task Role A : DynamoDB 권한)
+  └ 태스크 B (Task Role B : S3 권한)
+```
+
+Instance Profile에 S3 권한을 넣어도 동작은 하지만, 그 EC2 위의 **모든 태스크**가 S3 권한을 갖게 된다. 태스크마다 필요한 권한만 주려면 Task Role을 따로 만들고 태스크 정의(Task Definition)에서 지정한다.
+
+## 4. 로드 밸런서와 데이터 볼륨
+
+| 연동 | 내용 |
+| --- | --- |
+| ALB | 대부분의 경우. EC2 Launch Type에서는 동적 포트 매핑으로 한 EC2에 같은 태스크를 여러 개 띄움 |
+| NLB | 처리량이 매우 높을 때, AWS PrivateLink와 함께 쓸 때 |
+| EFS | 여러 AZ의 태스크가 같은 파일을 공유. EC2와 Fargate 모두 가능. **Fargate + EFS = 완전한 서버리스** |
+
+S3는 파일 시스템으로 마운트할 수 없다. 컨테이너끼리 파일을 공유하는 문제의 답은 EFS다.
+
+## 5. ECS Auto Scaling
+
+태스크 수와 EC2 수는 따로 늘린다.
+
+| 늘리는 대상 | 방법 |
+| --- | --- |
+| 태스크 수 | ECS Service Auto Scaling. CPU 사용률, 메모리 사용률, ALB 요청 수 기준. Target Tracking, Step, Scheduled |
+| EC2 수 (EC2 Launch Type) | ECS Cluster Capacity Provider (권장) 또는 ASG |
+
+태스크 수를 늘려도 EC2 자리가 부족하면 태스크가 뜨지 못한다. Capacity Provider가 EC2를 같이 늘려 준다. Fargate는 서버가 없으므로 태스크 수만 조절한다.
+
+자주 나오는 구조는 이렇다.
+
+```txt
+S3 업로드 → EventBridge → ECS 태스크 실행 (Task Role로 S3·DynamoDB 접근)
+EventBridge 스케줄 (매 1시간) → Fargate 태스크로 배치 처리
+SQS 큐 → ECS 태스크가 폴링, 큐 길이로 Service Auto Scaling
+ECS 태스크 종료·상태 변경 → EventBridge → SNS 알림
+```
+
+## 6. ECR
+
+| 항목 | 내용 |
+| --- | --- |
+| 용도 | Docker 이미지 저장소. 프라이빗, 퍼블릭(ECR Public Gallery) |
+| 통합 | ECS와 완전히 통합. 이미지는 S3에 저장됨 |
+| 접근 제어 | IAM. 이미지를 못 가져오면 정책부터 확인 |
+| 기능 | 취약점 스캔, 버전 관리, 이미지 태그, 수명 주기 |
+
+## 7. EKS
+
+관리형 Kubernetes다. ECS와 목적은 같고 API가 다르다. Kubernetes는 다른 클라우드와 온프레미스에서도 쓰므로, **이미 Kubernetes를 쓰던 회사가 AWS로 옮길 때** EKS를 고른다.
+
+| 노드 종류 | 내용 |
+| --- | --- |
+| Managed Node Groups | EKS가 EC2 노드를 만들고 관리 (ASG 안에 있음). On-Demand, Spot 가능 |
+| Self-Managed Nodes | 노드를 직접 만들어 클러스터에 등록. 더 세밀한 설정. On-Demand, Spot 가능 |
+| AWS Fargate | 노드 관리 없음 |
+
+**Lambda는 EKS 노드 종류가 아니다.** 데이터 볼륨은 StorageClass를 지정하고 CSI(Container Storage Interface) 드라이버로 연결한다. EBS, EFS(Fargate도 가능), FSx for Lustre, FSx for NetApp ONTAP을 쓸 수 있다.
+
+## 8. App Runner와 App2Container
+
+| 서비스 | 내용 |
+| --- | --- |
+| App Runner | 소스 코드나 컨테이너 이미지만 주면 웹앱·API를 배포하는 완전 관리형 서비스. vCPU·메모리·자동 확장·헬스 체크만 설정. 로드 밸런서, 암호화, VPC 접근 지원 |
+| App2Container (A2C) | 온프레미스 Java·.NET 웹앱을 코드 수정 없이 컨테이너로 바꿔 ECS·EKS·App Runner로 옮김 |
+
+## 시험 포인트
+
+| 문제에 나오는 말 | 고를 답 |
+| --- | --- |
+| 서버 관리 없이 컨테이너만 실행 | ECS on Fargate |
+| ECS 시작 유형 두 가지 | EC2 Launch Type, Fargate Launch Type |
+| 태스크마다 다른 AWS 권한 | ECS Task Role |
+| ECS Agent가 ECR·CloudWatch에 접근 | EC2 Instance Profile |
+| 여러 태스크가 같은 파일 공유 | EFS 마운트 |
+| 태스크 수 자동 조절 | ECS Service Auto Scaling |
+| 태스크를 띄울 EC2가 부족 | Capacity Provider |
+| Docker Hub 대신 쓸 이미지 저장소 | ECR |
+| 온프레미스 Kubernetes를 AWS로 | EKS |
+| EKS 노드 종류가 아닌 것 | Lambda |
+| EKS에서 EBS·EFS 볼륨 연결 | CSI 드라이버 |
+| 코드나 이미지만 주면 웹앱 배포 | App Runner |
+
+## 다음에 볼 것
+
+Instance Profile과 Task Role, Service Auto Scaling과 Capacity Provider를 "누가 쓰는지 / 무엇을 늘리는지"로 말해 본다. 그다음 섹션 19에서 Lambda, DynamoDB, API Gateway, Cognito를 볼 차례다.

@@ -1,0 +1,117 @@
+---
+title: "AWS SAA Day 011: 서버리스 아키텍처 사례"
+date: "2026-12-28"
+summary: "MyTodoList와 MyBlog.com으로 보는 서버리스 구성, 캐시를 두는 두 곳, Streams로 이어지는 이벤트 흐름, 코드 변경 없이 CloudFront로 부하 줄이기"
+tags: [AWS, SAA, 서버리스, 아키텍처]
+series: "AWS SAA"
+kind: "article"
+draft: false
+---
+
+오늘은 Udemy의 「Ultimate AWS Certified Solutions Architect Associate 2027」 강의에서 섹션 20(Serverless Solution Architecture Discussions)을 들었다. 섹션 19에서 배운 Lambda, DynamoDB, API Gateway, Cognito를 실제 서비스 구조로 묶어 보는 섹션이다.
+
+강의 퀴즈는 8문항 중 6문항을 맞혔다. 틀린 두 문제는 서비스를 몰라서가 아니라 **서비스 사이의 연결 조건**을 놓쳐서 틀렸다. Global Tables를 켜기 전에 필요한 것과, Lambda가 다른 서비스를 호출할 때 필요한 권한이다.
+
+서비스별 설명은 Day 010에 있으므로, 이 글은 **요구 사항 하나에 서비스 하나**를 짝지어 구조를 읽는 방식으로 정리했다.
+
+## 1. 퀴즈에서 틀린 문제들
+
+| 출처 | 문제 상황 | 정답 | 같이 나온 함정 |
+| --- | --- | --- | --- |
+| 강의 4번 | ap-northeast-1 테이블을 eu-west-1에서도 쓰려고 Global Table을 만들기 전에 켤 것 | **DynamoDB Streams** | DAX, Versioning, Backups |
+| 강의 5번 | Streams로 호출된 Lambda가 SQS에 메시지를 못 넣음 | **Lambda 실행 IAM 역할의 권한 누락** | Lambda 보안 그룹, SQS 보안 그룹 |
+| 재출제 | Global Table 전에 먼저 켤 기능 | **DynamoDB Streams** (두 번째 틀림) | DAX 클러스터 |
+| 재출제 | 서버리스 REST API의 백엔드 | **API Gateway + Lambda** | Storage Gateway |
+
+4번은 DAX를 골랐다. DAX는 읽기 캐시라 복제와 관계가 없다. Global Tables는 테이블의 변경을 다른 리전으로 옮겨야 하는데, 변경 기록을 만드는 것이 **Streams**다.
+
+5번은 단서가 문제 안에 있었다. Lambda가 **Streams는 읽는데 SQS에만 못 쓴다**. 네트워크 문제라면 둘 다 실패해야 한다. SQS는 VPC 리소스가 아니라 보안 그룹도 없다. 남는 것은 Lambda 실행 역할에 SQS 권한이 없는 경우다.
+
+재출제의 마지막 문제는 "Gateway"라는 이름만 보고 Storage Gateway를 골랐다. Storage Gateway는 온프레미스와 AWS 스토리지를 잇는 서비스다.
+
+## 2. MyTodoList : 모바일 앱
+
+| 요구 사항 | 선택 |
+| --- | --- |
+| HTTPS REST API, 서버리스 | API Gateway + Lambda + DynamoDB |
+| 사용자 로그인 | Cognito User Pools |
+| 사용자가 자기 S3 폴더에 직접 접근 | Cognito Identity Pools (IAM 정책으로 자기 폴더만) |
+| 읽기가 많고 쓰기는 적음 | DAX, 응답이 잘 안 바뀌면 API Gateway 캐시 |
+
+```txt
+모바일 앱 → Cognito User Pools (로그인)
+모바일 앱 → API Gateway (응답 캐시) → Lambda → DAX → DynamoDB
+모바일 앱 → Cognito Identity Pools (임시 자격 증명) → S3 자기 폴더
+```
+
+앱에 액세스 키를 넣지 않는다는 점이 중요하다. S3에 직접 올리려면 Identity Pools가 주는 **임시 자격 증명**을 쓴다.
+
+읽기를 빠르게 하는 캐시는 두 곳에 둘 수 있다.
+
+| 위치 | 캐시하는 것 | 맞는 경우 |
+| --- | --- | --- |
+| API Gateway | API 응답 전체 | 응답이 자주 바뀌지 않음 |
+| DAX | DynamoDB 항목과 쿼리 결과 | 같은 항목을 자주 읽음 |
+
+## 3. MyBlog.com : 서버리스 웹사이트
+
+| 요구 사항 | 선택 |
+| --- | --- |
+| 전 세계 사용자, 정적 파일 | CloudFront + OAC + S3 |
+| 동적 REST API, 읽기가 많음 | API Gateway + Lambda + DAX + DynamoDB |
+| 전 세계에서 낮은 지연으로 읽기·쓰기 | DynamoDB Global Tables |
+| 가입하면 환영 메일 | DynamoDB Streams → Lambda → SES |
+| 업로드한 이미지로 썸네일 | S3 이벤트 → Lambda |
+
+```txt
+정적 콘텐츠 : 사용자 → CloudFront → (OAC) → S3
+동적 API    : 사용자 → API Gateway → Lambda → DAX → DynamoDB
+환영 메일   : DynamoDB Streams → Lambda → SES
+썸네일      : 사용자 → CloudFront → S3 업로드 → S3 이벤트 → Lambda → 썸네일을 S3에 저장
+```
+
+환영 메일 흐름의 Lambda는 **IAM 역할로 SES 권한**을 받는다. 퀴즈 5번과 같은 구조다. Lambda가 다른 서비스를 호출하는 곳마다 실행 역할에 그 권한이 있어야 한다. 썸네일 이벤트는 SQS나 SNS로도 전달할 수 있고, CloudFront를 통해 업로드하면 엣지를 거쳐 더 빨리 올라간다.
+
+## 4. 마이크로서비스
+
+서비스마다 다른 기술을 쓰고 따로 확장한다. 서비스마다 Route 53 DNS 이름을 두고 ELB나 API Gateway로 노출한다.
+
+| 통신 방식 | 서비스 |
+| --- | --- |
+| 동기 | API Gateway, ELB |
+| 비동기 | SQS, Kinesis, SNS, Lambda 트리거(S3 등) |
+
+| 어려운 점 | 서버리스로 줄어드는 부분 |
+| --- | --- |
+| 서비스를 만들 때마다 드는 부담 | API Gateway와 Lambda는 자동 확장 |
+| 서버 밀도와 활용 최적화 | 쓴 만큼 과금 |
+| 여러 버전을 동시에 운영, 클라이언트 코드 증가 | API Gateway가 SDK를 만들어 줌 |
+
+## 5. 소프트웨어 업데이트 배포 부하 줄이기
+
+| 상황 | 해결 |
+| --- | --- |
+| EC2에서 업데이트 파일을 배포하는데, 새 버전이 나오면 요청이 몰려 비용이 큼. 앱은 바꾸고 싶지 않음 | 기존 ELB 앞에 **CloudFront** |
+
+```txt
+사용자 → CloudFront (업데이트 파일 캐시) → ELB → ASG의 EC2 → EFS
+```
+
+업데이트 파일은 정적이라 엣지에 캐시된다. EC2까지 오는 요청이 크게 줄어서 ASG를 크게 늘릴 필요가 없고, 엣지에서 응답하니 네트워크 비용도 줄어든다. 문제에 "**아키텍처나 앱 코드를 바꾸지 않고**"가 나오면 이 답이다.
+
+## 시험 포인트
+
+| 문제에 나오는 말 | 고를 답 |
+| --- | --- |
+| 앱 사용자가 자기 S3 폴더에 직접 업로드 | Cognito Identity Pools의 임시 자격 증명 |
+| 읽기가 많아 DynamoDB 비용·지연을 줄이기 | DAX, 또는 API Gateway 응답 캐시 |
+| 정적 콘텐츠를 전 세계에, S3 직접 접근 차단 | CloudFront + OAC |
+| 가입하면 환영 메일 | DynamoDB Streams → Lambda → SES |
+| 업로드한 이미지로 썸네일 | S3 이벤트 → Lambda |
+| Global Tables 전에 켤 기능 | DynamoDB Streams |
+| Lambda가 한 서비스만 호출 실패 | 실행 IAM 역할에 그 서비스 권한 추가 |
+| 앱 코드는 그대로, 정적 파일 부하만 줄이기 | ELB 앞에 CloudFront |
+
+## 다음에 볼 것
+
+환영 메일 흐름을 그림 없이 말해 보고, Lambda가 무언가를 호출하는 곳마다 어떤 권한이 필요한지 짚어 본다. 그다음 섹션 21에서 상황별로 DB를 고르는 기준을 볼 차례다.

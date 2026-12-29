@@ -1,0 +1,178 @@
+---
+title: "AWS SAA Day 013: Athena, Redshift, Glue와 분석 서비스"
+date: "2026-12-29"
+summary: "Athena와 Redshift를 쿼리 빈도로 구분하기, Redshift 재해 복구와 Enhanced VPC Routing, Glue ETL과 Job Bookmarks, OpenSearch·EMR·MSK의 쓰임"
+tags: [AWS, SAA, Redshift, Athena, Glue]
+series: "AWS SAA"
+kind: "article"
+draft: false
+---
+
+오늘은 Udemy의 「Ultimate AWS Certified Solutions Architect Associate 2027」 강의에서 섹션 22(Data & Analytics)를 들었다.
+
+강의 퀴즈는 14문항 중 8문항을 맞혔다. 재출제에서는 OpenSearch와 Glue 문제를 다시 틀렸다. 서비스가 한꺼번에 열 개 넘게 나오는 섹션이라, 틀린 문제의 절반은 **비슷한 이름의 없는 기능**(Improved VPC Routing, Redshift Global 클러스터)이나 **옆 서비스의 기능**(Spectrum, Elastic Views)을 고른 경우였다.
+
+그래서 이 글은 서비스마다 **입력이 어디에 있고 무엇을 하는지** 한 줄로 먼저 정리하고, 시험에 나온 기능 이름은 따로 표로 묶었다.
+
+## 1. 퀴즈에서 틀린 문제들
+
+| 출처 | 문제 상황 | 정답 | 같이 나온 함정 |
+| --- | --- | --- | --- |
+| 강의 3번 | Redshift 클러스터의 재해 복구 계획 | **자동 스냅샷 + 다른 리전으로 자동 복사** | Multi-AZ 활성화, Redshift Global 클러스터 (없음) |
+| 강의 4번 | COPY·UNLOAD 트래픽이 VPC를 지나도록 강제 | **Enhanced VPC Routing** | Improved VPC Routing (없음), Redshift Spectrum |
+| 강의 7번 | 로그와 트레이스를 중앙 저장, 오류·위협을 실시간 검색·분석 | **OpenSearch** | S3, ElastiCache, QLDB |
+| 강의 | Glue ETL이 이전 실행에서 처리한 데이터를 추적 | **Glue Job Bookmarks** | Elastic Views, Streaming ETL, DataBrew |
+| 강의 | S3의 3TB JSON을 Athena용 Parquet으로 변환 | **Glue** | S3 Versioning, Kinesis Data Streams, MSK |
+| 강의 | 온프레미스 Kafka를 코드 변경 없이 이전 | **Amazon MSK** | Kinesis Data Streams (API가 달라 코드 변경 필요) |
+| 재출제 | 앱 로그 중앙 저장 + 키워드 실시간 검색 | **OpenSearch** (두 번째 틀림) | ElastiCache |
+| 재출제 | S3의 CSV 5TB를 서버 관리 없이 Parquet으로 | **Glue** (두 번째 틀림) | MSK |
+
+Redshift 재해 복구는 "Redshift Global 클러스터"라는 보기에 끌렸다. Aurora Global Database와 이름을 섞은 보기로, 그런 기능은 없다. Redshift는 **스냅샷을 다른 리전으로 자동 복사**하는 방식으로 재해에 대비한다.
+
+강의는 Redshift를 단일 AZ로 설명했지만, 지금은 RA3 클러스터에 Multi-AZ 배포가 있다(2023년 11월 정식 출시). 다만 Multi-AZ는 같은 리전 안의 AZ 장애 대비이고, 리전 전체 장애 대비는 여전히 다른 리전으로 복사한 스냅샷이다.
+
+재출제의 Glue 문제는 MSK를 골랐다. 두 서비스 모두 데이터를 옮기는 느낌이라 헷갈렸다. **형식 변환(ETL)은 Glue**, Kafka 스트리밍은 MSK다.
+
+## 2. 서비스 한 줄 정리
+
+| 서비스 | 입력 | 하는 일 |
+| --- | --- | --- |
+| Athena | S3에 있는 파일 | 서버리스 SQL 쿼리 |
+| Redshift | Redshift에 적재한 데이터 | 데이터 웨어하우스, 복잡한 분석 |
+| OpenSearch | 로그, 문서, DB 항목 | 어떤 필드든 검색, 부분 일치 |
+| EMR | 대용량 데이터 | Hadoop·Spark 클러스터로 빅데이터 처리 |
+| QuickSight | 여러 데이터 소스 | 서버리스 BI 대시보드 |
+| Glue | S3, RDS 등 | 서버리스 ETL, 형식 변환 |
+| Lake Formation | S3 데이터 레이크 | 데이터 레이크 구축, 행·열 단위 권한 |
+| Managed Service for Apache Flink | Kinesis Data Streams, MSK | 스트리밍 실시간 분석 |
+| MSK | Kafka 생산자 | 관리형 Kafka |
+
+## 3. Athena
+
+S3의 데이터를 **서버리스로 SQL 분석**한다(Presto 기반). CSV, JSON, ORC, Avro, Parquet을 읽고, 스캔한 데이터량(TB당 약 5달러)만큼 돈을 낸다. VPC Flow Logs, ELB 로그, CloudTrail 로그 분석이나 임시 쿼리에 쓴다.
+
+스캔량을 줄이면 빨라지고 싸진다.
+
+| 방법 | 설명 |
+| --- | --- |
+| 컬럼 형식 | Parquet, ORC. 필요한 열만 읽음. Glue로 변환 |
+| 압축 | 읽는 양을 줄임 |
+| 파티션 | `s3://bucket/year=2026/month=12/day=29/`처럼 나눠 필요한 폴더만 스캔 |
+| 큰 파일 | 128MB 이상으로 묶어 작은 파일 처리 부담을 줄임 |
+
+**Federated Query**는 Lambda 데이터 소스 커넥터로 S3 밖의 데이터(RDS, DynamoDB, ElastiCache, 온프레미스 DB)에도 SQL을 실행한다. 결과는 S3에 저장된다.
+
+## 4. Redshift
+
+PostgreSQL 기반 **데이터 웨어하우스**다. 분석(OLAP)용이고 트랜잭션(OLTP)용이 아니다. 컬럼 저장과 병렬 쿼리(MPP)로 빠르고, Provisioned 클러스터와 Serverless가 있다. 클러스터는 쿼리를 계획하고 결과를 모으는 Leader Node와, 쿼리를 실행하는 Compute Node로 이뤄진다.
+
+| 구분 | Redshift | Athena |
+| --- | --- | --- |
+| 데이터 위치 | Redshift에 적재해야 함 | S3에 그대로 |
+| 속도 | 인덱스가 있어 쿼리·조인·집계가 더 빠름 | 더 느림 |
+| 맞는 경우 | 복잡한 분석을 자주 | 임시 쿼리 |
+
+### 시험에 나온 Redshift 기능
+
+| 기능 | 내용 |
+| --- | --- |
+| 스냅샷 | S3에 증분 저장. 자동(8시간마다, 5GB마다, 또는 일정) 또는 수동. 복원하면 새 클러스터 |
+| 재해 복구 | **스냅샷을 다른 리전으로 자동 복사**하도록 설정 |
+| Enhanced VPC Routing | **COPY·UNLOAD 트래픽을 모두 VPC로** 보냄. 보안 그룹, 네트워크 ACL, VPC 엔드포인트, Flow Logs 적용 가능 |
+| Redshift Spectrum | 데이터를 적재하지 않고 **S3에 있는 채로** 쿼리. 클러스터가 있어야 하고 수천 개의 Spectrum 노드가 나눠 처리 |
+
+```txt
+서울 Redshift → 자동 스냅샷 → 도쿄 리전으로 자동 복사 → 장애 시 도쿄에서 복원
+```
+
+데이터는 Firehose(S3를 거쳐 COPY), S3에서 COPY 명령, EC2에서 JDBC로 넣는다. 한 건씩보다 크게 묶어 넣는 편이 훨씬 효율적이다.
+
+## 5. OpenSearch
+
+Elasticsearch의 후속으로, **어떤 필드든 검색하고 부분 일치로 찾는다**. DynamoDB는 기본 키와 인덱스로만 찾을 수 있어서 검색 기능은 OpenSearch로 보완한다. 관리형 클러스터와 Serverless가 있고, 기본은 SQL이 아니다(플러그인으로 가능). 로그 분석, 실시간 모니터링, 보안 분석, 검색에 쓴다.
+
+```txt
+DynamoDB → Streams → Lambda → OpenSearch (검색) → 찾은 ID로 DynamoDB에서 항목 읽기
+CloudWatch Logs → 구독 필터 → Lambda(실시간) 또는 Firehose(거의 실시간) → OpenSearch
+```
+
+로그 문제에서 OpenSearch를 두 번 틀렸다. S3는 저장만 하고, ElastiCache는 캐시일 뿐 검색·분석을 하지 않는다. **로그를 실시간으로 검색·분석**하면 OpenSearch다.
+
+## 6. EMR과 QuickSight
+
+EMR은 **Hadoop 클러스터**로 빅데이터를 처리한다. Spark, HBase, Presto, Flink, Hive가 들어 있고 EMR Serverless도 있다. 노드마다 맞는 구매 옵션이 다르다.
+
+| 노드 | 역할 | 구매 옵션 |
+| --- | --- | --- |
+| Master Node | 클러스터 관리 | On-Demand, Reserved |
+| Core Node | 작업 실행, 데이터 저장 | On-Demand, Reserved |
+| Task Node (선택) | 작업만 실행 | **Spot** (끊겨도 됨) |
+
+QuickSight는 서버리스 **BI 대시보드**다. 데이터를 가져오면 인메모리 엔진 SPICE로 계산하고, Enterprise 에디션은 열 단위 보안을 지원한다. 대시보드는 QuickSight 사용자·그룹과 공유한다.
+
+## 7. Glue와 Lake Formation
+
+Glue는 서버리스 **ETL**(추출, 변환, 적재)이다.
+
+```txt
+S3 (CSV·JSON) → Glue ETL (Parquet으로 변환) → S3 → Athena가 빠르게 쿼리
+S3 업로드 → 이벤트로 Lambda나 EventBridge 실행 → Glue ETL 작업 시작
+```
+
+| 기능 | 내용 |
+| --- | --- |
+| Data Catalog | 크롤러가 S3·RDS·DynamoDB를 훑어 테이블 메타데이터를 만듦. Athena, Redshift Spectrum, EMR이 씀 |
+| **Job Bookmarks** | 이전 실행에서 처리한 데이터를 기억해 **다시 처리하지 않음** |
+| DataBrew | 미리 만들어진 변환으로 데이터 정제 |
+| Glue Studio | ETL 작업을 화면에서 만들고 실행·모니터링 |
+| Streaming ETL | Kinesis Data Streams, Kafka, MSK에서 스트리밍으로 처리 |
+
+Lake Formation은 Glue 위에 만들어진 서비스로, **데이터 레이크**를 며칠 만에 만든다. 수집, 정제, 카탈로그, 중복 제거, 암호화를 자동화하고 **행·열 단위 접근 제어**를 한곳에서 관리한다. Athena, Redshift, EMR, QuickSight가 같은 권한을 따른다.
+
+## 8. 스트리밍 분석과 MSK
+
+Managed Service for Apache Flink(예전 Kinesis Data Analytics for Apache Flink)는 Flink로 스트리밍 데이터를 실시간 처리한다. 입력은 Kinesis Data Streams와 MSK이고, **Firehose에서는 읽지 못한다**.
+
+MSK는 완전 관리형 **Kafka**다. 기존 Kafka 앱을 코드 수정 없이 옮길 때 쓴다. Kinesis Data Streams는 API가 달라서 코드를 고쳐야 한다.
+
+| 구분 | Kinesis Data Streams | Amazon MSK |
+| --- | --- | --- |
+| 단위 | 샤드 | 토픽과 파티션 |
+| 확장 | 샤드 분할·병합 | 파티션 추가만 |
+| 전송 중 암호화 | TLS | 평문 또는 TLS |
+| 보관 | 최대 365일 | 원하는 만큼 (EBS) |
+| 쓰는 경우 | AWS 네이티브 스트리밍 | 기존 Kafka 이전 |
+
+## 9. 빅데이터 수집 파이프라인
+
+```txt
+IoT 기기 → IoT Core → Kinesis Data Streams → Firehose (1분마다) → S3 (원본)
+  → S3 이벤트 → SQS(선택) → Lambda → Athena 쿼리 → S3 (리포트)
+  → QuickSight 또는 Redshift로 시각화·분석
+```
+
+전부 서버리스이고, 실시간으로 받아 버퍼에 모은 뒤 분석한다.
+
+## 시험 포인트
+
+| 문제에 나오는 말 | 고를 답 |
+| --- | --- |
+| S3의 로그를 서버리스 SQL로 분석 | Athena |
+| Athena 비용·속도 개선 | Parquet·ORC, 압축, 파티션 |
+| 컬럼 기반 대규모 분석, BI 연결 | Redshift |
+| Redshift 재해 복구 | 스냅샷을 다른 리전으로 자동 복사 |
+| COPY·UNLOAD를 VPC로 강제 | Enhanced VPC Routing |
+| S3 데이터를 Redshift에 적재하지 않고 쿼리 | Redshift Spectrum |
+| 이름 검색, 부분 일치, 로그 실시간 검색 | OpenSearch |
+| Hadoop, Spark, Hive 클러스터 | EMR |
+| 끊겨도 되는 EMR 작업 노드 | Spot |
+| 서버리스 BI 대시보드 | QuickSight |
+| JSON·CSV를 Parquet으로, 서버리스 ETL | Glue |
+| 이미 처리한 데이터를 다시 처리하지 않기 | Glue Job Bookmarks |
+| 데이터 레이크, 행·열 단위 권한 | Lake Formation |
+| 스트리밍 데이터를 Flink로 실시간 분석 | Managed Service for Apache Flink |
+| 온프레미스 Kafka를 코드 변경 없이 | Amazon MSK |
+
+## 다음에 볼 것
+
+Athena와 Redshift, Glue와 MSK를 "입력이 어디 있고 무엇을 하는지"로 말해 보고, Redshift 기능 세 개(스냅샷 리전 간 복사, Enhanced VPC Routing, Spectrum)를 이름과 짝지어 본다. 그다음 섹션 23에서 머신러닝 서비스를 볼 차례다.

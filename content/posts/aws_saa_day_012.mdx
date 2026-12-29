@@ -1,0 +1,117 @@
+---
+title: "AWS SAA Day 012: 상황에 맞는 데이터베이스 고르기"
+date: "2026-12-28"
+summary: "관계형·NoSQL·객체 저장소를 요구 사항으로 고르기, DocumentDB·Neptune·Keyspaces·Timestream·QLDB를 한 단어로 구분하기"
+tags: [AWS, SAA, 데이터베이스, DynamoDB]
+series: "AWS SAA"
+kind: "article"
+draft: false
+---
+
+오늘은 Udemy의 「Ultimate AWS Certified Solutions Architect Associate 2027」 강의에서 섹션 21(Databases in AWS)을 들었다. 지금까지 배운 RDS, Aurora, ElastiCache, DynamoDB, S3를 다시 비교하고, 처음 보는 DB 몇 개를 더하는 섹션이다.
+
+강의 퀴즈는 9문항 중 6문항을 맞혔다. 재출제에서는 같은 개념을 또 하나 틀렸다. 이날 저녁에는 섹션 4부터 21까지 섞은 34문항 종합 퀴즈도 풀었고 25문항(74%)을 맞혔다.
+
+틀린 문제는 모두 **문제의 숫자와 형용사**를 놓쳐서 틀렸다. "100MB 파일", "내구성 있는", "멀티 리전 쓰기"가 답을 정하는데, DB 이름의 느낌으로 골랐다. 그래서 이 글은 **새 DB는 한 단어로, 이미 배운 DB는 안 맞는 경우까지** 정리했다.
+
+## 1. 퀴즈에서 틀린 문제들
+
+| 출처 | 문제 상황 | 정답 | 같이 나온 함정 |
+| --- | --- | --- | --- |
+| 강의 1번 | 관계형 데이터, SQL 호환, insert·update·delete 트랜잭션 | **RDS** | DynamoDB, DocumentDB, ElastiCache |
+| 강의 3번 | 서버리스 NoSQL, 한 자릿수 ms, 여러 리전에서 동시 쓰기 | **DynamoDB** (Global Tables) | Aurora, DocumentDB, RDS |
+| 강의 6번 | 100MB 파일을 안정적이고 내구성 있는 키-값 저장소에 | **S3** | DynamoDB, Aurora, ElastiCache |
+| 재출제 | 100MB 동영상 조각을 키로 접근, 내구성 있게 저장 | **S3** (두 번째 틀림) | ElastiCache for Redis |
+| 재출제 | 온프레미스 MongoDB를 코드 변경 없이 관리형으로 | **DocumentDB** | RDS for MongoDB (없는 서비스) |
+
+6번은 "키-값"이라는 말에 DynamoDB를 골랐다. DynamoDB 항목은 최대 400KB라서 100MB는 넣을 수 없다. 재출제에서는 ElastiCache를 골랐는데, ElastiCache는 인메모리 캐시라 **내구성 있는 저장소가 아니다**. 큰 객체를 키로 저장하는 곳은 S3다.
+
+MongoDB 문제는 "RDS for MongoDB"라는 보기가 그럴듯했다. 그런 서비스는 없다. RDS는 관계형 엔진만 다룬다.
+
+## 2. DB를 고를 때 보는 것
+
+| 기준 | 질문 |
+| --- | --- |
+| 작업 패턴 | 읽기가 많은가 쓰기가 많은가, 처리량은, 트래픽이 자주 바뀌는가 |
+| 데이터 크기 | 얼마나 저장하고 얼마나 늘어나는가, **항목 하나의 크기는** |
+| 내구성 | 원본 데이터인가 (잃으면 안 되는가) |
+| 지연 | 요구되는 응답 속도, 동시 사용자 수 |
+| 데이터 모델 | 쿼리 방식, 조인 필요 여부, 정형·반정형 |
+| 스키마 | 고정인가 자주 바뀌는가, 리포트·검색이 필요한가 |
+| 비용 | 라이선스 비용, 클라우드 네이티브 DB(Aurora)로 바꿀 수 있는가 |
+
+## 3. DB 종류
+
+| 종류 | AWS 서비스 |
+| --- | --- |
+| 관계형 (SQL, OLTP) | RDS, Aurora |
+| NoSQL | DynamoDB(JSON 비슷한 형태), ElastiCache(키-값), Neptune(그래프), DocumentDB(MongoDB), Keyspaces(Cassandra) |
+| 객체 | S3(큰 객체), Glacier(백업·아카이브) |
+| 데이터 웨어하우스 (OLAP, BI) | Redshift, Athena, EMR |
+| 검색 | OpenSearch |
+| 그래프 | Neptune |
+| 원장 | QLDB |
+| 시계열 | Timestream |
+
+## 4. 이미 배운 DB의 고르는 기준
+
+| DB | 쓰는 경우 | 안 맞는 경우 |
+| --- | --- | --- |
+| RDS | 관계형 데이터, SQL, 트랜잭션 | 스키마가 자주 바뀜, 초당 수백만 요청 |
+| Aurora | RDS와 같은 용도에 운영 부담은 적고 성능·기능(Serverless, Global, Cloning)이 더 필요할 때 | MySQL·PostgreSQL이 아닌 엔진(Oracle 등)이 필요 |
+| ElastiCache | 키-값, 읽기가 많음, 쿼리 결과 캐시, 세션 저장 | SQL 쿼리가 필요, **내구성 있는 원본 저장소**. 앱 코드 수정이 필요함 |
+| DynamoDB | 서버리스 앱, 작은 문서(수백 KB), 스키마가 빨리 바뀜, TTL로 세션 저장 | 조인이 많은 관계형 쿼리, **400KB를 넘는 항목** |
+| S3 | 정적 파일, **큰 파일의 키-값 저장**, 웹사이트 호스팅 | 작은 객체를 아주 자주 읽고 쓰는 경우 |
+
+DynamoDB도 TTL을 켜면 ElastiCache 대신 세션 저장소로 쓸 수 있다. 차이는 ElastiCache는 SQL을 못 쓰고 앱 코드를 고쳐야 하며, DynamoDB는 서버리스라는 점이다.
+
+## 5. 새로 나온 DB
+
+시험에서는 "이 상황에 맞는 DB는?"으로 나오므로 **"○○ 호환" 또는 "○○ 데이터"** 한 단어로 외운다.
+
+| DB | 한 단어 | 특징 | 쓰는 경우 |
+| --- | --- | --- | --- |
+| DocumentDB | **MongoDB 호환** | Aurora의 MongoDB 버전. JSON 문서 저장·쿼리·인덱싱. 3개 AZ 복제, 스토리지 10GB 단위 자동 증가 | MongoDB 이전 |
+| Neptune | **그래프** | 3개 AZ, 읽기 복제본 최대 15개. 수십억 개의 관계를 ms 단위로 쿼리 | 소셜 네트워크, 추천, 사기 탐지, 지식 그래프 |
+| Keyspaces | **Cassandra 호환** | 서버리스, CQL로 쿼리. 3번 복제, 자동 확장. On-demand 또는 Provisioned. PITR 35일 | IoT 기기 정보, 시계열 |
+| QLDB | **원장** | 한 번 기록하면 수정·삭제 불가, 암호학적으로 검증. 중앙 기관이 관리 (탈중앙화 없음) | 금융 거래 이력 |
+| Timestream | **시계열** | 서버리스. 최근 데이터는 메모리, 오래된 데이터는 저렴한 저장소. SQL 호환 | IoT, 운영 모니터링 |
+
+Neptune은 관계를 따라가는 쿼리에 강하다.
+
+```txt
+사용자 A ─친구→ 사용자 B ─작성→ 게시글 ←좋아요─ 사용자 C
+"A의 친구가 쓴 글에 좋아요를 누른 사람"을 빠르게 찾음
+```
+
+**Neptune Streams**는 그래프 데이터의 모든 변경을 순서대로 실시간 기록한다. 변경 알림, 다른 저장소(S3, OpenSearch, ElastiCache)와 동기화, 다른 리전으로 복제에 쓴다.
+
+Timestream은 이런 흐름에 들어간다.
+
+```txt
+IoT 기기 · Kinesis · Prometheus · MSK → Timestream → Grafana · QuickSight · SageMaker
+```
+
+강의 내용과 현재 상태가 다른 서비스가 둘 있다. QLDB는 2025년 7월 31일에 지원이 끝났고, Timestream for LiveAnalytics는 2025년 6월 20일부터 새 고객을 받지 않는다(AWS는 Timestream for InfluxDB를 권장). 시험용으로는 "위변조 불가 원장 = QLDB", "시계열 = Timestream" 개념만 기억한다.
+
+## 시험 포인트
+
+| 문제에 나오는 말 | 고를 답 |
+| --- | --- |
+| 관계형, SQL, 조인, 트랜잭션 | RDS, Aurora |
+| 관계형인데 운영 부담은 줄이고 성능·기능은 더 | Aurora |
+| 키-값, 읽기가 많음, 쿼리 결과·세션 캐시 | ElastiCache |
+| 서버리스, 스키마가 자주 바뀜, 작은 JSON | DynamoDB |
+| 서버리스 NoSQL, 여러 리전에서 동시 쓰기 | DynamoDB Global Tables |
+| 큰 파일(100MB)을 내구성 있게 키로 저장 | S3 |
+| MongoDB 호환 | DocumentDB |
+| 그래프, 소셜 네트워크, 추천, 사기 탐지 | Neptune |
+| Cassandra 호환, CQL | Keyspaces |
+| 변경 이력을 위변조 없이, 원장 | QLDB |
+| 시계열, IoT 측정값 | Timestream |
+| 데이터 웨어하우스, OLAP, BI | Redshift |
+| 검색, 부분 일치 | OpenSearch |
+
+## 다음에 볼 것
+
+새 DB 다섯 개를 한 단어로 말해 보고, "키-값"이 나왔을 때 항목 크기와 내구성으로 DynamoDB·ElastiCache·S3를 가르는 연습을 한다. 그다음 섹션 22에서 Athena, Redshift, Glue 같은 분석 서비스를 볼 차례다.

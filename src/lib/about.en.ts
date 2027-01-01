@@ -56,17 +56,17 @@ export const competitions: Competition[] = [
   {
     date: "2025",
     name: "UCPC Preliminary",
-    result: "135th · A contest I keep coming back to",
+    result: "135th",
   },
   {
     date: "2024",
     name: "UCPC Preliminary",
-    result: "132nd · Expanding team contest experience",
+    result: "132nd",
   },
   {
     date: "2022",
     name: "UCPC Preliminary",
-    result: "240th · Algorithm contest participation record",
+    result: "240th",
   },
 ];
 
@@ -84,7 +84,7 @@ export const contestWorks: ContestWork[] = [
   {
     date: "2024",
     title: "Jeonbuk National University Algorithm Contest",
-    detail: "Problem setting · Operations · Balancing solvable difficulty with verifiable solutions",
+    detail: "Problem setting · Operations",
   },
 ];
 
@@ -269,7 +269,7 @@ export const projects: Project[] = [
 
 export const certifications: Certification[] = [
   {
-    date: "2026.12",
+    date: "2026.12.04",
     name: "SQLD (SQL Developer)",
     issuer: "Korea Data Agency",
   },

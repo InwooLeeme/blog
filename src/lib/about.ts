@@ -118,17 +118,17 @@ export const competitions: Competition[] = [
   {
     date: "2025",
     name: "UCPC 예선",
-    result: "135th · 꾸준히 참가한 알고리즘 대회"
+    result: "135th"
   },
   {
     date: "2024",
     name: "UCPC 예선",
-    result: "132nd · 팀 대회 경험 확장"
+    result: "132nd"
   },
   {
     date: "2022",
     name: "UCPC 예선",
-    result: "240th · 알고리즘 대회 참가 기록"
+    result: "240th"
   }
 ];
 
@@ -149,7 +149,7 @@ export const contestWorks: ContestWork[] = [
   {
     date: "2024",
     title: "전북대학교 알고리즘 경진대회",
-    detail: "출제 · 운영 · 참가자가 풀 수 있는 난이도와 검증 가능한 풀이를 함께 고민",
+    detail: "출제 · 운영",
   }
 ];
 
@@ -360,7 +360,7 @@ export type Certification = {
 
 export const certifications: Certification[] = [
   {
-    date: "2026.12",
+    date: "2026.12.04",
     name: "SQL 개발자 SQLD",
     nameEn: "SQL Developer",
     issuer: "한국데이터산업진흥원",

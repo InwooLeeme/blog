@@ -56,10 +56,7 @@ export default function AboutHero() {
       <header className="about-sky__hero">
         <div ref={holeRef} className="about-sky__hole" role="img" aria-label={t("about.story.holeAlt")} />
         <div className="about-sky__who">
-          <div>
-            <h1>{siteConfig.author}</h1>
-            <p className="about-sky__role">{t("about.targetRole")}</p>
-          </div>
+          <h1>{siteConfig.author}</h1>
           <div>
             <p className="about-sky__say">{t("about.story.intro")}</p>
             <div className="about-sky__links">

@@ -92,7 +92,7 @@ html.dark:has(.about-sky) {
 }
 
 /* 마지막 장면 — 사이트 푸터 바로 위에 붙인다. 높이는 svh라 모바일 주소창에 따라 흔들리지 않는다. */
-.about-end { position: relative; height: 100svh; min-height: 660px; max-height: 1000px; margin-top: 8vh; overflow: hidden; }
+.about-end { position: relative; height: calc(100svh - var(--scroll-offset)); min-height: 600px; max-height: 1000px; margin-top: 8vh; overflow: hidden; }
 .about-end__layer { position: absolute; inset: 0; }
 .about-end__text { position: absolute; right: var(--gutter); bottom: clamp(56px, 8vh, 84px); left: var(--gutter); text-align: center; }
 .about-end__text h2 { margin-bottom: 0.75rem; font-size: clamp(26px, 3.6vw, 42px); font-weight: 700; line-height: 1.3; }

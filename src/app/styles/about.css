@@ -6,15 +6,8 @@
 .dark .hue-fill { fill: oklch(0.84 0.11 var(--hue)); }
 .dark .hue-badge { color: oklch(0.82 0.1 var(--hue)); }
 
-.about-hero { --cover-hue: 265; aspect-ratio: auto; border-radius: 1rem; color: var(--cover-ink); }
-.about-hero__text { position: relative; padding: 0 1.5rem 2rem; }
-.about-hero__sky svg { height: auto; }
-.about-hero__text svg { width: 1.125rem; height: 1.125rem; }
-.about-hero__role { color: oklch(0.85 0.12 200); }
 .about-pair { display: grid; gap: 3.5rem; }
 @media (min-width: 48rem) {
-  .about-hero__sky { position: absolute; inset: 0 0 0 42%; display: flex; align-items: center; mask-image: linear-gradient(90deg, transparent, #000 25%); }
-  .about-hero__text { max-width: 34rem; padding: 3rem; }
   .about-pair { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
 }
 
@@ -30,4 +23,37 @@
 .project__work li::marker { color: var(--muted-foreground); }
 @media (min-width: 48rem) {
   .project { grid-template-columns: 13rem 1fr; gap: 2.5rem; }
+}
+
+/* 소개 상단 — 블랙홀 첫 화면과 별자리 이야기. 라이트 모드에서도 어두운 하늘로 고정한다.
+   캔버스가 없어도 자리가 밀리지 않게 크기를 여기서 정한다. */
+.about-sky { --sky-bg: #0d0c0d; --sky-ink: #ece6da; --sky-dim: #a59e94; --sky-red: #f0694e; --gutter: max(5vw, 20px); background: var(--sky-bg); color: var(--sky-ink); color-scheme: dark; font-size: 1.0625rem; line-height: 1.75; }
+.about-sky a:focus-visible { outline: 2px solid var(--sky-red); outline-offset: 4px; }
+.about-sky canvas { display: block; width: 100%; height: 100%; }
+.about-sky h1, .about-sky h2 { font-weight: 700; line-height: 1.3; }
+.about-sky__hero { position: relative; height: calc(100svh - var(--scroll-offset)); min-height: 600px; max-height: 1000px; overflow: hidden; }
+.about-sky__hole { position: absolute; inset: 0; }
+.about-sky__who { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(24px, 5vh, 56px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.75rem 3rem; }
+.about-sky__who h1 { margin-bottom: 0.625rem; font-size: clamp(38px, 6vw, 64px); line-height: 1.1; }
+.about-sky__role { color: var(--sky-red); font-weight: 700; }
+.about-sky__say { max-width: 25em; }
+.about-sky__links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; margin-top: 0.75rem; }
+.about-sky__links a { display: inline-flex; align-items: center; gap: 0.375rem; min-width: 44px; min-height: 44px; text-decoration: underline; text-decoration-color: var(--sky-red); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+.about-sky__links a[aria-label="GitHub"] { justify-content: center; }
+.about-sky__links .about-sky__skip { padding-inline: 1.125rem; border-radius: 0.375rem; background: var(--sky-red); color: var(--sky-bg); font-weight: 700; text-decoration: none; }
+.about-sky__story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 4vw; max-width: 1360px; margin-inline: auto; padding-inline: var(--gutter); }
+.about-sky__stage { position: sticky; top: var(--scroll-offset); grid-column: 2; grid-row: 1; align-self: start; height: calc(100svh - var(--scroll-offset)); }
+.about-sky__field { position: absolute; inset: 0; }
+.about-sky__caption { position: absolute; right: 0; bottom: 7vh; left: 0; color: var(--sky-dim); font-size: 1rem; text-align: center; pointer-events: none; }
+.about-sky__acts { grid-column: 1; grid-row: 1; }
+.about-sky__act { display: flex; min-height: calc(100svh - var(--scroll-offset)); flex-direction: column; justify-content: center; gap: 1.125rem; }
+.about-sky__act h2 { font-size: clamp(27px, 3.7vw, 46px); }
+.about-sky__act p { max-width: 29em; }
+.about-sky__act .about-sky__when { color: var(--sky-dim); font-size: 0.9375rem; }
+.about-sky__act strong { font-weight: 700; box-shadow: inset 0 -2px var(--sky-red); }
+@media (max-width: 620px) {
+  .about-sky__story { display: block; }
+  .about-sky__stage { z-index: 1; height: calc((100svh - var(--scroll-offset)) / 2); margin-inline: calc(var(--gutter) * -1); background: var(--sky-bg); }
+  .about-sky__caption { bottom: 4px; font-size: 0.9375rem; }
+  .about-sky__act { min-height: 72svh; justify-content: flex-start; gap: 0.75rem; padding-top: 1.75rem; }
 }

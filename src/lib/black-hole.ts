@@ -110,3 +110,9 @@ export function composeHolePoints(
   points.set(stars, rays.length);
   return points;
 }
+
+/** 계산된 색 "rgb(r, g, b)"를 셰이더가 쓰는 0~1 값으로 */
+export function cssRgbToUnit(color: string): [number, number, number] {
+  const [r = 0, g = 0, b = 0] = (color.match(/[\d.]+/g) ?? []).map(Number);
+  return [r / 255, g / 255, b / 255];
+}

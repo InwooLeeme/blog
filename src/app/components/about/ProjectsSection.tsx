@@ -1,8 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import Image from "next/image";
-import { FolderGit2 } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
 import { useT } from "../LocaleProvider";
 import { useAboutData } from "./useAboutData";
@@ -12,8 +10,8 @@ export default function ProjectsSection() {
   const t = useT();
   const { projects } = useAboutData();
   return (
-    <section id="projects" className="scroll-mt-10" style={{ "--hue": 200 } as CSSProperties}>
-      <SectionHeading icon={<FolderGit2 className="h-5 w-5" />}>{t("about.projects")}</SectionHeading>
+    <section id="projects" className="scroll-mt-10">
+      <SectionHeading>{t("about.projects")}</SectionHeading>
       <div className="border-b">
         {projects.map((p) => {
           const [intro, ...work] = p.highlights;
@@ -27,7 +25,7 @@ export default function ProjectsSection() {
                       src={p.image}
                       alt={t("about.projectPreviewAlt", { name: p.name })}
                       fill
-                      sizes="(max-width: 768px) 100vw, 208px"
+                      sizes="(max-width: 768px) 100vw, 320px"
                       className="object-cover"
                     />
                   </div>
@@ -45,7 +43,7 @@ export default function ProjectsSection() {
                         <dt>{m.label}</dt>
                         <dd>
                           {m.before ? `${m.before} → ` : null}
-                          <strong className="hue-text">{m.after}</strong>
+                          <strong className="text-accent-brand">{m.after}</strong>
                         </dd>
                       </div>
                     ))}
@@ -68,7 +66,7 @@ export default function ProjectsSection() {
                           href={l.href}
                           target={external ? "_blank" : undefined}
                           rel={external ? "noreferrer" : undefined}
-                          className="hue-text underline decoration-current/40 underline-offset-4 hover:decoration-current"
+                          className="about-link"
                         >
                           {l.label}
                         </a>

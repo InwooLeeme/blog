@@ -9,7 +9,7 @@ type TocSection = { id: string; label: string };
 /**
  * 읽기 진행률 바 + 스크롤스파이 미니 목차.
  * - 진행률 바: 화면 최상단 고정, 스크롤 비율만큼 채워짐
- * - 미니 목차: xl 이상에서 상단 정적 목차가 화면을 벗어나면 우측에 등장,
+ * - 미니 목차: 넓은 화면에서 상단 정적 목차가 화면을 벗어나면 우측에 등장,
  *   IntersectionObserver로 현재 섹션 하이라이트
  * - prefers-reduced-motion이면 진행률 바만 표시(트랜지션 없음)
  */
@@ -88,11 +88,11 @@ export default function TocSpy({ sections }: { sections: TocSection[] }) {
         />
       </div>
 
-      {/* 미니 목차 — 3xl 컨테이너 기준으로 잡았던 원래 여백(256px)을 5xl 컨테이너(AboutPageContent.tsx의 max-w-5xl)에서도 유지하려면 2xl부터. ProjectsSection.tsx의 이미지 sizes와 함께 조정 필요 */}
+      {/* 미니 목차 — 본문 폭(about.css의 .about-body 1360px) 오른쪽에 자리가 남는 화면에서만 띄운다 */}
       <nav
         aria-label={t("about.tocSpyAria")}
         className={cn(
-          "fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 2xl:block",
+          "fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 min-[110rem]:block",
           "transition-all duration-300 motion-reduce:transition-none",
           showToc ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-3 opacity-0",
         )}

@@ -1,14 +1,12 @@
 "use client";
 
-import type { CSSProperties } from "react";
-import { Code2 } from "lucide-react";
 import { techStack, type TechLevel } from "@/lib/about";
 import { SectionHeading } from "./SectionHeading";
 import { useT } from "../LocaleProvider";
 import { useAboutData } from "./useAboutData";
 
 const LEVEL_CLASS: Record<TechLevel, string> = {
-  main: "font-semibold hue-text",
+  main: "font-bold text-foreground",
   used: "",
   learning: "text-muted-foreground",
 };
@@ -21,8 +19,8 @@ export default function TechStackSection() {
   const { techLevelLabels } = useAboutData();
 
   return (
-    <section id="tech-stack" className="scroll-mt-10" style={{ "--hue": 200 } as CSSProperties}>
-      <SectionHeading icon={<Code2 className="h-5 w-5" />}>{t("about.techStack")}</SectionHeading>
+    <section id="tech-stack" className="scroll-mt-10">
+      <SectionHeading>{t("about.techStack")}</SectionHeading>
       <p className="mb-4 flex gap-4 text-sm" aria-hidden="true">
         {(["main", "used", "learning"] as const).map((level) => (
           <span key={level} className={LEVEL_CLASS[level]}>{techLevelLabels[level]}</span>

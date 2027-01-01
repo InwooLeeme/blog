@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { POINT_STRIDE, composeHolePoints, placeBlackHole, traceBlackHole } from "./black-hole.ts";
+import { POINT_STRIDE, composeHolePoints, cssRgbToUnit, placeBlackHole, traceBlackHole } from "./black-hole.ts";
 import { createRandom } from "./random.ts";
 
 const rays = traceBlackHole(0.5);
@@ -33,4 +33,8 @@ test("composeHolePoints: 광선의 y만 뒤집고, 블랙홀 밖에 배경 별�
     const dy = (points[i + 1] - view[1]) / view[2] / 4;
     assert.ok(Math.hypot(dx, dy) >= 0.999);
   }
+});
+
+test("cssRgbToUnit: 계산된 색을 0~1 값으로 바꾼다", () => {
+  assert.deepEqual(cssRgbToUnit("rgb(255, 0, 51)"), [1, 0, 0.2]);
 });

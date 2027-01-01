@@ -28,7 +28,7 @@ function TimelineLink({ link }: { link: NonNullable<TimelineItem["link"]> }) {
       href={link.href}
       target={external ? "_blank" : undefined}
       rel={external ? "noreferrer" : undefined}
-      className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-accent-brand transition hover:underline"
+      className="about-link mt-2 inline-flex items-center gap-1 text-xs font-medium text-foreground"
     >
       {link.label}
       {external ? <ExternalLink className="h-3 w-3" /> : null}
@@ -87,7 +87,7 @@ export default function AnimatedTimeline({ items }: { items: TimelineItem[] }) {
             aria-hidden="true"
             style={{ transitionDelay: visible ? `${i * ITEM_DELAY_MS}ms` : "0ms" }}
             className={cn(
-              "hue-fill absolute -start-[2.125rem] h-5 w-5",
+              "fill-foreground absolute -start-[2.125rem] h-5 w-5",
               "transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none",
               visible ? "scale-100" : "scale-0",
             )}
@@ -102,10 +102,10 @@ export default function AnimatedTimeline({ items }: { items: TimelineItem[] }) {
               visible ? "translate-x-0 opacity-100" : "translate-x-3 opacity-0",
             )}
           >
-            <p className="text-xs font-medium tabular-nums hue-text">{it.date}</p>
+            <p className="text-xs font-medium tabular-nums text-muted-foreground">{it.date}</p>
             <p className="mt-1 font-medium leading-snug">
               {it.title}
-              {it.badge ? <span className="hue-badge">{it.badge}</span> : null}
+              {it.badge ? <span className="about-badge">{it.badge}</span> : null}
             </p>
             {it.detail ? (
               <p className="mt-0.5 text-sm text-muted-foreground">{it.detail}</p>

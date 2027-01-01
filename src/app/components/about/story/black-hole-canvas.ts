@@ -1,7 +1,7 @@
 /**
  * 블랙홀 캔버스. 광선 계산은 Worker가 한 번만 하고, 이후에는 GPU가 점의 밝기만 바꾼다.
  */
-import { POINT_STRIDE, composeHolePoints, placeBlackHole, type HoleView } from "@/lib/black-hole";
+import { POINT_STRIDE, composeHolePoints, cssRgbToUnit, placeBlackHole, type HoleView } from "@/lib/black-hole";
 import { clamp } from "@/lib/easing";
 import { createRandom } from "@/lib/random";
 
@@ -25,14 +25,14 @@ void main(){
   al=clamp(br*1.5,0.,1.)*step(b.y*.28*(1.-star),br)*mix(smoothstep(b.y*.7,b.y*.7+.3,show),1.,star);
   gl_PointSize=dpr*mix(.9+1.5*clamp(br,0.,1.1),1.2+b.y*1.6,star);
 }`;
-const FRAGMENT_SHADER = `precision mediump float;varying float al;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.925,.9,.855,1.)*al*smoothstep(.5,.3,d);}`;
+const FRAGMENT_SHADER = `precision mediump float;uniform vec3 ink;varying float al;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(ink,1.)*al*smoothstep(.5,.3,d);}`;
 
-/** host 안에 캔버스를 만들어 그린다. 반환값은 모든 것을 정리하는 함수. */
-export function startBlackHole(host: HTMLElement, reducedMotion: boolean): () => void {
+/** host 안에 캔버스를 만들어 그린다. 점의 색은 host의 글자색을 따른다. */
+export function startBlackHole(host: HTMLElement, reducedMotion: boolean) {
   // 캔버스를 여기서 만들고 정리할 때 없앤다. 컨텍스트를 버린 캔버스는 다시 쓸 수 없다.
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl", { alpha: true, antialias: false });
-  if (!gl) return () => {};
+  if (!gl) return { recolor: () => {}, stop: () => {} };
   host.append(canvas);
 
   let rays = new Float32Array(0);
@@ -46,6 +46,8 @@ export function startBlackHole(host: HTMLElement, reducedMotion: boolean): () =>
   let visible = true;
   let frame = 0;
   let lastDraw = 0;
+  const readInk = () => cssRgbToUnit(getComputedStyle(host).color);
+  let ink = readInk();
   const pointer = { x: -999, y: -999, strength: 0, goal: 0 };
 
   const createProgram = () => {
@@ -79,6 +81,7 @@ export function startBlackHole(host: HTMLElement, reducedMotion: boolean): () =>
       time: uniform("t"),
       dpr: uniform("dpr"),
       show: uniform("show"),
+      ink: uniform("ink"),
     };
   };
   let uniforms = createProgram();
@@ -98,6 +101,7 @@ export function startBlackHole(host: HTMLElement, reducedMotion: boolean): () =>
     pointer.strength += (pointer.goal - pointer.strength) * 0.08;
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform3f(uniforms.ink, ...ink);
     gl.uniform3f(uniforms.view, ...view);
     gl.uniform3f(uniforms.pointer, pointer.x, pointer.y, pointer.strength);
     gl.uniform2f(uniforms.size, width, height);
@@ -197,7 +201,13 @@ export function startBlackHole(host: HTMLElement, reducedMotion: boolean): () =>
   });
   intersection.observe(host);
 
-  return () => {
+  /** 테마가 바뀌면 멈춰 있어도 한 번 다시 그린다 */
+  const recolor = () => {
+    ink = readInk();
+    if (width && !gl.isContextLost()) draw(performance.now());
+  };
+
+  const stop = () => {
     stopLoop();
     worker?.terminate();
     listeners.abort();
@@ -207,4 +217,5 @@ export function startBlackHole(host: HTMLElement, reducedMotion: boolean): () =>
     canvas.remove();
     delete host.dataset.state;
   };
+  return { recolor, stop };
 }

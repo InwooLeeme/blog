@@ -1,7 +1,5 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
-import { Trophy, Medal, PenTool, BadgeCheck, GraduationCap } from "lucide-react";
 import { siteConfig } from "@/lib/site";
 import Reveal from "../Reveal";
 import AboutHero from "./AboutHero";
@@ -16,22 +14,10 @@ import { useT } from "../LocaleProvider";
 import { useAboutData } from "./useAboutData";
 
 /** 학력·수상·대회·출제·자격증 공용 — Reveal로 감싸지 않음(AnimatedTimeline이 자체 스크롤 등장 애니메이션을 가짐) */
-function TimelineSection({
-  id,
-  label,
-  icon,
-  hue,
-  items,
-}: {
-  id: string;
-  label: string;
-  icon: ReactNode;
-  hue: number;
-  items: TimelineItem[];
-}) {
+function TimelineSection({ id, label, items }: { id: string; label: string; items: TimelineItem[] }) {
   return (
-    <section id={id} className="scroll-mt-10" style={{ "--hue": hue } as CSSProperties}>
-      <SectionHeading icon={icon}>{label}</SectionHeading>
+    <section id={id} className="scroll-mt-10">
+      <SectionHeading>{label}</SectionHeading>
       <AnimatedTimeline items={items} />
     </section>
   );
@@ -64,10 +50,10 @@ export default function AboutPageContent() {
       <TocSpy sections={sections} />
       {/* 화면 너비를 채우므로 본문 폭 제한 밖에 둔다 */}
       <AboutHero />
-      <div className="mx-auto max-w-5xl px-4 py-10">
+      <div className="about-body">
 
         {/* 목차 */}
-        <nav id="about-toc" className="mb-12 rounded-lg border bg-muted/30 p-4">
+        <nav id="about-toc" className="mb-20">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {t("about.toc")}
           </p>
@@ -96,9 +82,7 @@ export default function AboutPageContent() {
           {/* 3. 알고리즘 대회 출제 및 운영 */}
           <TimelineSection
             id="contest-works"
-            hue={200}
             label={t("about.contestWorks")}
-            icon={<PenTool className="h-5 w-5" />}
             items={contestWorks.map((c) => ({
               date: c.date,
               title: c.title,
@@ -110,9 +94,7 @@ export default function AboutPageContent() {
           {/* 4. 수상 이력 */}
           <TimelineSection
             id="awards"
-            hue={75}
             label={t("about.awards")}
-            icon={<Trophy className="h-5 w-5" />}
             items={awards.map((a) => ({
               date: a.date,
               title: a.title,
@@ -127,9 +109,7 @@ export default function AboutPageContent() {
           {/* 5. 대회 참가 이력 */}
           <TimelineSection
             id="competitions"
-            hue={200}
             label={t("about.competitions")}
-            icon={<Medal className="h-5 w-5" />}
             items={competitions.map((c) => ({
               date: c.date,
               title: c.name,
@@ -168,9 +148,7 @@ export default function AboutPageContent() {
           {/* 6. 학력·활동 */}
           <TimelineSection
             id="education"
-            hue={200}
             label={t("about.education")}
-            icon={<GraduationCap className="h-5 w-5" />}
             items={education.map((e) => ({
               date: e.date,
               title: e.title,
@@ -182,9 +160,7 @@ export default function AboutPageContent() {
           {/* 7. 자격증 */}
           <TimelineSection
             id="certifications"
-            hue={200}
             label={t("about.certifications")}
-            icon={<BadgeCheck className="h-5 w-5" />}
             items={certifications.map((c) => ({
               date: c.date,
               title: c.name,

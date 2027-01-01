@@ -4,8 +4,6 @@
 import { buildSky, morphStar, readingLine, sceneTransition, storyPosition, type Point } from "@/lib/constellation";
 import { clamp, ease } from "@/lib/easing";
 
-const INK = "#ece6da";
-const RED = "#f0694e";
 const FRAME_INTERVAL = 30;
 
 /** 선을 손으로 그은 듯 흔드는 값 (-0.5 ~ 0.5) */
@@ -23,12 +21,21 @@ export type ConstellationElements = {
 export function startConstellation({ host, caption, acts }: ConstellationElements, reducedMotion: boolean) {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
-  if (!context) return { refresh: () => {}, stop: () => {} };
+  if (!context) return { refresh: () => {}, recolor: () => {}, stop: () => {} };
   host.append(canvas);
 
   const { constellations, stars, dust } = buildSky();
   const redStars = constellations.map((c) => new Set(c.lines.filter((l) => l.red).flatMap((l) => l.stars)));
   const sticky = host.parentElement ?? host;
+  // 색은 CSS 변수에서 읽어 두고, 테마가 바뀔 때만 다시 읽는다
+  let ink = "";
+  let red = "";
+  const readColors = () => {
+    const style = getComputedStyle(host);
+    ink = style.getPropertyValue("--sky-ink").trim();
+    red = style.getPropertyValue("--sky-red").trim();
+  };
+  readColors();
 
   let width = 0;
   let height = 0;
@@ -81,7 +88,7 @@ export function startConstellation({ host, caption, acts }: ConstellationElement
       return [x + (dx / distance) * push, y + (dy / distance) * push];
     };
 
-    c.fillStyle = INK;
+    c.fillStyle = ink;
     for (const [x, y, depth] of dust) {
       const [px, py] = bend(x * width, ((((y - position * 0.05 * (0.4 + depth)) % 1) + 1) % 1) * height);
       c.globalAlpha = 0.12 + 0.3 * depth * depth;
@@ -104,7 +111,7 @@ export function startConstellation({ host, caption, acts }: ConstellationElement
       const total = scene.lines.length;
       scene.lines.forEach((l, i) => {
         const segments = ease(clamp(amount * 1.8 - (i / total) * 0.8)) * (l.stars.length - 1);
-        c.strokeStyle = l.red ? RED : INK;
+        c.strokeStyle = l.red ? red : ink;
         for (const pass of [0, 1]) {
           let rest = segments;
           c.globalAlpha = l.red ? (pass ? 0.55 : 0.95) : pass ? 0.28 : 0.6;
@@ -134,7 +141,7 @@ export function startConstellation({ host, caption, acts }: ConstellationElement
       const inShape = i < scene.shapeStars;
       const size =
         (inShape ? 2.1 : 1) * star.size * (1 + 0.16 * Math.sin(time * 1.7 + star.phase)) * clamp(radius / 210, 0.7, 1.15);
-      c.fillStyle = c.strokeStyle = redStars[near].has(i) && amount > 0.4 ? RED : INK;
+      c.fillStyle = c.strokeStyle = redStars[near].has(i) && amount > 0.4 ? red : ink;
       c.globalAlpha = inShape ? 1 : 0.45;
       c.beginPath();
       c.arc(x, y, size, 0, 7);
@@ -183,6 +190,11 @@ export function startConstellation({ host, caption, acts }: ConstellationElement
     schedule();
   };
 
+  const recolor = () => {
+    readColors();
+    if (width) draw(performance.now());
+  };
+
   const listeners = new AbortController();
   const { signal } = listeners;
   window.addEventListener("scroll", schedule, { passive: true, signal });
@@ -224,6 +236,7 @@ export function startConstellation({ host, caption, acts }: ConstellationElement
 
   return {
     refresh,
+    recolor,
     stop: () => {
       stopLoop();
       listeners.abort();

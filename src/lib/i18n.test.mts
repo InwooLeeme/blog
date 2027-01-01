@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatMessage, messages } from "./i18n.ts";
+import { formatMessage, messages, splitEmphasis } from "./i18n.ts";
 
 const requiredKeys = [
   "nav.profile",
@@ -25,4 +25,9 @@ test("navigation, CTA, and series labels exist in both locales", () => {
 test("reading time uses locale-specific templates", () => {
   assert.equal(formatMessage(messages.ko["post.readingTime"], { n: 3 }), "3분");
   assert.equal(formatMessage(messages.en["post.readingTime"], { n: 3 }), "3 min");
+});
+
+test("splitEmphasis: 강조 한 곳을 나눈다", () => {
+  assert.deepEqual(splitEmphasis("앞 **강조** 뒤"), ["앞 ", "강조", " 뒤"]);
+  assert.deepEqual(splitEmphasis("강조 없음"), ["강조 없음", "", ""]);
 });

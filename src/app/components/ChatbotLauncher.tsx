@@ -172,7 +172,7 @@ export function ChatbotLauncher({ host }: Props) {
             cursor: "pointer",
             background: "var(--accent-brand)",
             color: "var(--accent-brand-fg)",
-            boxShadow: "0 8px 24px rgba(13,148,136,0.45)",
+            boxShadow: "0 8px 24px var(--chatbot-shadow, rgba(13,148,136,0.45))",
             display: "grid",
             placeItems: "center",
             transition: "transform .2s ease, background .2s ease",

@@ -1,7 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
-import { Download, ExternalLink, FileText } from "lucide-react";
+import { Download, ExternalLink } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
 import { useT } from "../LocaleProvider";
 
@@ -16,10 +15,10 @@ const buttonClass =
 export default function ResumeSection() {
   const t = useT();
   return (
-    <section id="resume" className="scroll-mt-10" style={{ "--hue": 200 } as CSSProperties}>
+    <section id="resume" className="scroll-mt-10">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
-        <SectionHeading icon={<FileText className="h-5 w-5" />}>{t("about.resume")}</SectionHeading>
-        <div className="mb-5 flex flex-wrap items-center gap-2">
+        <SectionHeading>{t("about.resume")}</SectionHeading>
+        <div className="mb-7 flex flex-wrap items-center gap-2">
           <span className="text-xs text-muted-foreground">
             {t("about.resumeUpdated", { date: RESUME_UPDATED })}
           </span>

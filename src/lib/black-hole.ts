@@ -1,6 +1,6 @@
 /**
  * 블랙홀 점묘 계산. 화면의 점마다 빛 한 줄기를 거꾸로 따라가, 휘어진 끝에 원반과 만나는 곳을 구한다.
- * 계산량이 커서 브라우저에서는 Worker에서만 부른다.
+ * 브라우저에서는 그리기 Worker에서 부르고, Worker를 못 쓸 때만 메인 스레드에서 부른다.
  */
 import { clamp } from "./easing.ts";
 import { createRandom } from "./random.ts";
@@ -11,56 +11,77 @@ export const POINT_STRIDE = 6;
 const INCLINATION = 0.17;
 const DISK_INNER = 2.9;
 const DISK_OUTER = 10.5;
-const MAX_STEPS = 260;
+/** 카메라에서 블랙홀까지의 거리 */
+const DISTANCE = 24;
+/** 광선이 이보다 블랙홀에서 멀리 지나가면 원반에 닿지 않는다 */
+const MAX_IMPACT = 13.4;
+const ANGLE_STEP = 0.02;
+const MAX_ANGLE = 3 * Math.PI;
+const ANGLE_COUNT = Math.ceil(MAX_ANGLE / ANGLE_STEP) + 2;
+/** 궤도 표의 줄 수(충돌 계수를 나눈 수) */
+const ORBIT_ROWS = 600;
 
-/** step은 광선 격자 간격. 작을수록 점이 많다. 반환하는 y는 위쪽이 +. */
+/**
+ * 충돌 계수가 impact인 광선의 u = 1/r 를 궤도각을 따라 적분한다: u'' = -u + 1.5u².
+ * 사건의 지평선 안으로 들어가거나(u > 1) 멀리 빠져나가면(u <= 0) 멈추고, 그 뒤는 0으로 남는다.
+ */
+function traceOrbit(impact: number, table: Float32Array, offset: number) {
+  const angle = Math.atan2(impact, DISTANCE);
+  let u = 1 / Math.hypot(DISTANCE, impact);
+  let slope = Math.cos(angle) * u / Math.sin(angle);
+  const advance = (delta: number) => {
+    slope += ((-u + 1.5 * u * u) * delta) / 2;
+    u += slope * delta;
+    slope += ((-u + 1.5 * u * u) * delta) / 2;
+  };
+  const first = Math.ceil(angle / ANGLE_STEP);
+  advance(first * ANGLE_STEP - angle);
+  for (let i = first; i < ANGLE_COUNT; i++) {
+    table[offset + i] = u;
+    if (u <= 0 || u > 1) return;
+    advance(ANGLE_STEP);
+  }
+}
+
+/**
+ * step은 광선 격자 간격. 작을수록 점이 많다. 반환하는 y는 위쪽이 +.
+ * 광선의 휘어진 모양은 충돌 계수만으로 정해지므로, 궤도를 표로 한 번 만들고 점마다 원반면을 만나는 각도만 찾아본다.
+ */
 export function traceBlackHole(step: number): Float32Array {
   const random = createRandom(7);
   const cosInc = Math.cos(INCLINATION);
   const sinInc = Math.sin(INCLINATION);
-  const points: number[] = [];
+  const orbits = new Float32Array(ORBIT_ROWS * ANGLE_COUNT);
+  for (let row = 0; row < ORBIT_ROWS; row++) {
+    traceOrbit(((row + 0.5) / ORBIT_ROWS) * MAX_IMPACT, orbits, row * ANGLE_COUNT);
+  }
 
+  const points: number[] = [];
   for (let gridY = -5.4; gridY < 6.6; gridY += step) {
     for (let gridX = -11.5; gridX < 11.5; gridX += step) {
       const screenX = gridX + (random() - 0.5) * step * 1.1;
       const screenY = gridY + (random() - 0.5) * step * 1.1;
-      let x = screenX;
-      let y = screenY * cosInc + 24 * sinInc;
-      let z = -24 * cosInc + screenY * sinInc;
-      let vx = 0;
-      let vy = -sinInc;
-      let vz = cosInc;
+      const impact = Math.hypot(screenX, screenY);
+      const row = Math.min(ORBIT_ROWS - 1, Math.floor((impact / MAX_IMPACT) * ORBIT_ROWS));
+
+      // 이 광선의 궤도면이 원반면과 만나는 첫 궤도각. 그다음 교차는 반 바퀴마다 온다.
+      let angle = Math.atan2(-sinInc * impact, screenY * cosInc);
+      if (angle < 0) angle += Math.PI;
+      // 출발점(카메라)보다 뒤에서 만나는 것은 세지 않는다
+      if (angle < Math.atan2(impact, DISTANCE) + ANGLE_STEP) angle += Math.PI;
+
       let hits = 0;
-      // 각운동량의 제곱 — 휘어지는 세기를 정한다
-      const lx = y * vz - z * vy;
-      const ly = z * vx - x * vz;
-      const lz = x * vy - y * vx;
-      const momentum2 = lx * lx + ly * ly + lz * lz;
-
-      for (let n = 0; n < MAX_STEPS; n++) {
-        const r2 = x * x + y * y + z * z;
-        const r = Math.sqrt(r2);
-        if (r < 1.02 || (r > 26 && z > 0) || (n > 20 && r > 27)) break;
-        const delta = clamp(r * 0.07, 0.03, 0.9);
-        const pull = ((-1.5 * momentum2) / (r2 * r2 * r)) * delta;
-        const prevX = x;
-        const prevY = y;
-        const prevZ = z;
-        vx += x * pull;
-        vy += y * pull;
-        vz += z * pull;
-        x += vx * delta;
-        y += vy * delta;
-        z += vz * delta;
-        if (prevY * y >= 0) continue;
-
-        // 원반면을 지났다
-        const t = prevY / (prevY - y);
-        const hitX = prevX + (x - prevX) * t;
-        const hitZ = prevZ + (z - prevZ) * t;
-        const radius = Math.hypot(hitX, hitZ);
+      for (; angle < MAX_ANGLE; angle += Math.PI) {
+        const position = angle / ANGLE_STEP;
+        const index = Math.floor(position);
+        const before = orbits[row * ANGLE_COUNT + index];
+        const after = orbits[row * ANGLE_COUNT + index + 1];
+        if (before <= 0 || after <= 0 || before > 1 || after > 1) break;
+        const radius = 1 / (before + (after - before) * (position - index));
         if (radius <= DISK_INNER || radius >= DISK_OUTER) continue;
 
+        const hitX = (radius * Math.sin(angle) * screenX) / impact;
+        const hitZ = radius * (-Math.cos(angle) * cosInc + ((Math.sin(angle) * screenY) / impact) * sinInc);
         const speed = Math.sqrt(0.5 / radius) * 1.05;
         const doppler = 1 / (1 + ((speed * hitX) / radius) * cosInc);
         const edge = clamp((radius - DISK_INNER) * 2.5) * clamp((DISK_OUTER - radius) / 5);

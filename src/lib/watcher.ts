@@ -200,3 +200,19 @@ export function ridgeHeight(x: number, { width, height, ground, x: center }: End
     ground + height * 0.11 * u * u + Math.sin(x * 0.021) * 2.2 + Math.sin(x * 0.0067 + 1) * 4 - 4 * Math.exp(-u * u * 40)
   );
 }
+
+/** 2차 곡선 위를 약 spacing 간격으로 지나며 점의 자리를 알려 준다. 길이는 어림값이다. */
+export function forEachDot(
+  [ax, ay]: Point,
+  [bx, by]: Point,
+  [ex, ey]: Point,
+  spacing: number,
+  visit: (x: number, y: number) => void,
+) {
+  const length = (Math.hypot(ex - ax, ey - ay) + Math.hypot(bx - ax, by - ay) + Math.hypot(ex - bx, ey - by)) / 2;
+  const step = spacing / Math.max(length, spacing);
+  for (let t = 0; t <= 1; t += step) {
+    const u = 1 - t;
+    visit(u * u * ax + 2 * u * t * bx + t * t * ex, u * u * ay + 2 * u * t * by + t * t * ey);
+  }
+}

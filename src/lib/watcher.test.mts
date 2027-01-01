@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   PARTS,
   distanceToPolyline,
+  forEachDot,
   insidePolygon,
   layoutEndScene,
   nearestEdge,
@@ -58,4 +59,10 @@ test("layoutEndScene: 언덕은 글 위, 좁은 화면은 더 작게", () => {
   assert.equal(narrow.ground, 466);
   assert.equal(narrow.unit, 150);
   assert.ok(Math.abs(ridgeHeight(wide.x, wide) - wide.ground) < 12);
+});
+
+test("forEachDot: 시작점부터 간격을 두고 곡선 위를 지난다", () => {
+  const dots: Point[] = [];
+  forEachDot([0, 0], [5, 0], [10, 0], 2.5, (x, y) => dots.push([x, y]));
+  assert.deepEqual(dots, [[0, 0], [2.5, 0], [5, 0], [7.5, 0], [10, 0]]);
 });

@@ -7,6 +7,7 @@ import { createRandom, wobble } from "@/lib/random";
 import {
   PARTS,
   dotLight,
+  forEachDot,
   insidePolygon,
   partBox,
   ridgeHeight,
@@ -148,30 +149,31 @@ export function startWatcher(host: HTMLElement, layout: () => EndLayout, reduced
     });
   }
 
-  /** 점선으로 그린 풀. 바람이 지나간 순서대로 눕는다 */
+  /**
+   * 점선으로 그린 풀. 바람이 지나간 순서대로 눕는다.
+   * 곡선 천여 개를 setLineDash로 그으면 느려서, 곡선 위의 점을 직접 찍고 농도별로 한 번에 칠한다.
+   */
   function drawGrass(front: boolean, time: number, fade: number) {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.lineCap = "round";
-    c.setLineDash([0, 2.5]);
-    c.strokeStyle = ink;
+    c.fillStyle = ink;
     for (const level of [0, 1, 2]) {
+      // 선 굵기와 같은 넓이의 네모 점
+      const size = [1, 1.15, 1.35][level] * 0.89;
       c.globalAlpha = fade * [0.26, 0.48, 0.78][level];
-      c.lineWidth = [1, 1.15, 1.35][level];
       c.beginPath();
       for (const b of blades) {
         if (b.front !== front || b.level !== level) continue;
         const wind = reducedMotion ? 0.35 : windStrength(b.x, time) + 0.07 * Math.sin(time * 3.1 + b.phase);
-        c.moveTo(b.x, b.y);
-        c.quadraticCurveTo(
-          b.x + b.length * b.lean * 0.4,
-          b.y - b.length * 0.6,
-          b.x + b.length * (b.lean + wind * 0.85),
-          b.y - b.length * (1 - 0.3 * wind * wind),
+        forEachDot(
+          [b.x, b.y],
+          [b.x + b.length * b.lean * 0.4, b.y - b.length * 0.6],
+          [b.x + b.length * (b.lean + wind * 0.85), b.y - b.length * (1 - 0.3 * wind * wind)],
+          2.5,
+          (x, y) => c.rect(x - size / 2, y - size / 2, size, size),
         );
       }
-      c.stroke();
+      c.fill();
     }
-    c.setLineDash([]);
     c.globalAlpha = fade;
   }
 

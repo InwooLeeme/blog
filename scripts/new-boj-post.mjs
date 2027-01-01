@@ -12,7 +12,7 @@ const fail = (message) => {
   process.exit(1);
 };
 const uncomment = (line) => line.replace(/^\/\/\s?/, "");
-const escapeMdx = (text) => text.replace(/[<{}]/g, "\\$&");
+const escapeMdx = (text) => text.replace(/(`+)[\s\S]*?\1|(\$+)[^$]+\2|[<{}]/g, (part) => (part.length === 1 ? `\\${part}` : part));
 
 function readSolution(full) {
   const lines = fs.readFileSync(full, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/);

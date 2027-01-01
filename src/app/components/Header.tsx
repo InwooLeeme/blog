@@ -6,23 +6,19 @@ import { usePathname } from "next/navigation";
 import ModeToggle from "./ThemeToggle";
 import LanguageToggle from "./LanguageToggle";
 import { useT } from "./LocaleProvider";
-import IconGithub from "./icon/IconGithub";
+import type MobileMenuComponent from "./MobileMenu";
+import { createRetryableLoader } from "./retryable-loader";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { ArrowUpRight, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import ReadingProgressBar from "./ReadingProgressBar";
 import { SearchProvider, SearchTrigger } from "./SearchDialog";
 import { cn } from "@/lib/utils";
-import { navLinks, siteConfig, isActivePath, resolveNavLabel } from "@/lib/site";
+import { navLinks, isActivePath, resolveNavLabel } from "@/lib/site";
 import { subscribeToScroll } from "./scroll-subscriber";
 import { nextHeaderScrolled } from "./scroll-visibility";
 import { isPostDetailPath } from "./reading-progress";
+
+type MobileMenuProps = React.ComponentProps<typeof MobileMenuComponent>;
 
 interface IHeader {
   title: string | undefined;
@@ -99,86 +95,73 @@ function DesktopNav({ pathname }: { pathname: string }) {
   );
 }
 
+const mobileMenuLoader = createRetryableLoader(() => import("./MobileMenu"));
+const warm = () => void mobileMenuLoader.warm();
+
 function MobileNav({ pathname }: { pathname: string }) {
   const t = useT();
+  const menuId = React.useId();
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = React.useState(false);
+  const [MobileMenu, setMobileMenu] = React.useState<React.ComponentType<MobileMenuProps> | null>(null);
+
+  // 첫 탭에서 바로 열리도록, 메뉴를 쓰는 너비에서는 첫 로드가 끝나고 한가할 때 받아 둔다
+  React.useEffect(() => {
+    if (!window.matchMedia("(max-width: 1023px)").matches) return;
+    let handle: number | ReturnType<typeof setTimeout> | undefined;
+    const idle = "requestIdleCallback" in window;
+    const schedule = () => {
+      handle = idle ? window.requestIdleCallback(warm) : setTimeout(warm, 2000);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      window.removeEventListener("load", schedule);
+      if (handle === undefined) return;
+      if (idle) window.cancelIdleCallback(handle as number);
+      else clearTimeout(handle);
+    };
+  }, []);
+
+  const openMenu = () => {
+    mobileMenuLoader
+      .load()
+      .then((module) => {
+        setMobileMenu(() => module.default);
+        setOpen(true);
+      })
+      // 못 받으면 닫힌 채로 두고, 다시 누르면 다시 받는다
+      .catch(() => {});
+  };
+
   return (
     <div className="flex shrink-0 items-center gap-1 lg:hidden">
       <SearchTrigger compact />
-      <Sheet>
-        <SheetTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("header.openMenu")}
-            className="size-11 rounded-lg text-muted-foreground hover:text-foreground"
-          >
-            <Menu className="size-5" />
-          </Button>
-        </SheetTrigger>
-        <SheetContent
-          side="right"
-          className="w-[min(22rem,100vw)] gap-0 overflow-y-auto p-5 [&>button]:top-3 [&>button]:right-3 [&>button]:flex [&>button]:size-11 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-lg"
-          aria-describedby={undefined}
-        >
-          <SheetTitle className="flex min-h-11 items-center pr-10">
-            {t("header.menu")}
-          </SheetTitle>
-          <nav
-            aria-label={t("header.navigation")}
-            className="mt-4 flex flex-col gap-1"
-          >
-            {navLinks.map((n) => {
-              const active = isActivePath(pathname, n.href);
-              return (
-                <SheetClose asChild key={n.href}>
-                  <Link
-                    href={n.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center rounded-lg px-3 py-2 text-base transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      active
-                        ? "bg-accent-brand/10 font-semibold text-accent-brand"
-                        : "text-foreground hover:bg-muted/70",
-                    )}
-                  >
-                    {resolveNavLabel(n, t)}
-                  </Link>
-                </SheetClose>
-              );
-            })}
-          </nav>
-          <div className="mt-5 border-t border-border/70 pt-5">
-            <h3 className="px-3 text-xs font-medium text-muted-foreground">
-              {t("header.explore")}
-            </h3>
-            <a
-              href={siteConfig.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <IconGithub width={17} height={17} />
-              GitHub
-              <ArrowUpRight className="ml-auto size-4" aria-hidden />
-            </a>
-          </div>
-          <div className="mt-auto pt-6">
-            <h3 className="border-t border-border/70 px-3 pt-5 text-xs font-medium text-muted-foreground">
-              {t("header.preferences")}
-            </h3>
-            <div className="mt-2 space-y-1 px-3">
-              <div className="flex min-h-11 items-center justify-between gap-4">
-                <span className="text-sm">{t("header.language")}</span>
-                <LanguageToggle />
-              </div>
-              <div className="flex min-h-11 items-center justify-between gap-4">
-                <span className="text-sm">{t("header.theme")}</span>
-                <ModeToggle />
-              </div>
-            </div>
-          </div>
-        </SheetContent>
-      </Sheet>
+      <Button
+        ref={buttonRef}
+        variant="ghost"
+        size="icon"
+        aria-label={t("header.openMenu")}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        onPointerEnter={warm}
+        onPointerDown={warm}
+        onFocus={warm}
+        onClick={openMenu}
+        className="size-11 rounded-lg text-muted-foreground hover:text-foreground"
+      >
+        <Menu className="size-5" />
+      </Button>
+      {MobileMenu ? (
+        <MobileMenu
+          id={menuId}
+          pathname={pathname}
+          open={open}
+          setOpen={setOpen}
+          returnFocus={() => buttonRef.current?.focus()}
+        />
+      ) : null}
     </div>
   );
 }

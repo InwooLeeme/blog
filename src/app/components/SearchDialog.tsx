@@ -8,12 +8,14 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type ComponentType,
   type ReactNode,
 } from "react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -161,6 +163,7 @@ export function SearchTrigger({ compact = false }: { compact?: boolean }) {
   );
 }
 
+// 받는 동안의 화면은 첫 로드에 들어가므로 라이브러리 없이 <dialog>로 만든다
 function SearchDialogFallback({
   open,
   setOpen,
@@ -168,43 +171,72 @@ function SearchDialogFallback({
   onRetry,
 }: DialogContentProps & { failed?: boolean; onRetry?: () => void }) {
   const t = useT();
+  const titleId = useId();
+  const messageId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    dialog.showModal();
+    root.style.overflow = "hidden";
+    return () => {
+      root.style.overflow = overflow;
+      // 문서에서 빠지기 전에 닫아야 포커스가 연 곳으로 돌아간다
+      dialog.close();
+    };
+  }, [open]);
+
+  // 닫을 때도 요소를 남겨 둔다. 먼저 지우면 close()가 포커스를 돌려주지 못한다.
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
-        <DialogPrimitive.Content
-          id="search-dialog-loading"
-          className="fixed left-1/2 top-[20%] z-50 w-[min(92vw,560px)] -translate-x-1/2 rounded-xl border bg-background p-4 shadow-2xl outline-none"
+    <dialog
+      ref={dialogRef}
+      id="search-dialog-loading"
+      aria-labelledby={titleId}
+      aria-describedby={messageId}
+      onCancel={(event) => {
+        event.preventDefault();
+        setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        // <dialog>는 Tab이 주소창으로 빠지므로 안의 버튼끼리 돌게 한다
+        if (event.key !== "Tab") return;
+        event.preventDefault();
+        const buttons = [...event.currentTarget.querySelectorAll("button")];
+        const next = buttons.indexOf(document.activeElement as HTMLButtonElement) + (event.shiftKey ? -1 : 1);
+        buttons[(next + buttons.length) % buttons.length]?.focus();
+      }}
+      onClick={(event) => {
+        // 대화상자 바깥(배경)을 누르면 닫는다
+        if (event.target === event.currentTarget) setOpen(false);
+      }}
+      className="fixed left-1/2 top-[20%] m-0 w-[min(92vw,560px)] max-w-none -translate-x-1/2 rounded-xl border bg-background p-0 text-foreground shadow-2xl outline-none backdrop:bg-black/50"
+    >
+      <div className="p-4">
+        <h2 id={titleId} className="sr-only">
+          {t("search.title")}
+        </h2>
+        <p
+          id={messageId}
+          role={failed ? "alert" : "status"}
+          aria-live={failed ? "assertive" : "polite"}
+          className="py-6 text-center text-sm text-muted-foreground"
         >
-          <DialogPrimitive.Title className="sr-only">
-            {t("search.title")}
-          </DialogPrimitive.Title>
-          <DialogPrimitive.Description
-            role={failed ? "alert" : "status"}
-            aria-live={failed ? "assertive" : "polite"}
-            className="py-6 text-center text-sm text-muted-foreground"
-          >
-            {t(failed ? "search.loadError" : "search.loading")}
-          </DialogPrimitive.Description>
-          <div className="flex justify-center gap-2">
-            {failed && onRetry ? (
-              <Button type="button" variant="outline" onClick={onRetry}>
-                {t("search.retry")}
-              </Button>
-            ) : null}
-            <DialogPrimitive.Close asChild>
-              <Button
-                id="search-dialog-fallback-close"
-                type="button"
-                variant="ghost"
-              >
-                {t("search.close")}
-              </Button>
-            </DialogPrimitive.Close>
-          </div>
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+          {t(failed ? "search.loadError" : "search.loading")}
+        </p>
+        <div className="flex justify-center gap-2">
+          {failed && onRetry ? (
+            <Button type="button" variant="outline" onClick={onRetry}>
+              {t("search.retry")}
+            </Button>
+          ) : null}
+          <Button id="search-dialog-fallback-close" type="button" variant="ghost" onClick={() => setOpen(false)}>
+            {t("search.close")}
+          </Button>
+        </div>
+      </div>
+    </dialog>
   );
 }

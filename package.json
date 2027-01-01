@@ -13,6 +13,7 @@
     "test:bundle": "node scripts/check-about-bundle.mjs && node scripts/check-header-bundle.mjs && node scripts/check-pathfinding-build.mjs && node scripts/check-share-meta.mjs && node scripts/check-problem-anchors.mjs",
     "new:atcoder": "node scripts/new-atcoder-post.mjs",
     "new:saa": "node scripts/new-saa-post.mjs",
+    "new:boj": "node scripts/new-boj-post.mjs",
     "publish": "node scripts/publish-post.mjs"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { POINT_STRIDE, composeHolePoints, cssRgbToUnit, placeBlackHole, traceBlackHole } from "./black-hole.ts";
+import { POINT_STRIDE, composeHolePoints, cssRgbToUnit, placeBlackHole, thinRays, traceBlackHole } from "./black-hole.ts";
 import { createRandom } from "./random.ts";
 
 const rays = traceBlackHole(0.5);
@@ -37,4 +37,13 @@ test("composeHolePoints: 광선의 y만 뒤집고, 블랙홀 밖에 배경 별�
 
 test("cssRgbToUnit: 계산된 색을 0~1 값으로 바꾼다", () => {
   assert.deepEqual(cssRgbToUnit("rgb(255, 0, 51)"), [1, 0, 0.2]);
+});
+
+test("thinRays: 점 단위로 비율만큼 남기고 결과가 같다", () => {
+  const thin = thinRays(rays, 0.42);
+  assert.equal(thin.length % POINT_STRIDE, 0);
+  const kept = thin.length / rays.length;
+  assert.ok(kept > 0.3 && kept < 0.55, String(kept));
+  assert.deepEqual(thinRays(rays, 0.42), thin);
+  assert.equal(thinRays(rays, 1).length, rays.length);
 });

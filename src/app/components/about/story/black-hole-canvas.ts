@@ -1,12 +1,25 @@
 /**
- * 블랙홀 캔버스. 광선 계산은 Worker가 한 번만 하고, 이후에는 GPU가 점의 밝기만 바꾼다.
+ * 블랙홀 캔버스. 광선 계산 결과를 받아, 이후에는 GPU가 점의 밝기만 바꾼다.
  */
-import { POINT_STRIDE, composeHolePoints, cssRgbToUnit, placeBlackHole, type HoleView } from "@/lib/black-hole";
+import { POINT_STRIDE, composeHolePoints, cssRgbToUnit, placeBlackHole, thinRays, type HoleView } from "@/lib/black-hole";
 import { clamp } from "@/lib/easing";
 import { createRandom } from "@/lib/random";
+import { requestRays } from "./black-hole-rays";
 
-const BACKGROUND_STARS = 260;
 const FRAME_INTERVAL = 30;
+
+export type BlackHoleOptions = {
+  /** 캔버스 크기에 따른 중심과 배율 */
+  place: (width: number, height: number) => HoleView;
+  stars: number;
+  /** 광선 점을 남기는 비율 */
+  rayRatio: number;
+  /** 마우스에 반응하는 동안 30fps 제한을 풀지 */
+  smoothPointer: boolean;
+};
+
+/** 소개 첫 화면의 블랙홀 */
+const HERO: BlackHoleOptions = { place: placeBlackHole, stars: 260, rayRatio: 1, smoothPointer: true };
 
 const VERTEX_SHADER = `attribute vec4 a;attribute vec2 b;uniform vec3 v,m;uniform vec2 size;uniform float t,dpr,show;varying float al;
 float h(float n){return fract(sin(n*127.1)*43758.5);}
@@ -28,11 +41,11 @@ void main(){
 const FRAGMENT_SHADER = `precision mediump float;uniform vec3 ink;varying float al;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(ink,1.)*al*smoothstep(.5,.3,d);}`;
 
 /** host 안에 캔버스를 만들어 그린다. 점의 색은 host의 글자색을 따른다. */
-export function startBlackHole(host: HTMLElement, reducedMotion: boolean) {
+export function startBlackHole(host: HTMLElement, reducedMotion: boolean, options: BlackHoleOptions = HERO) {
   // 캔버스를 여기서 만들고 정리할 때 없앤다. 컨텍스트를 버린 캔버스는 다시 쓸 수 없다.
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl", { alpha: true, antialias: false });
-  if (!gl) return { recolor: () => {}, stop: () => {} };
+  if (!gl) return { relayout: () => {}, recolor: () => {}, stop: () => {} };
   host.append(canvas);
 
   let rays = new Float32Array(0);
@@ -113,8 +126,8 @@ export function startBlackHole(host: HTMLElement, reducedMotion: boolean) {
 
   function tick(now: number) {
     frame = 0;
-    // 느린 회전은 초당 30장이면 충분하다. 마우스에 반응할 때만 60장으로 그린다.
-    const idle = pointer.strength < 0.02 && !pointer.goal;
+    // 느린 회전은 초당 30장이면 충분하다. 첫 화면은 마우스에 반응할 때만 60장으로 그린다.
+    const idle = !options.smoothPointer || (pointer.strength < 0.02 && !pointer.goal);
     if (!idle || now - lastDraw >= FRAME_INTERVAL) draw(now);
     schedule();
   }
@@ -127,8 +140,8 @@ export function startBlackHole(host: HTMLElement, reducedMotion: boolean) {
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     gl.viewport(0, 0, canvas.width, canvas.height);
-    view = placeBlackHole(width, height);
-    const points = composeHolePoints(rays, width, height, view, BACKGROUND_STARS, createRandom(11));
+    view = options.place(width, height);
+    const points = composeHolePoints(rays, width, height, view, options.stars, createRandom(11));
     count = points.length / POINT_STRIDE;
     gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW);
     draw(performance.now());
@@ -136,33 +149,25 @@ export function startBlackHole(host: HTMLElement, reducedMotion: boolean) {
   };
 
   // 계산에 실패하면 메인 스레드에서 대신 하지 않고, 배경 별만 멈춘 채로 둔다.
-  let worker: Worker | null = null;
-  const fail = () => {
-    failed = true;
-    stopLoop();
-    worker?.terminate();
-    host.dataset.state = "static";
-  };
-  try {
-    worker = new Worker(new URL("./black-hole.worker.ts", import.meta.url), { type: "module" });
-    worker.onmessage = (event: MessageEvent<Float32Array<ArrayBuffer>>) => {
-      rays = event.data;
+  const cancelRays = requestRays(
+    (data) => {
+      rays = new Float32Array(options.rayRatio < 1 ? thinRays(data, options.rayRatio) : data);
       bornAt = performance.now();
-      worker?.terminate();
       host.dataset.state = "ready";
       upload();
-    };
-    worker.onerror = fail;
-    worker.postMessage(window.innerWidth < 700 ? 0.1 : 0.078);
-  } catch {
-    fail();
-  }
+    },
+    () => {
+      failed = true;
+      stopLoop();
+      host.dataset.state = "static";
+    },
+  );
 
   const listeners = new AbortController();
   const { signal } = listeners;
-  const hero = host.parentElement;
-  if (hero && !reducedMotion) {
-    hero.addEventListener(
+  const area = host.parentElement;
+  if (area && !reducedMotion) {
+    area.addEventListener(
       "pointermove",
       (event) => {
         const rect = canvas.getBoundingClientRect();
@@ -172,7 +177,7 @@ export function startBlackHole(host: HTMLElement, reducedMotion: boolean) {
       },
       { signal },
     );
-    hero.addEventListener("pointerleave", () => (pointer.goal = 0), { signal });
+    area.addEventListener("pointerleave", () => (pointer.goal = 0), { signal });
   }
   document.addEventListener("visibilitychange", () => (document.hidden ? stopLoop() : schedule()), { signal });
   canvas.addEventListener(
@@ -209,7 +214,7 @@ export function startBlackHole(host: HTMLElement, reducedMotion: boolean) {
 
   const stop = () => {
     stopLoop();
-    worker?.terminate();
+    cancelRays();
     listeners.abort();
     resize.disconnect();
     intersection.disconnect();
@@ -217,5 +222,5 @@ export function startBlackHole(host: HTMLElement, reducedMotion: boolean) {
     canvas.remove();
     delete host.dataset.state;
   };
-  return { recolor, stop };
+  return { relayout: upload, recolor, stop };
 }

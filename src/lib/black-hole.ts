@@ -116,3 +116,11 @@ export function cssRgbToUnit(color: string): [number, number, number] {
   const [r = 0, g = 0, b = 0] = (color.match(/[\d.]+/g) ?? []).map(Number);
   return [r / 255, g / 255, b / 255];
 }
+
+/** 광선 점 중 ratio만큼만 고른다. 같은 점 번호는 늘 같은 결과라 다시 그려도 모양이 유지된다. */
+export function thinRays(rays: Float32Array, ratio: number): Float32Array {
+  return rays.filter((_, i) => {
+    const value = Math.sin(Math.floor(i / POINT_STRIDE) * 12.9898) * 43758.5;
+    return value - Math.floor(value) < ratio;
+  });
+}

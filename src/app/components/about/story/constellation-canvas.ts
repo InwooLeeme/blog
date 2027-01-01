@@ -3,14 +3,9 @@
  */
 import { buildSky, morphStar, readingLine, sceneTransition, storyPosition, type Point } from "@/lib/constellation";
 import { clamp, ease } from "@/lib/easing";
+import { wobble } from "@/lib/random";
 
 const FRAME_INTERVAL = 30;
-
-/** 선을 손으로 그은 듯 흔드는 값 (-0.5 ~ 0.5) */
-const wobble = (a: number, b: number) => {
-  const v = Math.sin(a * 91.7 + b * 37.3) * 43758.5;
-  return v - Math.floor(v) - 0.5;
-};
 
 export type ConstellationElements = {
   host: HTMLElement;

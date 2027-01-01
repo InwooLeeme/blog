@@ -2,6 +2,7 @@
 
 import { siteConfig } from "@/lib/site";
 import Reveal from "../Reveal";
+import AboutEnd from "./AboutEnd";
 import AboutHero from "./AboutHero";
 import AnimatedTimeline, { type TimelineItem } from "./AnimatedTimeline";
 import ProjectsSection from "./ProjectsSection";
@@ -179,6 +180,7 @@ export default function AboutPageContent() {
 
         <ChatbotLauncher host="https://portfolio-chatbot-six-theta.vercel.app" />
       </div>
+      <AboutEnd />
     </>
   );
 }

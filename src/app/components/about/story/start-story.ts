@@ -1,5 +1,6 @@
 import { startBlackHole } from "./black-hole-canvas";
 import { startConstellation, type ConstellationElements } from "./constellation-canvas";
+import { watchTheme } from "./watch-theme";
 
 /** 소개 상단의 두 캔버스를 켠다. 이 모듈은 마운트한 뒤에 따로 받는다. */
 export function startStory(hole: HTMLElement, sky: ConstellationElements) {
@@ -18,18 +19,16 @@ export function startStory(hole: HTMLElement, sky: ConstellationElements) {
   );
   approach.observe(sky.host);
 
-  // 테마는 <html>의 class로 바뀐다
-  const theme = new MutationObserver(() => {
+  const unwatch = watchTheme(() => {
     blackHole.recolor();
     constellation?.recolor();
   });
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
   return {
     refresh: () => constellation?.refresh(),
     stop: () => {
       approach.disconnect();
-      theme.disconnect();
+      unwatch();
       blackHole.stop();
       constellation?.stop();
     },

@@ -26,7 +26,7 @@ export default function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-20 border-t">
+    <footer className="site-footer mt-20 border-t">
       {/* 헤더와 같은 컨테이너(max-w-6xl + 반응형 패딩)를 써서 왼쪽 시작선을 맞춘다 */}
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">

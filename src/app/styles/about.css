@@ -60,9 +60,9 @@ html.dark:has(.about-sky) {
 
 /* 소개 상단 — 블랙홀 첫 화면과 별자리 이야기. 캔버스는 --sky-ink, --sky-red를 읽어 그린다.
    캔버스가 없어도 자리가 밀리지 않게 크기를 여기서 정한다. */
-.about-sky { --sky-bg: var(--background); --sky-ink: var(--foreground); --sky-dim: var(--muted-foreground); --sky-red: var(--accent-brand); --gutter: max(5vw, 20px); background: var(--sky-bg); color: var(--sky-ink); font-size: 1.0625rem; line-height: 1.75; }
-.about-sky a:focus-visible { outline: 2px solid var(--sky-red); outline-offset: 4px; }
-.about-sky canvas { display: block; width: 100%; height: 100%; }
+.about-sky, .about-end { --sky-bg: var(--background); --sky-ink: var(--foreground); --sky-dim: var(--muted-foreground); --sky-red: var(--accent-brand); --gutter: max(5vw, 20px); background: var(--sky-bg); color: var(--sky-ink); font-size: 1.0625rem; line-height: 1.75; }
+.about-sky a:focus-visible, .about-end a:focus-visible { outline: 2px solid var(--sky-red); outline-offset: 4px; }
+.about-sky canvas, .about-end canvas { display: block; width: 100%; height: 100%; }
 .about-sky h1, .about-sky h2 { font-weight: 700; line-height: 1.3; }
 .about-sky__hero { position: relative; height: calc(100svh - var(--scroll-offset)); min-height: 600px; max-height: 1000px; overflow: hidden; }
 .about-sky__hole { position: absolute; inset: 0; }
@@ -90,3 +90,12 @@ html.dark:has(.about-sky) {
   .about-sky__caption { bottom: 4px; font-size: 0.9375rem; }
   .about-sky__act { min-height: 72svh; justify-content: flex-start; gap: 0.75rem; padding-top: 1.75rem; }
 }
+
+/* 마지막 장면 — 사이트 푸터 바로 위에 붙인다. 높이는 svh라 모바일 주소창에 따라 흔들리지 않는다. */
+.about-end { position: relative; height: 100svh; min-height: 660px; max-height: 1000px; margin-top: 8vh; overflow: hidden; }
+.about-end__layer { position: absolute; inset: 0; }
+.about-end__text { position: absolute; right: var(--gutter); bottom: clamp(56px, 8vh, 84px); left: var(--gutter); text-align: center; }
+.about-end__text h2 { margin-bottom: 0.75rem; font-size: clamp(26px, 3.6vw, 42px); font-weight: 700; line-height: 1.3; }
+.about-end__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem; }
+.about-end__links a { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; text-decoration: underline; text-decoration-color: var(--sky-red); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+html:has(.about-end) .site-footer { margin-top: 0; }

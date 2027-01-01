@@ -31,10 +31,7 @@ export default function HomeSidebar({ posts }: { posts: PostItem[] }) {
       {/* 좁은 화면은 이름과 소개가 배너에, 링크가 메뉴·푸터·소개 페이지에 있어 분류만 남긴다. */}
       <div className="hidden lg:block">
         <Image src="/avatar.png" alt="" width={112} height={112} className="size-28 rounded-full ring-1 ring-border" />
-        <div className="min-w-0">
-          <p className="mt-4 text-lg font-bold tracking-tight">{siteConfig.author}</p>
-          <p className="mt-1 text-sm text-muted-foreground"><Tr id="about.targetRole" /></p>
-        </div>
+        <p className="mt-4 text-lg font-bold tracking-tight">{siteConfig.author}</p>
       </div>
       <ul className="mt-4 hidden lg:block">
         <li><a href={siteConfig.githubUrl} target="_blank" rel="noreferrer" className={linkClass}><IconGithub width={16} height={16} />GitHub</a></li>

@@ -1,0 +1,153 @@
+---
+title: "[BOJ] 2027-01-01 문제풀이"
+date: "2027-01-01"
+summary: "아스키 도형의 넓이는 줄마다 안팎을 뒤집어 세고, RSI는 두 손의 위치를 상태로 둔 BFS로, 맥주 축제는 우선순위 큐로 풀었다."
+tags: [BOJ]
+series: "BOJ 풀이 로그"
+kind: "solve-log"
+draft: false
+cover: ""
+problems:
+  - {"platform":"BOJ","title":"3495번 아스키 도형","link":"https://www.acmicpc.net/problem/3495","tags":["implementation"],"anchor":"-아스키-도형"}
+  - {"platform":"BOJ","title":"7689번 RSI","link":"https://www.acmicpc.net/problem/7689","tags":["bfs","dp"],"anchor":"-rsi"}
+  - {"platform":"BOJ","title":"17503번 맥주 축제","link":"https://www.acmicpc.net/problem/17503","tags":["priority_queue","greedy"],"anchor":"-맥주-축제"}
+---
+
+## [<Rank rank="Silver" level="S1" />] 아스키 도형
+
+- **tag** : implementation
+- **link** : https://www.acmicpc.net/problem/3495
+
+줄마다 왼쪽부터 보면서 /, \ 를 만나면 안팎을 뒤집는다. 절반 칸을 1로 세고 마지막에 2로 나눈다
+
+```cpp showLineNumbers
+#include <bits/stdc++.h>
+using namespace std;
+
+using ll = long long;
+
+void solve() {
+    int n,m; cin >> n >> m;
+    ll res = 0;
+    for(int i = 0; i < n; i++){
+        bool in = 0;
+        string s; cin >> s;
+        for(auto c : s){
+            if(c == '.') res += 2 * in;
+            else res++, in^=1;
+        }
+    }
+    cout << (res / 2) << "\n";
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    solve();
+    return 0;
+}
+```
+
+## [<Rank rank="Gold" level="G3" />] RSI
+
+- **tag** : bfs, dp
+- **link** : https://www.acmicpc.net/problem/7689
+
+(왼손 위치, 오른손 위치, 친 글자 수)를 상태로 두고 BFS로 최소 시간을 구한다
+
+```cpp showLineNumbers
+#include <bits/stdc++.h>
+using namespace std;
+
+using vi = vector<int>;
+
+#define si(x) (int)(x).size()
+
+vi g[11];
+
+void solve() {
+    const string key = "78945612300";
+    for(int i = 0; i < 11; i++){
+        for(int j = 0; j < 11; j++){
+            if(abs(i / 3 - j / 3) + abs(i % 3 - j % 3) <= 1) g[i].push_back(j);
+        }
+    }
+    string s = "";
+    while(cin >> s and s != "eof"){
+        int n = si(s);
+        vector<int> d(11 * 11 * (n + 1), -1);
+        queue<tuple<int, int, int>> q;
+        auto push = [&](int l, int r, int k, int t) {
+            auto &x = d[(k * 11 + l) * 11 + r];
+            if(l % 3 < r % 3 and x < 0) x = t, q.push({l, r, k});
+        };
+        push(3, 4, 0, 0);
+        while(si(q)) {
+            auto [l, r, k] = q.front(); q.pop();
+            int t = d[(k * 11 + l) * 11 + r];
+            if(k == n) {
+                cout << t << '\n';
+                break;
+            }
+            for(auto a : g[l]) for(auto b : g[r]) push(a, b, k, t + 1);
+            if(key[l] == s[k]) {
+                for(auto b : g[r]) push(l, b, k + 1, t + 1);
+            }
+            if(key[r] == s[k]){
+                for(auto a : g[l]) push(a, r, k + 1, t + 1);
+            }
+        }
+    }
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    solve();
+    return 0;
+}
+```
+
+## [<Rank rank="Silver" level="S1" />] 맥주 축제
+
+- **tag** : priority_queue, greedy
+- **link** : https://www.acmicpc.net/problem/17503
+
+도수 순으로 넣으면서 선호도가 큰 N개만 남긴다
+
+```cpp showLineNumbers
+#include <bits/stdc++.h>
+using namespace std;
+
+using ll = long long;
+using pii = pair<int, int>;
+
+#define all(x) (x).begin(), (x).end()
+#define si(x) (int)(x).size()
+
+void solve() {
+    int n,m,k; cin >> n >> m >> k;
+    vector<pii> v(k);
+    for(auto& [c, w] : v) cin >> w >> c;
+    sort(all(v));
+    ll res = 0;
+    priority_queue<pii, vector<pii>, greater<>> pq;
+    for(auto& [c, w] : v){
+        pq.push({w, c});
+        res += w;
+        if(si(pq) > n) res -= pq.top().first, pq.pop();
+        if(si(pq) == n and res >= m){
+            cout << c << "\n";
+            return;
+        }
+    }
+    cout << -1 << "\n";
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    solve();
+    return 0;
+}
+```

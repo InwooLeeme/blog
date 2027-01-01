@@ -59,7 +59,7 @@ const ko = {
   "problems.originalLabel": "원문: {title} (새 탭에서 열기)",
 
   "site.description": "알고리즘과 개발 이야기",
-  "landing.heroDescription": "AI 소프트웨어 엔지니어를 지망합니다. 알고리즘 문제를 풀고 개발하며 시도한 방법과 이유를 남깁니다.",
+  "landing.heroDescription": "알고리즘 문제를 풀고 개발하며 시도한 방법과 이유를 남깁니다.",
   "landing.featured": "대표 글",
   "landing.categories": "카테고리",
   "landing.allPosts": "전체 글",
@@ -246,7 +246,7 @@ const en: Record<MessageId, string> = {
   "problems.originalLabel": "Original problem: {title} (opens in a new tab)",
 
   "site.description": "Algorithms and dev stories",
-  "landing.heroDescription": "I'm an aspiring AI software engineer. I write about algorithms and development: what I tried and why.",
+  "landing.heroDescription": "I write about algorithms and development: what I tried and why.",
   "landing.featured": "Featured",
   "landing.categories": "Categories",
   "landing.allPosts": "All posts",

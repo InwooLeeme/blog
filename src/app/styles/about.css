@@ -58,6 +58,22 @@ html.dark:has(.about-sky) {
   .project__image { max-width: 20rem; }
 }
 
+/* 화면 밖의 본문 구역은 가까워질 때까지 배치와 그리기를 미룬다. 크기는 한 번 그린 뒤에는 실제 값을 기억한다.
+   이렇게 하면 구역 밖으로 나간 그림이 잘리므로, 좌우는 자리를 옮기지 않는 여백으로 넓히고 위아래는 overflow-clip-margin을 준다. */
+.about-body .project, .about-body #tech-stack, .about-body .about-pair { content-visibility: auto; overflow-clip-margin: 24px; margin-inline: -8px; padding-inline: 8px; }
+.about-body .project { contain-intrinsic-block-size: auto 520px; }
+.about-body #tech-stack { contain-intrinsic-block-size: auto 420px; }
+.about-body .about-pair { contain-intrinsic-block-size: auto 700px; }
+/* 앵커로 이동할 때(목차, 이력서 링크, 해시가 붙은 주소)는 어림 높이 때문에 자리가 어긋나지 않게 모두 배치한다 */
+html:has(:target) .about-body :is(.project, #tech-stack, .about-pair) { content-visibility: visible; }
+/* 프로젝트 사이의 선은 넓힌 여백을 뺀 너비로 긋는다 */
+.about-body .project { border-top: 0; padding-top: calc(3rem + 1px); background: linear-gradient(var(--border), var(--border)) 8px 0 / calc(100% - 16px) 1px no-repeat; }
+@media (min-width: 48rem) {
+  .about-body .project { contain-intrinsic-block-size: auto 290px; }
+  .about-body #tech-stack { contain-intrinsic-block-size: auto 340px; }
+  .about-body .about-pair { contain-intrinsic-block-size: auto 420px; }
+}
+
 /* 소개 상단 — 블랙홀 첫 화면과 별자리 이야기. 캔버스는 --sky-ink, --sky-red를 읽어 그린다.
    캔버스가 없어도 자리가 밀리지 않게 크기를 여기서 정한다. */
 .about-sky, .about-end { --sky-bg: var(--background); --sky-ink: var(--foreground); --sky-dim: var(--muted-foreground); --sky-red: var(--accent-brand); --gutter: max(5vw, 20px); background: var(--sky-bg); color: var(--sky-ink); font-size: 1.0625rem; line-height: 1.75; }

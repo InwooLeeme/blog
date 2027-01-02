@@ -4,6 +4,7 @@ import * as React from "react";
 import { flushSync } from "react-dom";
 import { Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { englishLoader } from "./english-loader";
 import { useLocale, useT } from "./LocaleProvider";
 import {
   getNextLocale,
@@ -20,15 +21,26 @@ type DocumentWithViewTransition = Document & {
 
 /** 한/영 전환 버튼 — 누르면 반대 언어로 전환 후 쿠키에 저장 */
 export default function LanguageToggle() {
-  const { locale, setLocale } = useLocale();
+  const { locale, prepare, setLocale } = useLocale();
   const t = useT();
   const transitioningRef = React.useRef(false);
   const [isTransitioning, setIsTransitioning] = React.useState(false);
 
-  const toggle = React.useCallback(() => {
-    if (transitioningRef.current) return;
+  const loadingRef = React.useRef(false);
+  const warm = () => {
+    if (locale === "ko") void englishLoader.warm();
+  };
+
+  const toggle = React.useCallback(async () => {
+    if (transitioningRef.current || loadingRef.current) return;
 
     const next = getNextLocale(locale);
+    // 문구를 받은 뒤에 바꾼다. 못 받으면 지금 언어에 두고, 다시 누르면 다시 받는다.
+    loadingRef.current = true;
+    const ready = await prepare(next);
+    loadingRef.current = false;
+    if (!ready) return;
+
     const doc = document as DocumentWithViewTransition;
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -63,7 +75,7 @@ export default function LanguageToggle() {
       setLocale(next);
       cleanup();
     }
-  }, [locale, setLocale]);
+  }, [locale, prepare, setLocale]);
 
   return (
     <Button
@@ -73,7 +85,9 @@ export default function LanguageToggle() {
       aria-label={t("header.language")}
       title={t("header.language")}
       disabled={isTransitioning}
-      onClick={toggle}
+      onPointerEnter={warm}
+      onFocus={warm}
+      onClick={() => void toggle()}
     >
       <Languages className="language-toggle-icon size-5" />
     </Button>

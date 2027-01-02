@@ -63,6 +63,7 @@ html.dark:has(.about-sky) {
 .about-sky, .about-end { --sky-bg: var(--background); --sky-ink: var(--foreground); --sky-dim: var(--muted-foreground); --sky-red: var(--accent-brand); --gutter: max(5vw, 20px); background: var(--sky-bg); color: var(--sky-ink); font-size: 1.0625rem; line-height: 1.75; }
 .about-sky a:focus-visible, .about-end a:focus-visible { outline: 2px solid var(--sky-red); outline-offset: 4px; }
 .about-sky canvas, .about-end canvas { display: block; width: 100%; height: 100%; }
+.about-end__layer canvas { position: absolute; inset: 0; }
 .about-sky h1, .about-sky h2 { font-weight: 700; line-height: 1.3; }
 .about-sky__hero { position: relative; height: calc(100svh - var(--scroll-offset)); min-height: 600px; max-height: 1000px; overflow: hidden; }
 .about-sky__hole { position: absolute; inset: 0; }

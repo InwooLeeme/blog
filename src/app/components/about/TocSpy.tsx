@@ -15,17 +15,18 @@ type TocSection = { id: string; label: string };
  */
 export default function TocSpy({ sections }: { sections: TocSection[] }) {
   const t = useT();
-  const [progress, setProgress] = React.useState(0);
+  const barRef = React.useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = React.useState<string | null>(null);
   const [showToc, setShowToc] = React.useState(false);
 
-  // 읽기 진행률 — rAF로 스크롤 이벤트 스로틀
+  // 읽기 진행률 — rAF로 스크롤 이벤트 스로틀. 스크롤마다 다시 렌더링하지 않도록 막대를 직접 옮긴다.
   React.useEffect(() => {
     let raf = 0;
     const update = () => {
       const doc = document.documentElement;
       const max = doc.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(window.scrollY / max, 1) : 0);
+      const progress = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
       raf = 0;
     };
     const onScroll = () => {
@@ -83,8 +84,9 @@ export default function TocSpy({ sections }: { sections: TocSection[] }) {
         className="fixed inset-x-0 top-0 z-50 h-0.5 bg-transparent"
       >
         <div
+          ref={barRef}
           className="h-full origin-left bg-accent-brand transition-transform duration-150 ease-out motion-reduce:transition-none"
-          style={{ transform: `scaleX(${progress})` }}
+          style={{ transform: "scaleX(0)" }}
         />
       </div>
 
